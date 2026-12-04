@@ -533,6 +533,7 @@ export interface ClientGeneratedDocMeta {
 }
 
 export interface ClientDocsResponse {
+  notes?: ClientGeneratedDocMeta[];
   generated: ClientGeneratedDocMeta[];
   research: ClientDocMeta[];
   scripts: ClientDocMeta[];

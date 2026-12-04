@@ -112,6 +112,27 @@ export function ClientDocumentsPage() {
           ) : (
             <>
               <div className="stack-sm">
+                <h2 className="subsection-heading">Notes</h2>
+                <ul className="ruled-list">
+                  {(docs.notes ?? []).map((doc) => (
+                    <li key={doc.path}>
+                      <button
+                        type="button"
+                        className="docs-item-btn"
+                        aria-current={
+                          selectedPath === doc.path ? 'true' : undefined
+                        }
+                        onClick={() => openDoc(doc.path)}
+                      >
+                        <span className="docs-item-title">{doc.title}</span>
+                        <span className="small muted">{doc.path}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="stack-sm">
                 <h2 className="subsection-heading">Research</h2>
                 {docs.research.length === 0 ? (
                   <p className="small muted">No research docs yet.</p>
@@ -219,7 +240,7 @@ export function ClientDocumentsPage() {
 
           {!selectedPath ? (
             <p className="muted">
-              Select a research file, script, or generated guide to view it.
+              Select your notes, a research file, script, or generated guide to view it.
             </p>
           ) : loadingDoc ? (
             <p className="muted" role="status">

@@ -340,6 +340,8 @@ export function status(id) {
 
 // ---------- documents ----------
 const GENERATED = ["summary.md", "status.md", "voice.md", "brand.md", "system.md"];
+const NOTES = "notes.md"; // hand-written running notes, editable, synced with the client folder
+const NOTES_TEMPLATE = "# Notes\n\n<!-- Add anything extra here, newest first: date — what was said / decided / to do. -->\n";
 function frontMatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!m) return { meta: {}, body: text };
@@ -357,19 +359,22 @@ export function listDocs(id) {
         jobId: meta.jobId || null, version: meta.version || null, createdAt: meta.createdAt || fs.statSync(path.join(d, f)).mtime.toISOString() };
     }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) : [];
   };
-  return { generated: GENERATED.filter((f) => fs.existsSync(path.join(dir, f))).map((f) => ({ path: f, title: f.replace(/\.md$/, "") })),
+  const notesTitle = fs.existsSync(path.join(dir, NOTES)) ? fs.readFileSync(path.join(dir, NOTES), "utf8").match(/^#\s+(.+)$/m)?.[1] || "Notes" : "Notes";
+  return { notes: [{ path: NOTES, title: notesTitle }],
+    generated: GENERATED.filter((f) => fs.existsSync(path.join(dir, f))).map((f) => ({ path: f, title: f.replace(/\.md$/, "") })),
     research: docs("research"), scripts: docs("scripts") };
 }
 function docPath(id, rel, write = false) {
   const norm = path.posix.normalize(String(rel || ""));
-  const ok = /^(research|scripts)\/[^/]+\.md$/.test(norm) || (!write && GENERATED.includes(norm)) || (!write && /^chats\/[^/]+\.recap\.md$/.test(norm));
-  if (!ok || norm.includes("..")) throw new HttpError(400, write ? "only research/*.md and scripts/*.md can be edited" : "not a document path");
+  const ok = /^(research|scripts)\/[^/]+\.md$/.test(norm) || norm === NOTES || (!write && GENERATED.includes(norm)) || (!write && /^chats\/[^/]+\.recap\.md$/.test(norm));
+  if (!ok || norm.includes("..")) throw new HttpError(400, write ? "only notes.md, research/*.md and scripts/*.md can be edited" : "not a document path");
   return { abs: path.join(clientDir(id), norm), rel: norm };
 }
 export function readDoc(id, rel) {
   const { abs, rel: r } = docPath(id, rel);
+  if (r === NOTES && !fs.existsSync(abs)) return { path: r, text: NOTES_TEMPLATE, editable: true };
   if (!fs.existsSync(abs)) throw new HttpError(404, "no such document");
-  return { path: r, text: fs.readFileSync(abs, "utf8"), editable: /^(research|scripts)\//.test(r) };
+  return { path: r, text: fs.readFileSync(abs, "utf8"), editable: r === NOTES || /^(research|scripts)\//.test(r) };
 }
 export function writeDoc(id, rel, text) {
   if (typeof text !== "string") throw new HttpError(400, "text required");
