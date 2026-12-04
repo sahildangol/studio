@@ -1,0 +1,28 @@
+{
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "allow": [
+      "Read", "Edit", "Write", "Glob", "Grep", "Skill", "WebSearch", "WebFetch", "TodoWrite", "Task",
+      "Bash(python3 *)", "Bash(engine/.venv/bin/python *)", "Bash(node *)", "Bash(npx *)", "Bash(npm *)",
+      "Bash(ffmpeg *)", "Bash(ffprobe *)", "Bash(~/.claude/baton/delegate.sh *)", "Bash(/Users/sahil/.claude/baton/delegate.sh *)",
+      "Bash(ls *)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(mkdir *)", "Bash(cp *)",
+      "Bash(mv *)", "Bash(jq *)", "Bash(date *)", "Bash(cd *)", "Bash(pwd)", "Bash(echo *)", "Bash(sed *)",
+      "Bash(grep *)", "Bash(find *)", "Bash(du *)", "Bash(file *)", "Bash(open *)", "Bash(curl *)"
+    ],
+    "deny": [
+      "Bash(git push*)", "Bash(git commit*)", "Bash(gh *)", "Bash(rm -rf *)", "Bash(sudo *)",
+      "Artifact", "mcp__claude-artifacts", "mcp__claude_ai_Claude_Docs"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 /Users/sahil/studio/.claude/hooks/email-guard.py", "timeout": 10 },
+          { "type": "command", "command": "python3 /Users/sahil/studio/.claude/hooks/client-guard.py", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

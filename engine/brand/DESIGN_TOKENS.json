@@ -1,0 +1,83 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspectRatio": "9:16"
+  },
+  "layout": {
+    "marginX": 72,
+    "topSafe": 180,
+    "contentTop": 430,
+    "lowerThirdMaxY": 1290,
+    "captionBottom": 480,
+    "captionBand": [1327, 1440],
+    "platformUiReservedBottom": 480
+  },
+  "typography": {
+    "family": "Poppins",
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semiBold": 600,
+      "bold": 700,
+      "extraBold": 800,
+      "black": 900
+    },
+    "files": {
+      "regular": "brand/typography/Poppins-Regular.ttf",
+      "medium": "brand/typography/Poppins-Medium.ttf",
+      "semiBold": "brand/typography/Poppins-SemiBold.ttf",
+      "bold": "brand/typography/Poppins-Bold.ttf",
+      "extraBold": "brand/typography/Poppins-ExtraBold.ttf",
+      "black": "brand/typography/Poppins-Black.ttf"
+    },
+    "captionSize": 44,
+    "captionLineHeight": 1.28,
+    "captionMaxWidth": 940
+  },
+  "captions": {
+    "bottom": 480,
+    "maxLines": 2,
+    "backgroundPlate": false,
+    "activeColorOnLight": "#3FBF00",
+    "activeColorOnFootage": "#7df527",
+    "textOnLight": "#17211C",
+    "textOnFootage": "#FFFFFF"
+  },
+  "colors": {
+    "ink": "#17211C",
+    "paper": "#F7F8F4",
+    "positive": "#7df527",
+    "captionGreenOnPaper": "#3FBF00",
+    "negative": "#f52e27",
+    "attention": "#FFD700",
+    "goldMetallic": "#D4AF37",
+    "goldDeep": "#7A5805",
+    "muted": "#68736C",
+    "white": "#FFFFFF"
+  },
+  "motion": {
+    "entranceSeconds": [0.4, 0.8],
+    "minHoldSeconds": 1.2,
+    "microPushIn": [1.018, 1.0]
+  },
+  "audio": {
+    "integratedLoudnessLufs": -13.7,
+    "truePeakDbtp": -1.5,
+    "musicGain": 0.612,
+    "musicLowPassHz": 9500,
+    "musicHighPassHz": 80,
+    "duckRatio": 4,
+    "voicePriority": "dominant"
+  },
+  "editor": {
+    "mixSampleRate": 48000,
+    "mixChannels": 2,
+    "voiceHighPassHz": 75,
+    "musicDuckThreshold": 0.015,
+    "musicDuckAttackMs": 12,
+    "musicDuckReleaseMs": 420
+  },
+  "note": "The bottom 480 px and y greater than 1290 are reserved so TikTok and Instagram UI, including likes, description, and back button, never covers content."
+}

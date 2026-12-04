@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+dist/
+.remotion/
+# client data stays local, never pushed
+clients/*/
+!clients/_template/
+engine/out/
+app/server/.chat-index.json
+app/server/.usage.json

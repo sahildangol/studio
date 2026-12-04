@@ -1,0 +1,17 @@
+{
+  "name": "Example Brand",
+  "theme": "light",
+  "colors": {
+    "primary": "#0B5FFF",
+    "secondary": "#0A1F44",
+    "accent": "#FFB800",
+    "background": "#F7F8F4",
+    "text": "#17211C",
+    "positive": "#2EAD4B",
+    "negative": "#E5484D"
+  },
+  "fonts": { "heading": "Poppins", "body": "Poppins", "files": { "heading": "", "body": "" } },
+  "logo": { "light": "brand/logo-light.png", "dark": "brand/logo-dark.png", "placement": "top-right" },
+  "captions": { "style": "karaoke", "activeColor": "#FFB800", "case": "sentence" },
+  "motion": "balanced"
+}

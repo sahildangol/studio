@@ -1,0 +1,26 @@
+{
+  "source": "Client PDF /Users/sahil/buisness/pitch/pricing-plan.html (the source of truth). Custom per-reel rates are internal (packages.md).",
+  "currency": "NPR",
+  "reel": { "unitSeconds": 90, "maxSeconds": 180, "longUnits": 2, "note": "Up to 90 sec = 1 reel; up to 3 min = 2 reels" },
+  "revisionsIncluded": 2,
+  "extraRevision": 500,
+  "priorityPct": 30,
+  "roundTo": 2500,
+  "payment": {
+    "full": { "label": "100% upfront", "split": [ { "label": "Upfront", "pct": 100 } ] },
+    "half": { "label": "50% upfront + 50% midway", "split": [ { "label": "Upfront", "pct": 50 }, { "label": "Midway", "pct": 50 } ] }
+  },
+  "packages": {
+    "basic":    { "reels": 4,  "edit": 7500,  "full": 12500, "extras": { "edit": [], "full": [] } },
+    "standard": { "reels": 8,  "edit": 12500, "full": 20000, "extras": { "edit": [], "full": ["Content calendar"] } },
+    "premium":  { "reels": 12, "edit": 17500, "full": 27500, "extras": { "edit": ["Priority queue"], "full": ["Content calendar", "Priority queue"] } }
+  },
+  "single": { "edit": 2200, "full": 3500 },
+  "custom": {
+    "minReels": 12,
+    "bands": [
+      { "from": 12, "to": 24, "edit": 1400, "full": 2200 },
+      { "from": 25, "to": null, "edit": 1350, "full": 2100 }
+    ]
+  }
+}
