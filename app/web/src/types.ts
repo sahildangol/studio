@@ -192,12 +192,15 @@ export interface IntakeField {
   label: string;
   type: IntakeFieldType;
   options?: string[];
-  required?: boolean;
+  /** Counts towards profile completeness; nothing is mandatory. */
+  recommended?: boolean;
   accept?: string;
   multiple?: boolean;
   to?: string[];
   source?: IntakeFieldSource;
   ask?: string;
+  /** false: another question in the guide already covers this field. */
+  guide?: boolean;
   default?: IntakeValue;
 }
 
@@ -411,20 +414,8 @@ export interface PricingConfig {
   };
   packages: Record<string, PricingPackage>;
   single: { edit: number; full: number };
-  custom: {
-    minReels: number;
-    bands: Array<{
-      from: number;
-      to: number | null;
-      edit: number;
-      full: number;
-    }>;
-  };
-}
-
-export interface QuoteExtraLine {
-  label: string;
-  amount: number;
+  /** More than the basis package's reels: every reel at that package's per-reel rate. */
+  custom: { basis: string; note: string };
 }
 
 export interface QuoteRequest {
@@ -433,9 +424,6 @@ export interface QuoteRequest {
   longReels: number;
   priorityReels?: number;
   extraRevisions?: number;
-  customRate?: number;
-  discountPct?: number;
-  extras?: QuoteExtraLine[];
 }
 
 export interface QuotePaymentPlan {
@@ -449,8 +437,6 @@ export interface QuoteOption {
   tier?: string;
   reels: number;
   lines: Array<{ label: string; amount: number }>;
-  subtotal: number;
-  discount: number;
   price: number;
   perReel: number;
   includes: string[];
@@ -460,7 +446,6 @@ export interface QuoteOption {
     half: QuotePaymentPlan;
   };
   rate?: number;
-  bandRate?: number;
 }
 
 export interface QuoteResponse {
@@ -474,7 +459,6 @@ export interface QuoteResponse {
     videos: number;
     priorityReels: number;
     extraRevisions: number;
-    discountPct: number;
   };
 }
 

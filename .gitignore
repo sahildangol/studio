@@ -11,3 +11,4 @@ clients/*/
 engine/out/
 app/server/.chat-index.json
 app/server/.usage.json
+*.tsbuildinfo

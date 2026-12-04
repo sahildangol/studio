@@ -27,6 +27,14 @@ export function readJSON(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); }
   catch (e) { if (fallback !== undefined) return fallback; throw e; }
 }
+/** For read-modify-write: falls back only when the file is missing. A broken file stops the save instead of being overwritten. */
+export function readForUpdate(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch (e) {
+    if (e.code === "ENOENT") return fallback;
+    throw new HttpError(500, `${path.relative(STUDIO, file)} is not valid JSON; fix it by hand (nothing was overwritten)`);
+  }
+}
 export function writeJSON(file, data) { writeText(file, JSON.stringify(data, null, 2) + "\n"); }
 export function writeText(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -130,7 +138,7 @@ const show = (v) => (Array.isArray(v) ? v.join(", ") : String(v));
 export function saveIntake(id, answers) {
   const dir = clientDir(id);
   const file = path.join(dir, "intake.json");
-  const cur = readJSON(file, { answers: {} });
+  const cur = readForUpdate(file, { answers: {} });
   const fields = new Map(SCHEMA().sections.flatMap((s) => s.fields.map((f) => [f.id, f])));
   for (const [k, v] of Object.entries(answers || {})) {
     if (!fields.has(k)) throw new HttpError(400, `unknown field: ${k}`);
@@ -142,7 +150,7 @@ export function saveIntake(id, answers) {
   const a = cur.answers, cfile = path.join(dir, "client.json"), c = readJSON(cfile);
   Object.assign(c, {
     name: a.name || c.name, industry: a.industry ?? c.industry, language: a.language ?? c.language,
-    platforms: a.platforms ?? c.platforms, presenter: a.presenter_name ?? c.presenter, approver: a.approver ?? c.approver,
+    platforms: a.platforms ?? c.platforms, approver: a.approver ?? c.approver,
     approverContact: a.approver_contact ?? c.approverContact, driveFolder: a.drive_folder ?? c.driveFolder, updatedAt: now(),
   });
   writeJSON(cfile, c);
@@ -152,7 +160,7 @@ export function saveIntake(id, answers) {
 
 export function completeness(id) {
   const a = readJSON(path.join(CLIENTS, id, "intake.json"), { answers: {} }).answers;
-  const req = fieldsOf(SCHEMA()).filter((f) => f.required && f.source !== "studio").map((f) => ({ id: f.id, label: f.label, section: f.section, source: f.source || "ask" }));
+  const req = fieldsOf(SCHEMA()).filter((f) => f.recommended && f.source !== "studio").map((f) => ({ id: f.id, label: f.label, section: f.section, source: f.source || "ask" }));
   const missing = req.filter((f) => empty(a[f.id]));
   return { pct: req.length ? Math.round(((req.length - missing.length) / req.length) * 100) : 100, missing };
 }
@@ -179,7 +187,7 @@ export function regenerate(id) {
   const prune = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !empty(v) && !(typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0)));
   const tokens = prune({
     name, theme: a.theme,
-    colors: prune({ primary: a.color_primary, secondary: a.color_secondary, accent: a.color_accent, background: a.color_background, text: a.color_text }),
+    colors: prune({ primary: a.color_primary, accent: a.color_accent }), // the engine derives the rest from these + theme
     fonts: prune({ heading: a.font_heading, body: a.font_body, files: prune({ heading: fontFiles[0], body: fontFiles[1] || fontFiles[0] }) }),
     logo: prune({ light: a.logo_light, dark: a.logo_dark, placement: a.logo_placement }),
     captions: prune({ style: a.caption_style, activeColor: a.color_accent || a.color_primary, case: a.caption_case, language: a.caption_language }),
@@ -200,12 +208,12 @@ export function regenerate(id) {
   writeText(path.join(dir, "summary.md"), `# ${name}: summary\n\n` +
     (comp.pct < 100 ? `**Profile ${comp.pct}% complete.** Missing: ${comp.missing.map((m) => m.label).slice(0, 8).join("; ")}${comp.missing.length > 8 ? "; …" : ""}\n\n` : "") +
     line("Industry", a.industry) + line("What they do", cut(a.what_they_do, 300)) + line("Products", a.products) +
-    line("Goal", a.content_goal) + line("Audience", cut(a.audience_who, 200)) + line("Audience level", a.audience_level) +
+    line("Audience", cut(a.audience_who, 200)) + line("Audience level", a.audience_level) +
     line("Language", a.language) + line("Captions", a.caption_language) + line("Address", a.address_form) +
-    line("Personality", a.personality_words) + line("Tone", a.tone) + line("Stops the scroll", cut(a.feed_stop, 200)) +
+    line("Personality", a.personality_words) + line("Tone", a.tone) +
     line("Never say/show", [...(a.topics_off || []), ...(a.words_avoid || [])]) +
-    line("Brand", [a.theme, a.color_primary, a.color_accent, a.motion].filter(Boolean)) + line("Presenter", a.presenter_name) +
-    line("Face", a.face_rules) + line("CTA", [a.cta, a.cta_details].filter(Boolean).join(" · ")) +
+    line("Brand", [a.theme, a.color_primary, a.color_accent, a.motion].filter(Boolean)) +
+    line("CTA", [a.cta, a.cta_details].filter(Boolean).join(" · ")) +
     line("Compliance", a.compliance) + line("Disclaimer", cut(a.disclaimer_text, 200)) + line("Series", a.series) +
     `\nFull details: voice.md, brand.md, system.md, brand/tokens.json.\n`);
   status(id);
@@ -280,13 +288,13 @@ export function putBilling(id, m, body) {
 // ---------- memory index ----------
 export function appendIndex(id, entry) {
   const file = path.join(clientDir(id), "index.json");
-  const idx = readJSON(file, { entries: [] });
+  const idx = readForUpdate(file, { entries: [] });
   idx.entries.push({ at: now(), ...entry });
   writeJSON(file, idx);
 }
 export function updateIndex(id, entryId, patch) {
   const file = path.join(clientDir(id), "index.json");
-  const idx = readJSON(file, { entries: [] });
+  const idx = readForUpdate(file, { entries: [] });
   const e = idx.entries.find((x) => x.id === entryId);
   if (e) { Object.assign(e, patch); writeJSON(file, idx); }
 }

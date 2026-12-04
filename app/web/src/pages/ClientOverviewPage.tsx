@@ -137,10 +137,13 @@ export function ClientOverviewPage() {
       setPlanReels(String(pkg.reels));
       setPlanPrice(String(pkg[track]));
     } else if (tier === 'custom') {
-      const minReels = pricing.custom?.minReels ?? 12;
-      if (!planReels || Number(planReels) < minReels) {
-        setPlanReels(String(minReels));
-      }
+      // Custom = more reels than the basis package (Premium), each at its per-reel rate, rounded up (pricing.json).
+      const basis = pricing.packages[pricing.custom.basis];
+      if (!basis) return;
+      const reels = Math.max(Number(planReels) || 0, basis.reels + 1);
+      const raw = Math.round((reels * basis[track]) / basis.reels);
+      setPlanReels(String(reels));
+      setPlanPrice(String(Math.ceil(raw / pricing.roundTo) * pricing.roundTo));
     }
   }
 
@@ -422,18 +425,18 @@ export function ClientOverviewPage() {
             </div>
 
             {visibleMissing.length === 0 ? (
-              <p className="muted">All required intake fields are complete.</p>
+              <p className="muted">All recommended intake fields are filled.</p>
             ) : (
               <div className="stack-md">
                 <p className="small muted tabular">
-                  {visibleMissing.length} required{' '}
+                  {visibleMissing.length} recommended{" "}
                   {visibleMissing.length === 1 ? 'field' : 'fields'} missing
                 </p>
 
                 {askMissing.length > 0 && (
                   <div className="overview-missing-group stack-sm">
                     <div className="row-between">
-                      <h3 className="subsection-heading">Ask the client</h3>
+                      <h3 className="subsection-heading">You fill in</h3>
                       <span className="small muted tabular">
                         {askMissing.length}
                       </span>

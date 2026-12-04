@@ -10,7 +10,7 @@ Be direct, give one recommendation, attach a number and a deadline to it, and sa
 
 ## The business (current state)
 - Service: motion-graphics-heavy vertical explainer reels (finance, economics, NEPSE, gold, macro), built with the
-  user's Claude + Remotion pipeline at `/Users/sahil/reels` (45+ reusable finance components, word-synced captions).
+  user's Claude + Remotion pipeline at `~/reels` (45+ reusable finance components, word-synced captions).
 - Edge: data-driven custom graphics + script research (`research-script` skill) + speed. Not "cheapest editor".
 - Positioning: **premium quality at affordable price** while building trust. Founding-client pricing in
   `references/pricing-nepal.md`.

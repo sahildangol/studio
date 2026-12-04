@@ -192,15 +192,6 @@ button {
   flex-direction: column;
   gap: 28px;
 }
-/* legacy alias */
-.workspace-page {
-  width: 100%;
-  max-width: 1160px;
-  padding: 28px 36px 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
 .page-header {
   display: flex;
   align-items: flex-end;
@@ -421,9 +412,6 @@ button {
   gap: 6px;
   min-width: 0;
 }
-.required-mark {
-  color: var(--tally-red);
-}
 input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--client);
@@ -432,8 +420,7 @@ input[type='radio'] {
 }
 
 /* Segmented control */
-.segmented,
-.segmented-control {
+.segmented {
   display: inline-flex;
   padding: 2px;
   gap: 2px;
@@ -441,8 +428,7 @@ input[type='radio'] {
   border-radius: var(--r-control);
   background: var(--surround);
 }
-.segmented button,
-.segmented-control button {
+.segmented button {
   border: 0;
   background: transparent;
   padding: 4px 12px;
@@ -453,9 +439,7 @@ input[type='radio'] {
   cursor: pointer;
 }
 .segmented button[aria-pressed='true'],
-.segmented button.active,
-.segmented-control button.active,
-.segmented-control button[aria-pressed='true'] {
+.segmented button.active {
   background: var(--sheet);
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--rule);
@@ -569,14 +553,6 @@ a.ruled-row:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.kv-table-row {
-  display: grid;
-  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
-  gap: 20px;
-  padding: 6px 0;
-  font-size: 14px;
-}
-
 .tag {
   display: inline-flex;
   align-items: center;
@@ -597,8 +573,7 @@ a.ruled-row:hover {
   border-color: transparent;
   color: #17643a;
 }
-.tag-amber,
-.tag-priority {
+.tag-amber {
   background: var(--amber-soft);
   border-color: transparent;
   color: #8a5c07;
@@ -610,9 +585,7 @@ a.ruled-row:hover {
 }
 
 /* Tally lights */
-.tally,
-.live-pulse,
-.idle-dot {
+.tally {
   display: inline-block;
   flex-shrink: 0;
   width: 8px;
@@ -620,8 +593,7 @@ a.ruled-row:hover {
   border-radius: 50%;
   background: var(--rule);
 }
-.tally-red,
-.live-pulse {
+.tally-red {
   background: var(--tally-red);
 }
 .tally-amber {
@@ -630,8 +602,7 @@ a.ruled-row:hover {
 .tally-green {
   background: var(--tally-green);
 }
-.tally-live,
-.live-pulse {
+.tally-live {
   animation: tally-pulse 1.6s ease-in-out infinite;
 }
 @keyframes tally-pulse {

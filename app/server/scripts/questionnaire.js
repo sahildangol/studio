@@ -4,7 +4,7 @@ import path from "node:path";
 import { STUDIO, readJSON } from "../lib/store.js";
 
 const s = readJSON(path.join(STUDIO, "schema/intake.json"));
-let out = "# Getting to know your brand\n\nA conversation, not a form: about 20 minutes. Your logo, colours, fonts and past posts we pick up from your pages ourselves.\n\n";
+let out = "# Getting to know your brand\n\nA conversation, not a form: about 5 minutes. Your logo, colours, fonts and past posts we pick up from your pages ourselves.\n\n";
 let n = 0, later = [];
 for (const sec of s.sections) {
   const qs = sec.fields.filter((f) => f.source === "ask" && f.guide !== false);
@@ -12,7 +12,7 @@ for (const sec of s.sections) {
   out += `## ${sec.title}\n_${sec.why}_\n\n`;
   for (const f of qs) {
     n++;
-    out += `- ${f.ask}${f.required ? "" : " _(if there's time)_"}\n`;
+    out += `- ${f.ask}${f.recommended ? "" : " _(if there's time)_"}\n`;
   }
   out += "\n";
 }

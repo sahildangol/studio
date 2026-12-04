@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -15,20 +15,49 @@ import { paths } from './paths';
 import { AppShell } from './components/AppShell';
 import { ClientWorkspaceRoute } from './components/ClientWorkspaceShell';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
-import { CalculatorPage } from './pages/CalculatorPage';
-import { ChatPage } from './pages/ChatPage';
-import { ClientBrandPage } from './pages/ClientBrandPage';
-import { ClientChatsPage } from './pages/ClientChatsPage';
-import { ClientDocumentsPage } from './pages/ClientDocumentsPage';
-import { ClientJobsPage } from './pages/ClientJobsPage';
-import { ClientMemoryPage } from './pages/ClientMemoryPage';
-import { ClientOverviewPage } from './pages/ClientOverviewPage';
-import { IntakePage } from './pages/IntakePage';
-import { IntakePrintPage } from './pages/IntakePrintPage';
-import { JobPage } from './pages/JobPage';
-import { TodayPage } from './pages/TodayPage';
-import { WorkersPage } from './pages/WorkersPage';
 import { StudioProvider } from './studioContext';
+
+/** Route-level code splitting: each page loads (with its CSS) on first visit. */
+function page<K extends string>(
+  load: () => Promise<Record<K, ComponentType>>,
+  name: K,
+) {
+  return lazy(() =>
+    load().then(
+      (m) => {
+        try { sessionStorage.removeItem('chunk-reload'); } catch { /* storage blocked */ }
+        return { default: m[name] };
+      },
+      (err) => {
+        // After a rebuild an open tab asks for old file names; reload once to pick up the new build.
+        let reloaded = false;
+        try { reloaded = sessionStorage.getItem('chunk-reload') === '1'; sessionStorage.setItem('chunk-reload', '1'); } catch { /* storage blocked */ }
+        if (!reloaded) window.location.reload();
+        throw err;
+      },
+    ),
+  );
+}
+
+const CalculatorPage = page(() => import('./pages/CalculatorPage'), 'CalculatorPage');
+const ChatPage = page(() => import('./pages/ChatPage'), 'ChatPage');
+const ClientBrandPage = page(() => import('./pages/ClientBrandPage'), 'ClientBrandPage');
+const ClientChatsPage = page(() => import('./pages/ClientChatsPage'), 'ClientChatsPage');
+const ClientDocumentsPage = page(() => import('./pages/ClientDocumentsPage'), 'ClientDocumentsPage');
+const ClientJobsPage = page(() => import('./pages/ClientJobsPage'), 'ClientJobsPage');
+const ClientMemoryPage = page(() => import('./pages/ClientMemoryPage'), 'ClientMemoryPage');
+const ClientOverviewPage = page(() => import('./pages/ClientOverviewPage'), 'ClientOverviewPage');
+const IntakePage = page(() => import('./pages/IntakePage'), 'IntakePage');
+const IntakePrintPage = page(() => import('./pages/IntakePrintPage'), 'IntakePrintPage');
+const JobPage = page(() => import('./pages/JobPage'), 'JobPage');
+const TodayPage = page(() => import('./pages/TodayPage'), 'TodayPage');
+const WorkersPage = page(() => import('./pages/WorkersPage'), 'WorkersPage');
+
+const loading = (
+  <p className="muted page" role="status">
+    Loading…
+  </p>
+);
 
 function GuardedPage({
   title,
@@ -46,7 +75,9 @@ function GuardedPage({
       title={title}
       withShell={withShell}
     >
-      {children}
+      <Suspense fallback={withShell ? <AppShell>{loading}</AppShell> : loading}>
+        {children}
+      </Suspense>
     </PageErrorBoundary>
   );
 }

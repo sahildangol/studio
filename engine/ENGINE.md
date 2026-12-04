@@ -1,6 +1,6 @@
 # Engine Reference
 
-## Commands (run from `/Users/sahil/studio/engine`)
+## Commands (run from `engine/` in the studio root)
 Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/python`:
 - `python3 scripts/reel.py new --client <id> --job <job>` — scaffold `input/`, `work/remotion/`, `output/`, asset symlinks (`job.json` untouched).
 - `python3 scripts/reel.py assemble --client <id> --job <job>` — merge `work/assemble.json` clips into `work/assembled.mov`.
@@ -13,7 +13,7 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 - `python3 scripts/reel.py clean --client <id> --job <job>` — remove regenerable working media; keep `input/`, `job.json`, code, cues, `output/final.mp4`.
 - `python3 scripts/reel.py status --client <id> --job <job>` — show job progress and next step.
 
-## Job Layout (`/Users/sahil/studio/clients/<client-id>/jobs/<job-id>/`)
+## Job Layout (`clients/<client-id>/jobs/<job-id>/` in the studio root)
 - `input/` — raw recordings, `script.md`, `brief.md` (read-only; never edited).
 - `work/` — `remotion/` (`index.ts`, `Root.tsx`, `Video.tsx`), `public/` (symlinks + `face.mp4`), `words.json`, `captions.ts`, `mix.wav`, `sheet.jpg`.
 - `output/final.mp4` — final rendered and muxed vertical reel.

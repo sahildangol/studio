@@ -2,7 +2,7 @@
 
 > **v3 (Dec 2026):** the screens and features below still apply, but the look and navigation are now defined by `app/web/DESIGN.md` (grading suite: one sidebar, breadcrumbs, no Slate, ⌘K palette, timeline strip). Where they differ, DESIGN.md wins.
 
-Read and follow /Users/sahil/.claude/skills/frontend-design/SKILL.md (design guidance). This brief is the client's word and wins where it is specific.
+Read and follow ~/.claude/skills/frontend-design/SKILL.md (design guidance). This brief is the client's word and wins where it is specific.
 
 ## Subject
 Control room for a one-person studio that makes finance explainer reels for Nepali brands. One user (Sahil). Its job: see every client's state at a glance, run each video job from footage to delivery, and talk to Claude per client without ever mixing clients up. The current UI was rejected as thin, log-heavy and templated.
@@ -51,5 +51,5 @@ Control room for a one-person studio that makes finance explainer reels for Nepa
 Rail bottom: Claude plan usage (5-hour and 7-day bars with reset time) and chats working now, from /api/usage every 20 s.
 
 ## Build
-- React + Vite + TypeScript in /Users/sahil/studio/app/web (replace the current UI; reuse api.ts/types where sensible, update types to the v2 contract). Allowed deps: react, react-dom, react-router-dom, react-markdown, remark-gfm, @fontsource/schibsted-grotesk, @fontsource/noto-sans-devanagari, vite, typescript, @vitejs/plugin-react, @types/*. Plain CSS (one file plus CSS modules if wanted).
+- React + Vite + TypeScript in app/web (replace the current UI; reuse api.ts/types where sensible, update types to the v2 contract). Allowed deps: react, react-dom, react-router-dom, react-markdown, remark-gfm, @fontsource/schibsted-grotesk, @fontsource/noto-sans-devanagari, vite, typescript, @vitejs/plugin-react, @types/*. Plain CSS (one file plus CSS modules if wanted).
 - Two passes as the skill says: write your token/layout plan into app/web/DESIGN.md first (short), check it against this brief, then build.

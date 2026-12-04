@@ -242,6 +242,9 @@ function childEnv(clientId) {
 function start(chat, l) {
   const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
     "--model", MODELS[chat.model], "--permission-mode", chat.plan ? "plan" : "acceptEdits",
+    // Only the studio's own settings, skills and hooks: no personal ~/.claude settings, plugins or MCP connectors
+    // (Gmail, Drive, ...). Saves ~6k tokens per request and keeps client chats away from personal accounts.
+    "--setting-sources", "project,local", "--strict-mcp-config",
     "--append-system-prompt", systemPrompt(chat)];
   // Fresh session from the recap when there is one (light context); full resume only as a fallback.
   if (chat.freshNext && chat.recap) { chat.sessionId = null; chat.freshNext = false; save(chat); }

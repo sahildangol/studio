@@ -23,64 +23,63 @@ export function reelUnits(minutes, p = PRICING()) {
   return sec > p.reel.unitSeconds ? p.reel.longUnits : 1;
 }
 
-export function quote({ track, shortReels = 0, longReels = 0, priorityReels = 0, extraRevisions = 0, customRate, discountPct = 0, extras = [] } = {}) {
+/** Custom per-reel rate: the Premium package price divided by its reels (pricing.json custom.basis). */
+export function customRate(track, p = PRICING()) {
+  const base = p.packages[p.custom.basis];
+  return { base, rate: base[track] / base.reels };
+}
+
+export function quote({ track, shortReels = 0, longReels = 0, priorityReels = 0, extraRevisions = 0 } = {}) {
   const p = PRICING();
   if (track !== "edit" && track !== "full") throw new HttpError(400, "track must be edit or full");
   const s = int(shortReels), l = int(longReels), pr = int(priorityReels), rev = int(extraRevisions);
   const units = s + l * p.reel.longUnits, videos = s + l;
   if (videos < 1) throw new HttpError(400, "add at least one reel");
-  const disc = Math.min(50, Math.max(0, Number(discountPct) || 0));
-  const extraLines = (Array.isArray(extras) ? extras : []).filter((e) => e && e.label && Number(e.amount)).map((e) => ({ label: String(e.label), amount: Math.round(Number(e.amount)) }));
   const warnings = [], options = [];
   if (pr > videos) warnings.push("More priority reels than reels.");
-  const trackName = track === "full" ? "Full Service" : "Edit Only";
+  const trackName = track === "full" ? "Full service" : "Edit only";
+  const rs = (n) => `Rs ${Math.round(n).toLocaleString("en-US")}`;
 
-  // Shared add-ons: priority (+30% of the per-reel price, per priority reel), extra revisions, extra lines.
+  // Add-ons from pricing.json: priority (+priorityPct of the per-reel price, per priority reel) and extra revisions.
   const addOns = (perUnit, lines) => {
-    if (pr) lines.push({ label: `Priority 24 h on ${pr} reel${pr > 1 ? "s" : ""} (+${p.priorityPct}%)`, amount: Math.round(pr * perUnit * p.priorityPct / 100) });
-    if (rev) lines.push({ label: `${rev} extra revision${rev > 1 ? "s" : ""}`, amount: rev * p.extraRevision });
-    for (const e of extraLines) lines.push(e);
+    if (pr) lines.push({ label: `Priority 24 h: ${pr} reel${pr > 1 ? "s" : ""} × ${p.priorityPct}% of ${rs(perUnit)}`, amount: Math.round(pr * perUnit * p.priorityPct / 100) });
+    if (rev) lines.push({ label: `Extra revisions: ${rev} × ${rs(p.extraRevision)}`, amount: rev * p.extraRevision });
     return lines;
   };
   const finish = (o) => {
-    const subtotal = o.lines.reduce((t, x) => t + x.amount, 0);
-    const discount = disc ? Math.round(subtotal * disc / 100) : 0;
-    const price = subtotal - discount;
-    options.push({ ...o, subtotal, discount, price, perReel: Math.round(price / units), payment: splits(price, p) });
+    const price = o.lines.reduce((t, x) => t + x.amount, 0);
+    options.push({ ...o, price, perReel: Math.round(price / units), payment: splits(price, p) });
   };
+  const revisions = `${p.revisionsIncluded} revision rounds per reel`;
 
   // One-off reels (each long reel counts as 2).
   if (units <= 3) {
     const unit = p.single[track];
-    finish({ label: `${videos} one-off reel${videos > 1 ? "s" : ""} (${trackName})`, kind: "single", reels: units,
-      lines: addOns(unit, [{ label: `${units} reel${units > 1 ? "s" : ""} × Rs ${unit}`, amount: units * unit }]),
-      includes: [`${p.revisionsIncluded} rounds of revisions`], notes: l ? ["A reel up to 3 min counts as 2."] : [] });
+    finish({ label: `One-off, ${trackName.toLowerCase()}`, kind: "single", reels: units,
+      lines: addOns(unit, [{ label: `${units} reel${units > 1 ? "s" : ""} × ${rs(unit)}`, amount: units * unit }]),
+      includes: [revisions], notes: [] });
   }
 
   // Monthly packages: smallest tier that fits the reel count.
-  const tiers = Object.entries(p.packages);
-  const fit = tiers.find(([, t]) => units <= t.reels);
+  const fit = Object.entries(p.packages).find(([, t]) => units <= t.reels);
   if (fit) {
     const [name, t] = fit;
-    finish({ label: `${cap(name)} (${trackName})`, kind: "package", tier: name, reels: t.reels,
-      lines: addOns(t[track] / t.reels, [{ label: `${cap(name)} plan, ${t.reels} reels / month`, amount: t[track] }]),
-      includes: [`${p.revisionsIncluded} rounds of revisions`, ...t.extras[track]],
-      notes: units < t.reels ? [`Uses ${units} of ${t.reels} reels.`] : [] });
+    finish({ label: `${cap(name)}, ${trackName.toLowerCase()}`, kind: "package", tier: name, reels: t.reels,
+      lines: addOns(t[track] / t.reels, [{ label: `${cap(name)} plan: ${t.reels} reels a month`, amount: t[track] }]),
+      includes: [revisions, ...t.extras[track]],
+      notes: units < t.reels ? [`Uses ${units} of the ${t.reels} reels.`] : [] });
   }
 
-  // Custom (12+ reels): internal per-reel rate, editable.
-  if (units >= p.custom.minReels) {
-    const band = p.custom.bands.find((b) => units >= b.from && (b.to == null || units <= b.to));
-    const rate = Number(customRate) > 0 ? Math.round(Number(customRate)) : band[track];
-    const raw = units * rate, rounded = roundUp(raw, p.roundTo);
-    const lines = [{ label: `${units} reels × Rs ${rate}`, amount: raw }];
-    if (rounded !== raw) lines.push({ label: `Rounded up to a Rs ${p.roundTo} step`, amount: rounded - raw });
-    finish({ label: `Custom ${units} reels (${trackName})`, kind: "custom", reels: units, rate, bandRate: band[track],
-      lines: addOns(rate, lines), includes: [`${p.revisionsIncluded} rounds of revisions`, ...p.packages.premium.extras[track]],
-      notes: [`Band rate Rs ${band[track]}/reel for ${band.from}${band.to ? `–${band.to}` : "+"} reels${Number(customRate) > 0 ? `; using your rate Rs ${rate}` : ""}.`,
-        ...(units >= 25 ? ["Take at most one 25+ client before hiring."] : [])] });
+  // Custom: more reels than the Premium package holds, every reel at the Premium per-reel rate.
+  const { base, rate } = customRate(track, p);
+  if (units > base.reels) {
+    const raw = Math.round(units * rate), rounded = roundUp(raw, p.roundTo);
+    const lines = [{ label: `${units} reels × ${rs(rate)} (${cap(p.custom.basis)} rate: ${rs(base[track])} ÷ ${base.reels})`, amount: raw }];
+    if (rounded !== raw) lines.push({ label: `Rounded up to the next ${rs(p.roundTo)}`, amount: rounded - raw });
+    finish({ label: `Custom ${units} reels, ${trackName.toLowerCase()}`, kind: "custom", reels: units, rate: Math.round(rate),
+      lines: addOns(rate, lines), includes: [revisions, ...base.extras[track]], notes: [] });
   }
 
   options.sort((a, b) => a.price - b.price);
-  return { options, warnings, input: { track, shortReels: s, longReels: l, reels: units, videos, priorityReels: pr, extraRevisions: rev, discountPct: disc } };
+  return { options, warnings, input: { track, shortReels: s, longReels: l, reels: units, videos, priorityReels: pr, extraRevisions: rev } };
 }

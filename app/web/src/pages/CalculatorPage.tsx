@@ -1,511 +1,265 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../api';
 import { AppShell } from '../components/AppShell';
 import { buildWhatsappQuoteText, capitalizeWord, formatRs } from '../format';
-import type {
-  PlanTrack,
-  PricingConfig,
-  PricingPackage,
-  QuoteExtraLine,
-  QuoteOption,
-  QuoteResponse,
-} from '../types';
+import type { PlanTrack, PricingConfig, QuoteOption, QuoteResponse } from '../types';
 import './CalculatorPage.css';
 
-type CalcTab = 'packages' | 'custom';
+/** Every figure on this page comes from pricing.json (via /api/pricing and /api/quote). */
 
-function findBandRate(
-  pricing: PricingConfig | null,
-  reels: number,
-  track: PlanTrack,
-): number | null {
-  if (!pricing?.custom?.bands) return null;
-  const band = pricing.custom.bands.find(
-    (b) => reels >= b.from && (b.to == null || reels <= b.to),
-  );
-  if (band) return band[track];
-  const last = pricing.custom.bands[pricing.custom.bands.length - 1];
-  return last ? last[track] : null;
-}
-
-function renderPackageExtras(extras?: PricingPackage['extras']) {
-  const editExtras = extras?.edit ?? [];
-  const fullExtras = extras?.full ?? [];
-  if (editExtras.length === 0 && fullExtras.length === 0) {
-    return <span className="muted">—</span>;
-  }
+function NumberField({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
   return (
-    <div className="stack-xs small">
-      {editExtras.length > 0 && (
-        <div>
-          <span className="muted">Edit: </span>
-          {editExtras.join(', ')}
-        </div>
-      )}
-      {fullExtras.length > 0 && (
-        <div>
-          <span className="muted">Full: </span>
-          {fullExtras.join(', ')}
-        </div>
-      )}
+    <div className="field">
+      <label className="label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        min={0}
+        step={1}
+        className="input tabular"
+        value={value}
+        onChange={(e) => onChange(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+      />
+      {hint && <span className="small muted">{hint}</span>}
     </div>
   );
 }
 
-function ReelInputs({
-  prefix,
-  track,
-  onTrackChange,
-  shortReels,
-  onShortReelsChange,
-  longReels,
-  onLongReelsChange,
-  priorityReels,
-  onPriorityReelsChange,
-  extraRevisions,
-  onExtraRevisionsChange,
-  longUnits,
-}: {
-  prefix: string;
-  track: PlanTrack;
-  onTrackChange: (track: PlanTrack) => void;
-  shortReels: number;
-  onShortReelsChange: (val: number) => void;
-  longReels: number;
-  onLongReelsChange: (val: number) => void;
-  priorityReels: number;
-  onPriorityReelsChange: (val: number) => void;
-  extraRevisions: number;
-  onExtraRevisionsChange: (val: number) => void;
-  longUnits: number;
-}) {
-  const totalCounted = shortReels + longReels * longUnits;
+function PriceTable({ pricing }: { pricing: PricingConfig }) {
+  const tiers = Object.entries(pricing.packages);
+  const basis = pricing.packages[pricing.custom.basis];
+  const perReel = (price: number, reels: number) => formatRs(price / reels);
+
   return (
-    <>
-      <div className="field">
-        <label className="label" htmlFor={`${prefix}-track`}>
-          Track
-        </label>
-        <select
-          id={`${prefix}-track`}
-          className="select"
-          value={track}
-          onChange={(e) => onTrackChange(e.target.value as PlanTrack)}
-        >
-          <option value="edit">Edit only (client records)</option>
-          <option value="full">Full service (research, script, edit)</option>
-        </select>
+    <section className="sheet stack-sm">
+      <h2 className="section-heading">Price list</h2>
+      <div className="table-scroll">
+        <table className="table calc-price-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th className="num">Reels a month</th>
+              <th className="num">Edit only</th>
+              <th className="num calc-per-reel">per reel</th>
+              <th className="num">Full service</th>
+              <th className="num calc-per-reel">per reel</th>
+              <th>Also includes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>One-off reel</td>
+              <td className="num tabular">1 to 3</td>
+              <td className="num tabular">{formatRs(pricing.single.edit)}</td>
+              <td className="num tabular muted">{formatRs(pricing.single.edit)}</td>
+              <td className="num tabular">{formatRs(pricing.single.full)}</td>
+              <td className="num tabular muted">{formatRs(pricing.single.full)}</td>
+              <td className="muted">None</td>
+            </tr>
+            {tiers.map(([name, t]) => (
+              <tr key={name}>
+                <td>{capitalizeWord(name)}</td>
+                <td className="num tabular">{t.reels}</td>
+                <td className="num tabular">{formatRs(t.edit)}</td>
+                <td className="num tabular muted">{perReel(t.edit, t.reels)}</td>
+                <td className="num tabular">{formatRs(t.full)}</td>
+                <td className="num tabular muted">{perReel(t.full, t.reels)}</td>
+                <td className="small">
+                  {[
+                    t.extras?.edit?.length ? `Edit: ${t.extras.edit.join(', ')}` : '',
+                    t.extras?.full?.length ? `Full: ${t.extras.full.join(', ')}` : '',
+                  ]
+                    .filter(Boolean)
+                    .map((s) => (
+                      <div key={s}>{s}</div>
+                    ))}
+                  {!t.extras?.edit?.length && !t.extras?.full?.length && (
+                    <span className="muted">None</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td>Custom</td>
+              <td className="num tabular">More than {basis.reels}</td>
+              <td className="num tabular muted">reels × rate</td>
+              <td className="num tabular">{perReel(basis.edit, basis.reels)}</td>
+              <td className="num tabular muted">reels × rate</td>
+              <td className="num tabular">{perReel(basis.full, basis.reels)}</td>
+              <td className="small">Same as {capitalizeWord(pricing.custom.basis)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div className="form-grid-2 calc-align-end">
-        <div className="field">
-          <label className="label" htmlFor={`${prefix}-short`}>
-            Reels up to 90 sec
-          </label>
-          <input
-            id={`${prefix}-short`}
-            type="number"
-            min={0}
-            step={1}
-            className="input tabular"
-            value={shortReels}
-            onChange={(e) =>
-              onShortReelsChange(
-                Math.max(0, Math.floor(Number(e.target.value) || 0)),
-              )
-            }
-          />
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor={`${prefix}-long`}>
-            Reels up to 3 min (count as 2)
-          </label>
-          <input
-            id={`${prefix}-long`}
-            type="number"
-            min={0}
-            step={1}
-            className="input tabular"
-            value={longReels}
-            onChange={(e) =>
-              onLongReelsChange(
-                Math.max(0, Math.floor(Number(e.target.value) || 0)),
-              )
-            }
-          />
-        </div>
-      </div>
-
-      <div className="small muted tabular">
-        Total counted: <strong>{totalCounted}</strong>{' '}
-        {totalCounted === 1 ? 'reel' : 'reels'}
-      </div>
-
-      <div className="form-grid-2">
-        <div className="field">
-          <label className="label" htmlFor={`${prefix}-priority`}>
-            Priority reels
-          </label>
-          <input
-            id={`${prefix}-priority`}
-            type="number"
-            min={0}
-            step={1}
-            className="input tabular"
-            value={priorityReels}
-            onChange={(e) =>
-              onPriorityReelsChange(
-                Math.max(0, Math.floor(Number(e.target.value) || 0)),
-              )
-            }
-          />
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor={`${prefix}-revisions`}>
-            Extra revisions
-          </label>
-          <input
-            id={`${prefix}-revisions`}
-            type="number"
-            min={0}
-            step={1}
-            className="input tabular"
-            value={extraRevisions}
-            onChange={(e) =>
-              onExtraRevisionsChange(
-                Math.max(0, Math.floor(Number(e.target.value) || 0)),
-              )
-            }
-          />
-        </div>
-      </div>
-    </>
+      <dl className="kv calc-rules small">
+        <dt>Reel length</dt>
+        <dd>{pricing.reel.note}</dd>
+        <dt>Revisions</dt>
+        <dd>
+          {pricing.revisionsIncluded} rounds per reel included, then {formatRs(pricing.extraRevision)} each
+        </dd>
+        <dt>Priority 24 h</dt>
+        <dd>+{pricing.priorityPct}% of the per-reel price, per priority reel</dd>
+        <dt>Custom</dt>
+        <dd>
+          Every reel at the {capitalizeWord(pricing.custom.basis)} per-reel rate, total rounded up to the
+          next {formatRs(pricing.roundTo)}
+        </dd>
+        <dt>Payment</dt>
+        <dd>
+          {pricing.payment.full.label} or {pricing.payment.half.label}
+        </dd>
+      </dl>
+    </section>
   );
 }
 
-function QuoteOptionCard({
+function QuoteResult({
   opt,
-  badge,
+  best,
   copied,
   onCopy,
 }: {
   opt: QuoteOption;
-  badge?: string;
+  best: boolean;
   copied: boolean;
   onCopy: () => void;
 }) {
-  const paymentPlans = [opt.payment?.full, opt.payment?.half].filter(Boolean);
-
   return (
     <div className="calc-quote-card">
       <div className="row-between">
         <div className="row">
-          <strong className="subsection-heading">{opt.label}</strong>
-          {badge && <span className="tag tag-green">{badge}</span>}
+          <h3 className="subsection-heading">{opt.label}</h3>
+          {best && <span className="tag tag-green">Best price</span>}
         </div>
         <div className="row">
-          <span className="calc-quote-price tabular">
-            {formatRs(opt.price)}
-          </span>
+          <span className="calc-quote-price tabular">{formatRs(opt.price)}</span>
           <button type="button" className="btn btn-sm" onClick={onCopy}>
             {copied ? 'Copied' : 'Copy quote'}
           </button>
         </div>
       </div>
 
-      <div className="calc-quote-meta tabular">
-        <div>
-          <span className="muted">Reels: </span>
-          <strong>{opt.reels}</strong>
-        </div>
-        <div>
-          <span className="muted">Per reel: </span>
-          <strong>{formatRs(opt.perReel)}</strong>
-        </div>
-        <div>
-          <span className="muted">Total: </span>
-          <strong>{formatRs(opt.price)}</strong>
-        </div>
+      <table className="calc-lines tabular">
+        <tbody>
+          {opt.lines.map((line, i) => (
+            <tr key={i}>
+              <td>{line.label}</td>
+              <td className="num">{formatRs(line.amount)}</td>
+            </tr>
+          ))}
+          <tr className="calc-lines-total">
+            <td>Total ({formatRs(opt.perReel)} per reel)</td>
+            <td className="num">{formatRs(opt.price)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      {opt.includes.length > 0 && <p className="small muted">Includes: {opt.includes.join(', ')}</p>}
+      {opt.notes.length > 0 && <p className="small muted">{opt.notes.join(' ')}</p>}
+
+      <div className="calc-payment-grid tabular">
+        {[opt.payment.full, opt.payment.half].map((plan) => (
+          <div key={plan.label} className="calc-payment-card">
+            <div className="calc-payment-title">{plan.label}</div>
+            {plan.parts.map((part) => (
+              <div key={part.label} className="calc-payment-part">
+                <span className="muted">{part.label}</span>
+                <strong>{formatRs(part.amount)}</strong>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
-
-      {opt.lines && opt.lines.length > 0 && (
-        <div className="calc-quote-lines ruled-list tabular">
-          {opt.lines.map((line, idx) => (
-            <div key={idx} className="calc-quote-line-row">
-              <span>{line.label}</span>
-              <span>{formatRs(line.amount)}</span>
-            </div>
-          ))}
-          {opt.discount > 0 && (
-            <>
-              <div className="calc-quote-line-row muted">
-                <span>Subtotal</span>
-                <span>{formatRs(opt.subtotal)}</span>
-              </div>
-              <div className="calc-quote-line-row">
-                <span>Discount</span>
-                <span>-{formatRs(opt.discount)}</span>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {opt.includes && opt.includes.length > 0 && (
-        <div className="calc-quote-includes">
-          <span className="small muted">Includes:</span>
-          {opt.includes.map((inc, idx) => (
-            <span key={idx} className="tag">
-              {inc}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {paymentPlans.length > 0 && (
-        <div className="calc-payment-grid tabular">
-          {paymentPlans.map((plan, pIdx) => (
-            <div key={pIdx} className="calc-payment-card">
-              <div className="calc-payment-title">{plan.label}</div>
-              <div className="stack-xs">
-                {plan.parts.map((part, partIdx) => (
-                  <div key={partIdx} className="calc-payment-part">
-                    <span className="muted">{part.label}</span>
-                    <strong>{formatRs(part.amount)}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {opt.notes && opt.notes.length > 0 && (
-        <ul className="calc-quote-notes">
-          {opt.notes.map((n, nIdx) => (
-            <li key={nIdx}>{n}</li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
 
 export function CalculatorPage() {
-  const [searchParams] = useSearchParams();
-  const tab: CalcTab =
-    searchParams.get('tab') === 'custom' ? 'custom' : 'packages';
-
   const [pricing, setPricing] = useState<PricingConfig | null>(null);
   const [pricingError, setPricingError] = useState<string | null>(null);
 
-  // Packages finder state
-  const [pkgTrack, setPkgTrack] = useState<PlanTrack>('full');
-  const [pkgShortReels, setPkgShortReels] = useState<number>(8);
-  const [pkgLongReels, setPkgLongReels] = useState<number>(0);
-  const [pkgPriority, setPkgPriority] = useState<number>(0);
-  const [pkgExtraRevisions, setPkgExtraRevisions] = useState<number>(0);
-  const [pkgQuote, setPkgQuote] = useState<QuoteResponse | null>(null);
-  const [pkgLoading, setPkgLoading] = useState(false);
-  const [pkgError, setPkgError] = useState<string | null>(null);
+  const [track, setTrack] = useState<PlanTrack>('full');
+  const [shortReels, setShortReels] = useState(8);
+  const [longReels, setLongReels] = useState(0);
+  const [priority, setPriority] = useState(0);
+  const [revisions, setRevisions] = useState(0);
 
-  // Custom (12+) state
-  const [custTrack, setCustTrack] = useState<PlanTrack>('full');
-  const [custShortReels, setCustShortReels] = useState<number>(12);
-  const [custLongReels, setCustLongReels] = useState<number>(0);
-  const [custRate, setCustRate] = useState<number>(0);
-  const [custRateEdited, setCustRateEdited] = useState(false);
-  const [custPriority, setCustPriority] = useState<number>(0);
-  const [custExtraRevisions, setCustExtraRevisions] = useState<number>(0);
-  const [custDiscountPct, setCustDiscountPct] = useState<number>(0);
-  const [custExtras, setCustExtras] = useState<QuoteExtraLine[]>([]);
-  const [custQuote, setCustQuote] = useState<QuoteResponse | null>(null);
-  const [custLoading, setCustLoading] = useState(false);
-  const [custError, setCustError] = useState<string | null>(null);
-
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [quote, setQuote] = useState<QuoteResponse | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<number | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
     api
       .getPricing()
-      .then((cfg) => {
-        if (cancelled) return;
-        setPricing(cfg);
-        setPricingError(null);
-      })
-      .catch((err) => {
-        if (!cancelled) setPricingError(errorMessage(err));
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then(setPricing)
+      .catch((err) => setPricingError(errorMessage(err)));
   }, []);
 
-  const longUnits = pricing?.reel?.longUnits ?? 2;
-  const customMinReels = pricing?.custom?.minReels ?? 12;
-  const custTotalReels = custShortReels + custLongReels * longUnits;
-
-  const bandRate = useMemo(
-    () =>
-      findBandRate(
-        pricing,
-        Math.max(customMinReels, custTotalReels),
-        custTrack,
-      ),
-    [pricing, customMinReels, custTotalReels, custTrack],
-  );
-
   useEffect(() => {
-    if (!custRateEdited && bandRate != null) {
-      setCustRate(bandRate);
-    }
-  }, [bandRate, custRateEdited]);
-
-  // Packages quote fetch
-  useEffect(() => {
-    if (tab !== 'packages') return;
-    if (pkgShortReels === 0 && pkgLongReels === 0) {
-      setPkgQuote(null);
-      setPkgError(null);
-      setPkgLoading(false);
+    if (shortReels + longReels === 0) {
+      setQuote(null);
+      setQuoteError(null);
       return;
     }
-
     const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setPkgLoading(true);
-      try {
-        const res = await api.getQuote(
-          {
-            track: pkgTrack,
-            shortReels: pkgShortReels,
-            longReels: pkgLongReels,
-            priorityReels: pkgPriority,
-            extraRevisions: pkgExtraRevisions,
-          },
+    const timer = window.setTimeout(() => {
+      api
+        .getQuote(
+          { track, shortReels, longReels, priorityReels: priority, extraRevisions: revisions },
           controller.signal,
-        );
-        setPkgQuote(res);
-        setPkgError(null);
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-        setPkgError(errorMessage(err));
-      } finally {
-        if (!controller.signal.aborted) setPkgLoading(false);
-      }
+        )
+        .then((res) => {
+          setQuote(res);
+          setQuoteError(null);
+        })
+        .catch((err) => {
+          if ((err as Error).name !== 'AbortError') setQuoteError(errorMessage(err));
+        });
     }, 150);
-
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [
-    tab,
-    pkgTrack,
-    pkgShortReels,
-    pkgLongReels,
-    pkgPriority,
-    pkgExtraRevisions,
-  ]);
+  }, [track, shortReels, longReels, priority, revisions]);
 
-  // Custom quote fetch
-  useEffect(() => {
-    if (tab !== 'custom') return;
-    if (custTotalReels < customMinReels) {
-      setCustQuote(null);
-      setCustError(null);
-      setCustLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      const safeDiscount = Math.min(
-        50,
-        Math.max(0, Number.isFinite(custDiscountPct) ? custDiscountPct : 0),
-      );
-      const cleanExtras = custExtras
-        .map((ex) => ({
-          label: ex.label.trim(),
-          amount: Number(ex.amount) || 0,
-        }))
-        .filter((ex) => ex.label && ex.amount !== 0);
-
-      setCustLoading(true);
-      try {
-        const res = await api.getQuote(
-          {
-            track: custTrack,
-            shortReels: custShortReels,
-            longReels: custLongReels,
-            priorityReels: custPriority,
-            extraRevisions: custExtraRevisions,
-            ...(custRate > 0 ? { customRate: custRate } : {}),
-            ...(safeDiscount > 0 ? { discountPct: safeDiscount } : {}),
-            ...(cleanExtras.length > 0 ? { extras: cleanExtras } : {}),
-          },
-          controller.signal,
-        );
-        setCustQuote(res);
-        setCustError(null);
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-        setCustError(errorMessage(err));
-      } finally {
-        if (!controller.signal.aborted) setCustLoading(false);
-      }
-    }, 150);
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [
-    tab,
-    custTrack,
-    custShortReels,
-    custLongReels,
-    custTotalReels,
-    customMinReels,
-    custRate,
-    custPriority,
-    custExtraRevisions,
-    custDiscountPct,
-    custExtras,
-  ]);
-
-  async function handleCopyQuote(key: string, text: string) {
+  async function copy(i: number, opt: QuoteOption) {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => {
-        setCopiedKey((prev) => (prev === key ? null : prev));
-      }, 2000);
+      await navigator.clipboard.writeText(
+        buildWhatsappQuoteText({
+          option: opt,
+          track,
+          shortReels,
+          longReels,
+          priorityReels: priority,
+          extraRevisions: revisions,
+        }),
+      );
+      setCopied(i);
+      window.setTimeout(() => setCopied((c) => (c === i ? null : c)), 2000);
     } catch {
-      // ignore clipboard errors
+      // clipboard blocked: nothing to do
     }
   }
 
-  const pkgSorted = [...(pkgQuote?.options ?? [])].sort(
-    (a, b) => a.price - b.price,
-  );
-
-  const customOption: QuoteOption | null = useMemo(() => {
-    const opts = custQuote?.options ?? [];
-    if (opts.length === 0) return null;
-    return (
-      opts.find((o) => o.kind === 'custom') ??
-      [...opts].sort((a, b) => a.price - b.price)[0]
-    );
-  }, [custQuote]);
-
-  const packageEntries = pricing
-    ? Object.entries(pricing.packages ?? {})
-    : [];
+  const longUnits = pricing?.reel.longUnits ?? 2;
+  const counted = shortReels + longReels * longUnits;
+  const options = quote?.options ?? [];
 
   return (
     <AppShell>
@@ -513,390 +267,90 @@ export function CalculatorPage() {
         <header className="page-header">
           <div>
             <h1 className="page-title">Calculator</h1>
-            <p className="page-subtitle">
-              Package reference, finder, and custom 12+ quotes in Rs.
-            </p>
+            <p className="page-subtitle">Prices and quotes from pricing.json, in Rs.</p>
           </div>
         </header>
 
-        <nav className="subtabs" aria-label="Calculator mode">
-          <Link
-            to="?tab=packages"
-            className="subtab"
-            aria-current={tab === 'packages' ? 'page' : undefined}
-          >
-            Packages
-          </Link>
-          <Link
-            to="?tab=custom"
-            className="subtab"
-            aria-current={tab === 'custom' ? 'page' : undefined}
-          >
-            Custom (12+)
-          </Link>
-        </nav>
+        {pricingError && <div className="error-banner">Couldn’t load pricing: {pricingError}</div>}
+        {!pricing && !pricingError && (
+          <p className="muted" role="status">
+            Loading prices…
+          </p>
+        )}
 
-        {pricingError && <div className="error-banner">{pricingError}</div>}
-
-        {tab === 'packages' ? (
+        {pricing && (
           <div className="stack-lg">
-            <section className="sheet stack-sm">
-              <div className="section-bar">
-                <h2 className="section-heading">Monthly packages</h2>
-                {pricing && (
-                  <span className="small muted tabular">
-                    {pricing.revisionsIncluded} revision rounds included, extra
-                    revision {formatRs(pricing.extraRevision)}, priority +
-                    {pricing.priorityPct}%
-                  </span>
-                )}
-              </div>
-
-              {!pricing ? (
-                <p className="muted" role="status">
-                  Loading pricing table…
-                </p>
-              ) : (
-                <>
-                  <div className="table-scroll">
-                    <table className="table">
-                      <thead>
-                        <tr>
-                          <th>Tier</th>
-                          <th className="num">Reels per month</th>
-                          <th className="num">Edit only</th>
-                          <th className="num">Full service</th>
-                          <th>Included extras</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {packageEntries.map(([tierName, pkg]) => (
-                          <tr key={tierName}>
-                            <td>{capitalizeWord(tierName)}</td>
-                            <td className="num tabular">{pkg.reels}</td>
-                            <td className="num tabular">
-                              {formatRs(pkg.edit)}
-                            </td>
-                            <td className="num tabular">
-                              {formatRs(pkg.full)}
-                            </td>
-                            <td>{renderPackageExtras(pkg.extras)}</td>
-                          </tr>
-                        ))}
-                        {pricing.single && (
-                          <tr>
-                            <td>One-off reel</td>
-                            <td className="num tabular">1</td>
-                            <td className="num tabular">
-                              {formatRs(pricing.single.edit)}
-                            </td>
-                            <td className="num tabular">
-                              {formatRs(pricing.single.full)}
-                            </td>
-                            <td>
-                              <span className="muted">—</span>
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="small muted">
-                    {pricing.reel?.note}. Payment:{' '}
-                    {pricing.payment?.full?.label} or{' '}
-                    {pricing.payment?.half?.label}.
-                  </p>
-                </>
-              )}
-            </section>
+            <PriceTable pricing={pricing} />
 
             <section className="calc-split">
               <div className="sheet stack-md">
-                <h2 className="section-heading">Package finder</h2>
-
-                <ReelInputs
-                  prefix="pkg"
-                  track={pkgTrack}
-                  onTrackChange={setPkgTrack}
-                  shortReels={pkgShortReels}
-                  onShortReelsChange={setPkgShortReels}
-                  longReels={pkgLongReels}
-                  onLongReelsChange={setPkgLongReels}
-                  priorityReels={pkgPriority}
-                  onPriorityReelsChange={setPkgPriority}
-                  extraRevisions={pkgExtraRevisions}
-                  onExtraRevisionsChange={setPkgExtraRevisions}
-                  longUnits={longUnits}
-                />
-
-                {pkgLoading && (
-                  <p className="small muted" role="status">
-                    Calculating options…
-                  </p>
-                )}
+                <h2 className="section-heading">Quote</h2>
+                <div className="field">
+                  <span className="label">Service</span>
+                  <div className="segmented" role="group" aria-label="Service">
+                    <button type="button" aria-pressed={track === 'full'} onClick={() => setTrack('full')}>
+                      Full service
+                    </button>
+                    <button type="button" aria-pressed={track === 'edit'} onClick={() => setTrack('edit')}>
+                      Edit only
+                    </button>
+                  </div>
+                  <span className="small muted">
+                    {track === 'full' ? 'We research, script and edit.' : 'The client records; we edit.'}
+                  </span>
+                </div>
+                <div className="form-grid-2 calc-align-start">
+                  <NumberField id="q-short" label="Reels up to 90 sec" value={shortReels} onChange={setShortReels} />
+                  <NumberField
+                    id="q-long"
+                    label="Reels up to 3 min"
+                    hint={`Each counts as ${longUnits}`}
+                    value={longReels}
+                    onChange={setLongReels}
+                  />
+                </div>
+                <p className="small tabular">
+                  Counts as <strong>{counted}</strong> {counted === 1 ? 'reel' : 'reels'} a month
+                </p>
+                <div className="form-grid-2">
+                  <NumberField id="q-priority" label="Priority 24 h reels" value={priority} onChange={setPriority} />
+                  <NumberField id="q-revisions" label="Extra revisions" value={revisions} onChange={setRevisions} />
+                </div>
               </div>
 
               <div className="stack-md">
-                {pkgError && <div className="error-banner">{pkgError}</div>}
-
-                {pkgQuote?.warnings && pkgQuote.warnings.length > 0 && (
-                  <div className="warning-banner stack-sm">
-                    {pkgQuote.warnings.map((w, i) => (
-                      <div key={i}>{w}</div>
-                    ))}
+                {quoteError && <div className="error-banner">{quoteError}</div>}
+                {quote?.warnings.map((w) => (
+                  <div key={w} className="warning-banner">
+                    {w}
                   </div>
-                )}
-
-                {pkgShortReels === 0 && pkgLongReels === 0 ? (
-                  <div className="sheet muted">
-                    Add at least one reel to see options.
-                  </div>
-                ) : pkgSorted.length === 0 ? (
-                  <div className="sheet muted">
-                    {pkgLoading
-                      ? 'Loading quote options…'
-                      : 'No options returned for these inputs.'}
-                  </div>
-                ) : (
-                  <div className="sheet stack-sm">
-                    <h2 className="section-heading">Options cheapest first</h2>
+                ))}
+                {counted === 0 ? (
+                  <div className="sheet muted">Add at least one reel to see a price.</div>
+                ) : options.length > 0 ? (
+                  <div className="sheet">
                     <div className="ruled-list">
-                      {pkgSorted.map((opt, idx) => {
-                        const copyId = `pkg-${idx}`;
-                        const copyText = buildWhatsappQuoteText({
-                          option: opt,
-                          track: pkgTrack,
-                          shortReels: pkgShortReels,
-                          longReels: pkgLongReels,
-                          priorityReels: pkgPriority,
-                          extraRevisions: pkgExtraRevisions,
-                        });
-                        return (
-                          <QuoteOptionCard
-                            key={`${opt.label}-${idx}`}
-                            opt={opt}
-                            badge={idx === 0 ? 'Cheapest' : undefined}
-                            copied={copiedKey === copyId}
-                            onCopy={() => void handleCopyQuote(copyId, copyText)}
-                          />
-                        );
-                      })}
+                    {options.map((opt, i) => (
+                      <QuoteResult
+                        key={opt.label}
+                        opt={opt}
+                        best={i === 0 && options.length > 1}
+                        copied={copied === i}
+                        onCopy={() => void copy(i, opt)}
+                      />
+                    ))}
                     </div>
                   </div>
+                ) : (
+                  !quoteError && (
+                    <p className="muted" role="status">
+                      Calculating…
+                    </p>
+                  )
                 )}
               </div>
             </section>
           </div>
-        ) : (
-          <section className="calc-split">
-            <div className="sheet stack-md">
-              <h2 className="section-heading">Custom builder (12+)</h2>
-
-              <ReelInputs
-                prefix="cust"
-                track={custTrack}
-                onTrackChange={(nextTrack) => {
-                  setCustTrack(nextTrack);
-                  setCustRateEdited(false);
-                }}
-                shortReels={custShortReels}
-                onShortReelsChange={setCustShortReels}
-                longReels={custLongReels}
-                onLongReelsChange={setCustLongReels}
-                priorityReels={custPriority}
-                onPriorityReelsChange={setCustPriority}
-                extraRevisions={custExtraRevisions}
-                onExtraRevisionsChange={setCustExtraRevisions}
-                longUnits={longUnits}
-              />
-
-              <div className="form-grid-2">
-                <div className="field">
-                  <div className="row-between">
-                    <label className="label" htmlFor="cust-rate">
-                      Rate per reel (Rs)
-                    </label>
-                    {custRateEdited && bandRate != null && (
-                      <button
-                        type="button"
-                        className="text-btn small"
-                        onClick={() => {
-                          setCustRate(bandRate);
-                          setCustRateEdited(false);
-                        }}
-                      >
-                        Reset ({formatRs(bandRate)})
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    id="cust-rate"
-                    type="number"
-                    min={0}
-                    step={50}
-                    className="input tabular"
-                    value={custRate}
-                    onChange={(e) => {
-                      setCustRateEdited(true);
-                      setCustRate(Math.max(0, Number(e.target.value) || 0));
-                    }}
-                  />
-                </div>
-
-                <div className="field">
-                  <label className="label" htmlFor="cust-discount">
-                    Discount (%)
-                  </label>
-                  <input
-                    id="cust-discount"
-                    type="number"
-                    min={0}
-                    max={50}
-                    step={1}
-                    className="input tabular"
-                    value={custDiscountPct}
-                    onChange={(e) =>
-                      setCustDiscountPct(
-                        Math.min(50, Math.max(0, Number(e.target.value) || 0)),
-                      )
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="stack-sm">
-                <div className="row-between">
-                  <span className="label">Extra lines</span>
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() =>
-                      setCustExtras((prev) => [
-                        ...prev,
-                        { label: '', amount: 0 },
-                      ])
-                    }
-                  >
-                    Add extra
-                  </button>
-                </div>
-
-                {custExtras.length > 0 && (
-                  <div className="stack-sm">
-                    {custExtras.map((ex, idx) => (
-                      <div key={idx} className="calc-extra-row">
-                        <input
-                          type="text"
-                          aria-label={`Extra line ${idx + 1} description`}
-                          className="input input-sm"
-                          placeholder="Description (e.g. Subtitles)"
-                          value={ex.label}
-                          onChange={(e) =>
-                            setCustExtras((prev) =>
-                              prev.map((row, i) =>
-                                i === idx
-                                  ? { ...row, label: e.target.value }
-                                  : row,
-                              ),
-                            )
-                          }
-                        />
-                        <input
-                          type="number"
-                          aria-label={`Extra line ${idx + 1} amount (Rs)`}
-                          className="input input-sm tabular calc-extra-amount"
-                          placeholder="Amount"
-                          value={ex.amount}
-                          onChange={(e) =>
-                            setCustExtras((prev) =>
-                              prev.map((row, i) =>
-                                i === idx
-                                  ? {
-                                      ...row,
-                                      amount: Number(e.target.value) || 0,
-                                    }
-                                  : row,
-                              ),
-                            )
-                          }
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() =>
-                            setCustExtras((prev) =>
-                              prev.filter((_, i) => i !== idx),
-                            )
-                          }
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {pricing?.custom?.bands && pricing.custom.bands.length > 0 && (
-                <div className="calc-band-hints small muted tabular">
-                  <span>Bands:</span>
-                  {pricing.custom.bands.map((b, i) => (
-                    <span key={i}>
-                      {b.from}
-                      {b.to ? `-${b.to}` : '+'} reels ={' '}
-                      {formatRs(b[custTrack])}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="stack-md">
-              {custError && <div className="error-banner">{custError}</div>}
-
-              {custQuote?.warnings && custQuote.warnings.length > 0 && (
-                <div className="warning-banner stack-sm">
-                  {custQuote.warnings.map((w, i) => (
-                    <div key={i}>{w}</div>
-                  ))}
-                </div>
-              )}
-
-              {custTotalReels < customMinReels ? (
-                <div className="sheet muted">
-                  Custom quotes start at {customMinReels} reels (currently{' '}
-                  {custTotalReels}). Add more reels to build a custom quote.
-                </div>
-              ) : !customOption ? (
-                <div className="sheet muted">
-                  {custLoading
-                    ? 'Calculating custom quote…'
-                    : 'Adjust inputs to build a quote.'}
-                </div>
-              ) : (
-                <div className="sheet">
-                  <QuoteOptionCard
-                    opt={customOption}
-                    copied={copiedKey === 'custom'}
-                    onCopy={() =>
-                      void handleCopyQuote(
-                        'custom',
-                        buildWhatsappQuoteText({
-                          option: customOption,
-                          track: custTrack,
-                          shortReels: custShortReels,
-                          longReels: custLongReels,
-                          priorityReels: custPriority,
-                          extraRevisions: custExtraRevisions,
-                          discountPct: custDiscountPct,
-                        }),
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          </section>
         )}
       </div>
     </AppShell>

@@ -13,8 +13,8 @@
   }
 }
 
-.calc-align-end {
-  align-items: end;
+.calc-align-start {
+  align-items: start;
 }
 
 .calc-quote-card {
@@ -39,35 +39,9 @@
   line-height: 1.1;
 }
 
-.calc-quote-meta {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
 
-.calc-quote-lines {
-  border: 1px solid var(--rule-soft);
-  border-radius: var(--r-control);
-  background: var(--surround);
-  padding: 2px 12px;
-}
 
-.calc-quote-line-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  font-size: 13px;
-}
 
-.calc-quote-includes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
 
 .calc-payment-grid {
   display: grid;
@@ -104,28 +78,39 @@
   font-size: 13px;
 }
 
-.calc-quote-notes {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13px;
+
+
+
+
+.calc-per-reel {
+  font-weight: 400;
   color: var(--muted);
 }
 
-.calc-extra-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.calc-extra-amount {
-  width: 120px;
-  flex-shrink: 0;
-}
-
-.calc-band-hints {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  padding-top: 10px;
+.calc-rules {
+  padding-top: 12px;
   border-top: 1px solid var(--rule-soft);
+}
+
+.calc-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surround);
+  border-radius: var(--r-control);
+}
+
+.calc-lines td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.calc-lines .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.calc-lines-total td {
+  border-bottom: 0;
+  font-weight: 600;
 }

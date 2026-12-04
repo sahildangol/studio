@@ -1,23 +1,19 @@
 {
   "version": 2,
-  "note": "Brand profile. source: ask = asked in conversation (wording in 'ask'), find = Claude drafts it from their links and files and Sahil confirms, studio = decided by us ('default' applies until changed). Answers live in clients/<id>/intake.json keyed by field id. 'to' says which generated file uses the answer. guide:false hides an ask field from the printed guide when another question already covers it.",
+  "note": "Brand profile. source: ask = asked in conversation (wording in 'ask'), find = Claude drafts it from their links and files and Sahil confirms, studio = decided by us ('default' applies until changed). Answers live in clients/<id>/intake.json keyed by field id. 'to' says which generated file uses the answer. Nothing is mandatory: recommended:true marks the fields that count towards profile completeness. guide:false hides an ask field from the printed guide when another question already covers it.",
   "sections": [
     {
       "id": "business",
       "title": "About you",
       "why": "So every script sounds like it comes from inside the company.",
       "fields": [
-        { "id": "name", "label": "Name as shown on screen", "type": "text", "source": "find", "required": true, "to": ["client", "tokens"] },
-        { "id": "social_links", "label": "Website and social pages", "ask": "Where can we see you online? Your website and the pages you post on.", "type": "list", "source": "ask", "required": true, "to": ["client"] },
-        { "id": "products", "label": "Product or service to push first", "ask": "Which product or service should the videos help most right now?", "type": "list", "source": "ask", "required": true, "to": ["system"] },
-        { "id": "usp", "label": "What customers value", "ask": "What do your happiest customers say about you?", "type": "textarea", "source": "ask", "to": ["system"] },
-        { "id": "success_metric", "label": "What success looks like", "ask": "Three months from now, what would make you say these videos were worth it?", "type": "textarea", "source": "ask", "to": ["system"] },
-        { "id": "industry", "label": "Industry", "type": "select", "options": ["Stock broker", "Bank / BFI", "Fintech / wallet", "Insurance", "Mutual fund / asset manager", "Creator / educator", "Other"], "source": "find", "required": true, "to": ["client"] },
-        { "id": "what_they_do", "label": "What they do, in two sentences", "type": "textarea", "source": "find", "required": true, "to": ["system"] },
+        { "id": "name", "label": "Name as shown on screen", "type": "text", "source": "find", "to": ["client", "tokens"], "recommended": true },
+        { "id": "social_links", "label": "Website and social pages", "ask": "Where can we see you online? Your website and the pages you post on.", "type": "list", "source": "ask", "to": ["client"], "recommended": true },
+        { "id": "products", "label": "Product or service to push first", "ask": "Which product or service should the videos push right now?", "type": "list", "source": "ask", "to": ["system"], "recommended": true },
+        { "id": "industry", "label": "Industry", "type": "select", "options": ["Stock broker", "Bank / BFI", "Fintech / wallet", "Insurance", "Mutual fund / asset manager", "Creator / educator", "Other"], "source": "find", "to": ["client"], "recommended": true },
+        { "id": "what_they_do", "label": "What they do, in two sentences", "type": "textarea", "source": "find", "to": ["system"], "recommended": true },
         { "id": "website", "label": "Website", "type": "url", "source": "find" },
-        { "id": "regulator", "label": "Regulator and licence", "type": "text", "source": "find", "to": ["system"] },
-        { "id": "content_goal", "label": "What the videos should achieve", "type": "multiselect", "options": ["Trust / brand awareness", "Leads / account openings", "App installs", "Educate existing clients", "Followers / reach", "Event or campaign promotion"], "source": "find", "to": ["system"] },
-        { "id": "competitors", "label": "Similar pages in their space", "type": "list", "source": "find", "to": ["system"] }
+        { "id": "regulator", "label": "Regulator and licence", "type": "text", "source": "find", "to": ["system"] }
       ]
     },
     {
@@ -25,12 +21,10 @@
       "title": "Your viewers",
       "why": "So the language, examples and depth fit the people watching.",
       "fields": [
-        { "id": "audience_who", "label": "Ideal viewer", "ask": "Picture the person you'd most like to reach. Who are they, and what's going on in their life?", "type": "textarea", "source": "ask", "required": true, "to": ["voice", "system"] },
-        { "id": "audience_pains", "label": "Questions customers keep asking", "ask": "What do customers ask you again and again?", "type": "list", "source": "ask", "to": ["system"] },
-        { "id": "audience_level", "label": "What viewers already know", "ask": "How much do they already know about money and markets?", "type": "select", "options": ["Complete beginner", "Some basics", "Active / experienced", "Mixed"], "source": "ask", "to": ["voice", "system"] },
-        { "id": "language", "label": "Spoken language", "ask": "Which language should the videos speak: Nepali, English, or a mix?", "type": "select", "options": ["Romanized Nepali", "Devanagari Nepali", "Nepali-English mix", "English"], "source": "ask", "required": true, "to": ["client", "voice"] },
-        { "id": "address_form", "label": "How to address viewers", "ask": "Should we speak to viewers as tapai, timi or hajur?", "type": "select", "options": ["Tapai", "Timi", "Hajur", "Mixed / neutral"], "source": "ask", "required": true, "to": ["voice"] },
-        { "id": "audience_age", "label": "Main age group", "type": "multiselect", "options": ["16-24", "25-34", "35-44", "45+"], "source": "find", "to": ["voice"] },
+        { "id": "audience_who", "label": "Ideal viewer", "ask": "Who are the customers you want more of?", "type": "textarea", "source": "ask", "to": ["voice", "system"], "recommended": true },
+        { "id": "audience_level", "label": "What viewers already know", "type": "select", "options": ["Complete beginner", "Some basics", "Active / experienced", "Mixed"], "source": "find", "to": ["voice", "system"] },
+        { "id": "language", "label": "Spoken language", "ask": "Nepali, English or a mix? And should we say tapai, timi or hajur?", "type": "select", "options": ["Romanized Nepali", "Devanagari Nepali", "Nepali-English mix", "English"], "source": "ask", "to": ["client", "voice"], "recommended": true },
+        { "id": "address_form", "label": "How to address viewers", "ask": "Should we speak to viewers as tapai, timi or hajur?", "type": "select", "options": ["Tapai", "Timi", "Hajur", "Mixed / neutral"], "source": "ask", "to": ["voice"], "guide": false, "recommended": true },
         { "id": "audience_region", "label": "Where viewers are", "type": "text", "source": "find", "to": ["voice"] },
         { "id": "caption_language", "label": "Caption language", "type": "select", "options": ["Same as spoken", "Devanagari", "Romanized", "English"], "source": "studio", "default": "Same as spoken", "to": ["voice", "tokens"] }
       ]
@@ -40,9 +34,7 @@
       "title": "How you sound",
       "why": "So it sounds like you every time, not like a generic finance page.",
       "fields": [
-        { "id": "personality_words", "label": "Brand personality", "ask": "If your brand were a person, how would their friends describe them?", "type": "text", "source": "ask", "required": true, "to": ["voice", "system"] },
-        { "id": "feed_stop", "label": "What makes them stop or scroll", "ask": "If a finance video popped up on your TikTok feed, what would make you stop and watch? And what makes you scroll past?", "type": "textarea", "source": "ask", "required": true, "to": ["voice"] },
-        { "id": "creators_like", "label": "Content they enjoy", "ask": "Whose content do you enjoy watching, in finance or anywhere else?", "type": "textarea", "source": "ask", "to": ["voice"] },
+        { "id": "personality_words", "label": "Brand personality", "type": "text", "source": "find", "to": ["voice", "system"] },
         { "id": "tone", "label": "Tone", "type": "select", "options": ["Formal and authoritative", "Friendly expert", "Casual and fun", "Calm and reassuring"], "source": "studio", "default": "Friendly expert", "to": ["voice"] },
         { "id": "humour", "label": "Humour", "type": "select", "options": ["None", "Light, occasional", "Yes, part of the brand"], "source": "studio", "default": "Light, occasional", "to": ["voice"] },
         { "id": "words_use", "label": "Words and phrases they use", "type": "list", "source": "find", "to": ["voice"] },
@@ -56,10 +48,9 @@
       "title": "What we'll make",
       "why": "So topics, claims and next steps are right and safe to post.",
       "fields": [
-        { "id": "topics_want", "label": "Topics they want covered", "ask": "What do you wish more people understood about investing, or about what you do?", "type": "list", "source": "ask", "to": ["system"] },
-        { "id": "topics_off", "label": "Never say, show or joke about", "ask": "Is there anything we should never say, show or joke about?", "type": "list", "source": "ask", "required": true, "to": ["voice", "system"] },
-        { "id": "cta", "label": "What viewers should do next", "ask": "After watching, what should a viewer do next?", "type": "text", "source": "ask", "required": true, "to": ["voice", "system"] },
-        { "id": "compliance", "label": "Compliance rules", "ask": "Does your compliance team, SEBON or NRB have rules for what you can post?", "type": "multiselect", "options": ["Nothing special", "Disclaimer on every video", "No stock tips or buy/sell calls", "No return promises", "No naming competitors", "Some claims need approval"], "source": "ask", "required": true, "to": ["system"] },
+        { "id": "topics_off", "label": "Never say, show or joke about", "ask": "Anything we must never say, show or joke about, including rules from your compliance team, SEBON or NRB?", "type": "list", "source": "ask", "to": ["voice", "system"], "recommended": true },
+        { "id": "cta", "label": "What viewers should do next", "ask": "After watching, what should a viewer do next?", "type": "text", "source": "ask", "to": ["voice", "system"], "recommended": true },
+        { "id": "compliance", "label": "Compliance rules", "ask": "Does your compliance team, SEBON or NRB have rules for what you can post?", "type": "multiselect", "options": ["Nothing special", "Disclaimer on every video", "No stock tips or buy/sell calls", "No return promises", "No naming competitors", "Some claims need approval"], "source": "ask", "to": ["system"], "guide": false, "recommended": true },
         { "id": "series", "label": "Series to continue or start", "type": "list", "source": "find", "to": ["system"] },
         { "id": "disclaimer_text", "label": "Exact disclaimer wording", "type": "textarea", "source": "find", "to": ["system"] },
         { "id": "cta_details", "label": "Link, app name or number for the next step", "type": "text", "source": "find", "to": ["system"] },
@@ -74,21 +65,15 @@
       "title": "Look and sound",
       "why": "So every frame is unmistakably yours.",
       "fields": [
-        { "id": "logo_light", "label": "Logo", "ask": "Could you send your logo, and your brand guide if you have one? We'll take care of the rest.", "type": "file", "accept": "image/*", "source": "ask", "required": true, "to": ["tokens"] },
-        { "id": "presenter_name", "label": "Who presents", "ask": "Who will be on camera?", "type": "text", "source": "ask", "required": true, "to": ["client", "brand"] },
-        { "id": "face_rules", "label": "Face on screen", "ask": "Would they like to be on screen the whole time, or just at the start and end while visuals carry the middle?", "type": "select", "options": ["Start and end only, visuals in the middle", "Mostly face with graphics on top", "Voiceover only"], "source": "ask", "required": true, "to": ["brand"] },
+        { "id": "logo_light", "label": "Logo", "ask": "Could you send your logo, and your brand guide if you have one? We'll take care of the rest.", "type": "file", "accept": "image/*", "source": "ask", "to": ["tokens"], "recommended": true },
         { "id": "brand_guide_file", "label": "Brand guide (if they sent one)", "type": "file", "accept": ".pdf,image/*", "source": "find", "to": ["brand"] },
         { "id": "logo_dark", "label": "Logo for dark backgrounds", "type": "file", "accept": "image/*", "source": "find", "to": ["tokens"] },
-        { "id": "color_primary", "label": "Primary colour", "type": "color", "source": "find", "required": true, "to": ["tokens"] },
-        { "id": "color_secondary", "label": "Secondary colour", "type": "color", "source": "find", "to": ["tokens"] },
+        { "id": "color_primary", "label": "Primary colour", "type": "color", "source": "find", "to": ["tokens"], "recommended": true },
         { "id": "color_accent", "label": "Accent colour", "type": "color", "source": "find", "to": ["tokens"] },
-        { "id": "color_background", "label": "Background colour", "type": "color", "source": "find", "to": ["tokens"] },
-        { "id": "color_text", "label": "Text colour", "type": "color", "source": "find", "to": ["tokens"] },
         { "id": "font_heading", "label": "Heading font", "type": "text", "source": "find", "to": ["tokens"] },
         { "id": "font_body", "label": "Body font", "type": "text", "source": "find", "to": ["tokens"] },
         { "id": "font_files", "label": "Font files (if licensed)", "type": "file", "accept": ".ttf,.otf", "multiple": true, "source": "find", "to": ["tokens"] },
         { "id": "intro_outro", "label": "Intro, outro or jingle they use", "type": "file", "accept": "video/*,audio/*,image/*", "multiple": true, "source": "find", "to": ["brand"] },
-        { "id": "presenter_title", "label": "Presenter's title", "type": "text", "source": "find", "to": ["brand"] },
         { "id": "visual_do", "label": "Visual do's", "type": "list", "source": "find", "to": ["brand"] },
         { "id": "visual_dont", "label": "Visual don'ts", "type": "list", "source": "find", "to": ["brand"] },
         { "id": "theme", "label": "Overall look", "type": "select", "options": ["light", "dark"], "source": "studio", "default": "light", "to": ["tokens"] },
@@ -96,9 +81,21 @@
         { "id": "caption_style", "label": "Caption style", "type": "select", "options": ["karaoke", "plain", "boxed"], "source": "studio", "default": "karaoke", "to": ["tokens"] },
         { "id": "caption_case", "label": "Caption case", "type": "select", "options": ["sentence", "upper"], "source": "studio", "default": "sentence", "to": ["tokens"] },
         { "id": "motion", "label": "Motion energy", "type": "select", "options": ["calm", "balanced", "energetic"], "source": "studio", "default": "balanced", "to": ["tokens", "brand"] },
-        { "id": "name_caption", "label": "Name caption", "type": "select", "options": ["Every video", "First video of a series", "Never"], "source": "studio", "default": "First video of a series", "to": ["brand"] },
         { "id": "music_mood", "label": "Music mood", "type": "select", "options": ["Calm / corporate", "Upbeat", "Cinematic", "Minimal / none"], "source": "studio", "default": "Calm / corporate", "to": ["brand"] },
         { "id": "sfx", "label": "Sound effects", "type": "select", "options": ["None", "Subtle", "Yes"], "source": "studio", "default": "Subtle", "to": ["brand"] }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Delivery",
+      "why": "So every file arrives ready to post, in the right shape.",
+      "fields": [
+        { "id": "aspect_ratio", "label": "Aspect ratio", "type": "multiselect", "options": ["9:16 vertical", "4:5 portrait", "1:1 square", "16:9 landscape"], "source": "studio", "default": ["9:16 vertical"], "to": ["brand"] },
+        { "id": "video_length", "label": "Typical length", "type": "select", "options": ["Under 30 s", "30 to 60 s", "60 to 90 s", "90 s to 3 min"], "source": "studio", "default": "60 to 90 s", "to": ["brand"] },
+        { "id": "export_format", "label": "Export", "type": "select", "options": ["MP4 1080x1920, 30 fps", "MP4 1080x1920, 60 fps", "MP4 2160x3840, 30 fps"], "source": "studio", "default": "MP4 1080x1920, 30 fps", "to": ["brand"] },
+        { "id": "subtitle_file", "label": "Subtitles", "type": "select", "options": ["Burned in only", "Burned in + SRT file"], "source": "studio", "default": "Burned in only", "to": ["brand"] },
+        { "id": "cover_frame", "label": "Cover image", "type": "select", "options": ["Cover frame with title", "Cover frame, no title", "None"], "source": "studio", "default": "Cover frame with title", "to": ["brand"] },
+        { "id": "who_posts", "label": "Who posts", "ask": "Will you post the videos yourselves, or should we?", "type": "select", "options": ["They post", "We post", "We schedule, they approve"], "source": "ask", "recommended": true, "to": ["system"] }
       ]
     },
     {
@@ -106,8 +103,8 @@
       "title": "Working together",
       "why": "So nothing gets stuck waiting.",
       "fields": [
-        { "id": "approver", "label": "Approver (name, role)", "ask": "Who should we send scripts and drafts to, and on which WhatsApp number?", "type": "text", "source": "ask", "required": true, "to": ["client"] },
-        { "id": "approver_contact", "label": "Approver's WhatsApp", "ask": "Their WhatsApp number", "type": "text", "source": "ask", "guide": false, "required": true, "to": ["client"] },
+        { "id": "approver", "label": "Approver (name, role)", "ask": "Who should we send scripts and drafts to, and on which WhatsApp number?", "type": "text", "source": "ask", "to": ["client"], "recommended": true },
+        { "id": "approver_contact", "label": "Approver's WhatsApp", "ask": "Their WhatsApp number", "type": "text", "source": "ask", "guide": false, "to": ["client"], "recommended": true },
         { "id": "drive_folder", "label": "Shared Drive folder", "type": "url", "source": "studio", "default": "", "to": ["client"] }
       ]
     }

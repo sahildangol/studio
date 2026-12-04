@@ -7,7 +7,7 @@ description: Use when editing or reworking a vertical reel job — turns clients
 
 Goal: retention, education and virality — a hook that earns the next second, visuals that
 explain, voice that is clear. Work autonomously; never ask mid-run. Run engine commands from
-`/Users/sahil/studio/engine/`.
+`engine/` (in the studio root).
 
 ## Workflow (no plan files, no QC loops — the user reviews the final)
 

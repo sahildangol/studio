@@ -2,6 +2,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import * as S from "./lib/store.js";
 import * as C from "./lib/chats.js";
 import { quote } from "./lib/pricing.js";
@@ -145,5 +146,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 C.rebuildChatIndex();
-server.listen(PORT, HOST, () => console.log(`studio server on http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => {
+  console.log(`studio server on http://localhost:${PORT}`);
+  // Claude Code ignores .claude/settings.json permissions in a folder it hasn't been told to trust, so unattended chats get blocked.
+  const trusted = S.readJSON(path.join(os.homedir(), ".claude.json"), {}).projects?.[S.STUDIO]?.hasTrustDialogAccepted;
+  if (!trusted) console.warn(`warning: Claude Code doesn't trust ${S.STUDIO} yet, so chats will be denied tools. Run \`claude\` there once and accept the trust prompt.`);
+});
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { C.shutdown(); process.exit(0); });

@@ -17,4 +17,4 @@ webhousenepal.com, elancedigitalmedia.com, brandxnepal.com, techbabal.com.
 
 ## Current packages
 The live offer (free edit of one video under 1 min, plus Basic Rs 8k / Standard Rs 14k / Premium Rs 24k) lives in
-`/Users/sahil/buisness/plan/packages.md`, and the 2026-11-28 research is in `plan/market-research.md`. Use those files as the source of truth.
+`~/buisness/plan/packages.md`, and the 2026-11-28 research is in `plan/market-research.md`. Use those files as the source of truth.

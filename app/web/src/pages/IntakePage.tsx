@@ -502,18 +502,12 @@ export function IntakePage() {
       <>
         <span className="intake-ask-big">
           {field.ask}
-          {field.required && (
-            <span className="required-mark intake-req-mark">*</span>
-          )}
         </span>
         <span className="intake-label-small">{field.label}</span>
       </>
     ) : (
       <span className="label">
         {field.label}
-        {field.required && (
-          <span className="required-mark intake-req-mark">*</span>
-        )}
       </span>
     );
 
@@ -652,7 +646,7 @@ export function IntakePage() {
           {missing.length > 0 && (
             <div className="intake-missing-box stack-xs">
               <div className="small intake-missing-title tabular">
-                Missing required ({missing.length})
+                Recommended, not filled ({missing.length})
               </div>
               <div className="stack-xs">
                 {missing.map((m) => (

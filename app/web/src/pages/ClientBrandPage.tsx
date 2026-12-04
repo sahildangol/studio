@@ -4,12 +4,48 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { api, clientFileUrl, errorMessage } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
-import { fileBasename, parseFrontMatter } from '../format';
+import { buildUploadPath, fileBasename, parseFrontMatter } from '../format';
 import { paths } from '../paths';
 import './ClientBrandPage.css';
 
 export function ClientBrandPage() {
-  const { clientId, detail } = useClientWorkspace();
+  const { clientId, detail, refreshClient } = useClientWorkspace();
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  /** Saves into clients/<id>/brand/ and records the path in the intake answers. */
+  async function uploadLogo(fieldId: 'logo_light' | 'logo_dark', file: File | undefined) {
+    if (!file || !clientId) return;
+    setUploading(fieldId);
+    setUploadError(null);
+    try {
+      const res = await api.uploadFile(clientId, buildUploadPath(fieldId, ['tokens'], file.name), file);
+      await api.putIntake(clientId, { [fieldId]: res.path });
+      await refreshClient();
+    } catch (err) {
+      setUploadError(errorMessage(err));
+    } finally {
+      setUploading(null);
+    }
+  }
+
+  function logoButton(fieldId: 'logo_light' | 'logo_dark', has: boolean) {
+    return (
+      <label className="btn btn-sm brand-logo-upload">
+        {uploading === fieldId ? 'Uploading…' : has ? 'Replace logo' : 'Upload logo'}
+        <input
+          type="file"
+          accept="image/png,image/svg+xml,image/jpeg,image/webp"
+          className="sr-only"
+          disabled={uploading !== null}
+          onChange={(e) => {
+            void uploadLogo(fieldId, e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </label>
+    );
+  }
 
   const [brandDoc, setBrandDoc] = useState<string | null>(null);
   const [voiceDoc, setVoiceDoc] = useState<string | null>(null);
@@ -83,6 +119,7 @@ export function ClientBrandPage() {
           )}
         </div>
 
+        {uploadError && <div className="error-banner">Upload failed: {uploadError}</div>}
         <div className="brand-logos">
           <div className="brand-logo-surface brand-logo-light">
             {tokens?.logo?.light ? (
@@ -97,6 +134,7 @@ export function ClientBrandPage() {
               <span className="small muted">No light background logo</span>
             )}
             <span className="small muted">On light</span>
+            {logoButton('logo_light', Boolean(tokens?.logo?.light))}
           </div>
 
           <div className="brand-logo-surface brand-logo-dark">
@@ -112,6 +150,7 @@ export function ClientBrandPage() {
               <span className="small">No dark background logo</span>
             )}
             <span className="small">On dark</span>
+            {logoButton('logo_dark', Boolean(tokens?.logo?.dark))}
           </div>
         </div>
 

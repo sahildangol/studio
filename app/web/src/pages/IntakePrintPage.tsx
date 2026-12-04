@@ -44,7 +44,7 @@ export function IntakePrintPage() {
   const askSections = (schema?.sections ?? [])
     .map((sec) => ({
       ...sec,
-      askFields: sec.fields.filter((f) => !f.source || f.source === 'ask'),
+      askFields: sec.fields.filter((f) => (!f.source || f.source === 'ask') && f.guide !== false),
     }))
     .filter((sec) => sec.askFields.length > 0);
 

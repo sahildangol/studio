@@ -606,8 +606,7 @@ button.strip-btn:not(:disabled):hover .strip-bar {
   }
   .client-header,
   .client-body,
-  .page,
-  .workspace-page {
+  .page {
     padding-left: 18px;
     padding-right: 18px;
   }

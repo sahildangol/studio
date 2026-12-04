@@ -135,9 +135,6 @@
   color: var(--muted);
 }
 
-.intake-req-mark {
-  margin-left: 4px;
-}
 
 .intake-checkbox-grid {
   display: grid;

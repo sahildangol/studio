@@ -285,13 +285,13 @@ export function computeNextStep(detail: ClientDetail): {
   const { client, completeness, status } = detail;
   const idEnc = encodeURIComponent(client.id);
 
-  const requiredMissing = (completeness?.missing ?? []).filter(
+  const recommendedMissing = (completeness?.missing ?? []).filter(
     (m) => m.source !== 'studio',
   );
-  if ((completeness?.pct ?? 100) < 100 && requiredMissing.length > 0) {
-    const first = requiredMissing[0];
+  if ((completeness?.pct ?? 100) < 100 && recommendedMissing.length > 0) {
+    const first = recommendedMissing[0];
     return {
-      label: `Finish intake (${requiredMissing.length} required left)`,
+      label: `Finish intake (${recommendedMissing.length} recommended left)`,
       to: `/clients/${idEnc}/intake?section=${encodeURIComponent(first.section)}&field=${encodeURIComponent(first.id)}`,
     };
   }
@@ -373,7 +373,6 @@ export function buildWhatsappQuoteText(params: {
   longReels: number;
   priorityReels?: number;
   extraRevisions?: number;
-  discountPct?: number;
 }): string {
   const {
     option,
@@ -382,7 +381,6 @@ export function buildWhatsappQuoteText(params: {
     longReels,
     priorityReels,
     extraRevisions,
-    discountPct,
   } = params;
   const lines: string[] = [];
   lines.push(`*${option.label}*`);
@@ -409,11 +407,6 @@ export function buildWhatsappQuoteText(params: {
     }
   }
 
-  if (option.discount > 0) {
-    lines.push(
-      `Discount${discountPct && discountPct > 0 ? ` (${discountPct}%)` : ''}: -${formatRs(option.discount)}`,
-    );
-  }
 
   lines.push(
     `Total: ${formatRs(option.price)} (${formatRs(option.perReel)} per reel)`,

@@ -7,7 +7,8 @@ This guards against accidents and context leaks, not against a hostile user.
 """
 import json, os, re, shlex, sys
 
-STUDIO = "/Users/sahil/studio"
+# Studio root = two levels above this file (.claude/hooks/), so it works on any machine or user.
+STUDIO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ME = os.environ.get("STUDIO_CLIENT", "").strip()
 
 
