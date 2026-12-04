@@ -8,6 +8,9 @@ dist/
 # client data stays local, never pushed
 clients/*/
 !clients/_template/
+# synced so the demo device has this client's notes and memory (chat logs stay local)
+!clients/online-securities/
+clients/online-securities/chats/
 engine/out/
 app/server/.chat-index.json
 app/server/.usage.json

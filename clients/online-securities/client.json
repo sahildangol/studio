@@ -1,0 +1,23 @@
+{
+  "id": "online-securities",
+  "name": "Online Securities",
+  "createdAt": "2026-12-04T06:30:28.235Z",
+  "updatedAt": "2026-12-04T06:30:28.235Z",
+  "stage": "lead",
+  "plan": {
+    "track": null,
+    "tier": null,
+    "reels": 0,
+    "price": 0,
+    "payment": "half",
+    "startedAt": null
+  },
+  "industry": null,
+  "language": null,
+  "platforms": [],
+  "presenter": null,
+  "approver": null,
+  "approverContact": null,
+  "driveFolder": null,
+  "notes": ""
+}
