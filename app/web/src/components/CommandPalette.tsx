@@ -93,6 +93,7 @@ export function CommandPalette() {
         ['/jobs', 'Jobs'],
         ['/chats', 'Chats'],
         ['/brand', 'Brand'],
+        ['/notes', 'Notes'],
         ['/docs', 'Documents'],
         ['/memory', 'Memory'],
         ['/intake', 'Intake'],

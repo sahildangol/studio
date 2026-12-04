@@ -46,6 +46,7 @@ const ClientChatsPage = page(() => import('./pages/ClientChatsPage'), 'ClientCha
 const ClientDocumentsPage = page(() => import('./pages/ClientDocumentsPage'), 'ClientDocumentsPage');
 const ClientJobsPage = page(() => import('./pages/ClientJobsPage'), 'ClientJobsPage');
 const ClientMemoryPage = page(() => import('./pages/ClientMemoryPage'), 'ClientMemoryPage');
+const ClientNotesPage = page(() => import('./pages/ClientNotesPage'), 'ClientNotesPage');
 const ClientOverviewPage = page(() => import('./pages/ClientOverviewPage'), 'ClientOverviewPage');
 const IntakePage = page(() => import('./pages/IntakePage'), 'IntakePage');
 const IntakePrintPage = page(() => import('./pages/IntakePrintPage'), 'IntakePrintPage');
@@ -177,6 +178,14 @@ export function App() {
               element={
                 <GuardedPage title="Chats list failed to render">
                   <ClientChatsPage />
+                </GuardedPage>
+              }
+            />
+            <Route
+              path="notes"
+              element={
+                <GuardedPage title="Notes page failed to render">
+                  <ClientNotesPage />
                 </GuardedPage>
               }
             />

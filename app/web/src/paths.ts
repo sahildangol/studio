@@ -8,6 +8,7 @@ export const paths = {
     `/clients/${enc(clientId)}/jobs/${enc(jobId)}${tab && tab !== 'pipeline' ? `?tab=${tab}` : ''}`,
   chats: (clientId: string) => `/clients/${enc(clientId)}/chats`,
   chat: (clientId: string, chatId: string) => `/clients/${enc(clientId)}/chats/${enc(chatId)}`,
+  notes: (clientId: string) => `/clients/${enc(clientId)}/notes`,
   docs: (clientId: string) => `/clients/${enc(clientId)}/docs`,
   intake: (clientId: string) => `/clients/${enc(clientId)}/intake`,
 };

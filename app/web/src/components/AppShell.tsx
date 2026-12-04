@@ -349,6 +349,9 @@ function ClientSection({
         <NavLink to={`${base}/brand`} className="sb-link">
           Brand
         </NavLink>
+        <NavLink to={`${base}/notes`} className="sb-link">
+          Notes
+        </NavLink>
         <NavLink to={`${base}/docs`} className="sb-link">
           Documents
         </NavLink>

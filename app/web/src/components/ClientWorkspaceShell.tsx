@@ -63,6 +63,7 @@ export function useClientWorkspace(): ClientWorkspaceContextValue {
 const SECTION_LABELS: Record<string, string> = {
   brand: 'Brand',
   jobs: 'Jobs',
+  notes: 'Notes',
   docs: 'Documents',
   chats: 'Chats',
   memory: 'Memory',
