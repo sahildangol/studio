@@ -9,6 +9,7 @@ import {
   formatHelperName,
 } from '../format';
 import type { WorkerLog, WorkerSummary } from '../types';
+import './WorkersPage.css';
 
 export function WorkersPage() {
   const [workers, setWorkers] = useState<WorkerSummary[]>([]);
@@ -104,7 +105,7 @@ export function WorkersPage() {
 
   return (
     <AppShell>
-      <main className="workspace-page">
+      <div className="page">
         <header className="page-header">
           <div>
             <h1 className="page-title">Helpers</h1>
@@ -126,13 +127,15 @@ export function WorkersPage() {
 
         {error && <div className="error-banner">{error}</div>}
 
-        <section className="panel">
+        <section className="sheet">
           {loadingList ? (
-            <div className="muted">Loading delegated jobs…</div>
+            <p className="muted" role="status">
+              Loading delegated jobs…
+            </p>
           ) : workers.length === 0 ? (
-            <div className="muted">No delegated helper runs yet.</div>
+            <p className="muted">No delegated helper runs yet.</p>
           ) : (
-            <div className="ruled-list">
+            <ul className="ruled-list">
               {workers.map((w) => {
                 const log = logsByName[w.name];
                 const closingSummary =
@@ -141,40 +144,37 @@ export function WorkersPage() {
                 const isOpen = expandedName === w.name;
 
                 return (
-                  <div key={w.name} className="helper-row">
-                    <div className="helper-row-main">
-                      <div className="helper-row-left">
-                        <div className="row">
-                          {w.running ? (
-                            <span
-                              className="live-pulse"
-                              title="Working now"
-                              aria-label="Working now"
-                            />
-                          ) : (
-                            <span className="idle-dot" aria-hidden="true" />
-                          )}
-                          <span className="helper-name-badge">
-                            {formatHelperName(w.worker)}
-                          </span>
-                          <strong className="helper-job-name">{w.name}</strong>
-                        </div>
-
-                        {closingSummary && !w.running && (
-                          <p className="helper-summary">{closingSummary}</p>
+                  <li key={w.name} className="helpers-row">
+                    <div className="helpers-row-main">
+                      <div className="helpers-row-left">
+                        {w.running ? (
+                          <span
+                            className="tally tally-red tally-live"
+                            title="Working now"
+                            aria-label="Working now"
+                          />
+                        ) : (
+                          <span className="tally" aria-hidden="true" />
                         )}
+                        <span className="tag">
+                          {formatHelperName(w.worker)}
+                        </span>
+                        <span className="helpers-job-name truncate">
+                          {w.name}
+                        </span>
                       </div>
 
-                      <div className="helper-row-meta tabular">
+                      <div className="helpers-row-meta tabular">
                         <span className="muted">
                           {formatDateTime(w.startedAt)}
                         </span>
-                        <span className="helper-duration">
+                        <span className="helpers-duration">
                           {computeDuration(w)}
                         </span>
                         <button
                           type="button"
                           className="btn btn-sm"
+                          aria-expanded={isOpen}
                           onClick={() => toggleLog(w.name)}
                         >
                           {isOpen ? 'Hide log' : 'Show full log'}
@@ -182,10 +182,18 @@ export function WorkersPage() {
                       </div>
                     </div>
 
+                    {closingSummary && !w.running && (
+                      <p className="helpers-summary small muted">
+                        {closingSummary}
+                      </p>
+                    )}
+
                     {isOpen && (
-                      <div className="helper-log-drawer">
+                      <div className="helpers-log-drawer">
                         {loadingLogName === w.name && !log ? (
-                          <div className="small muted">Loading full log…</div>
+                          <p className="small muted" role="status">
+                            Loading full log…
+                          </p>
                         ) : (
                           <pre className="log-viewer">
                             {log?.text || '(empty log)'}
@@ -193,13 +201,13 @@ export function WorkersPage() {
                         )}
                       </div>
                     )}
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </section>
-      </main>
+      </div>
     </AppShell>
   );
 }

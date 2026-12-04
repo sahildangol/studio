@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { AppShell } from '../components/AppShell';
 import { buildWhatsappQuoteText, capitalizeWord, formatRs } from '../format';
@@ -11,6 +11,7 @@ import type {
   QuoteOption,
   QuoteResponse,
 } from '../types';
+import './CalculatorPage.css';
 
 type CalcTab = 'packages' | 'custom';
 
@@ -82,7 +83,7 @@ function ReelInputs({
   const totalCounted = shortReels + longReels * longUnits;
   return (
     <>
-      <div>
+      <div className="field">
         <label className="label" htmlFor={`${prefix}-track`}>
           Track
         </label>
@@ -97,8 +98,8 @@ function ReelInputs({
         </select>
       </div>
 
-      <div className="form-grid-2 align-end">
-        <div>
+      <div className="form-grid-2 calc-align-end">
+        <div className="field">
           <label className="label" htmlFor={`${prefix}-short`}>
             Reels up to 90 sec
           </label>
@@ -117,7 +118,7 @@ function ReelInputs({
           />
         </div>
 
-        <div>
+        <div className="field">
           <label className="label" htmlFor={`${prefix}-long`}>
             Reels up to 3 min (count as 2)
           </label>
@@ -143,7 +144,7 @@ function ReelInputs({
       </div>
 
       <div className="form-grid-2">
-        <div>
+        <div className="field">
           <label className="label" htmlFor={`${prefix}-priority`}>
             Priority reels
           </label>
@@ -162,7 +163,7 @@ function ReelInputs({
           />
         </div>
 
-        <div>
+        <div className="field">
           <label className="label" htmlFor={`${prefix}-revisions`}>
             Extra revisions
           </label>
@@ -199,14 +200,14 @@ function QuoteOptionCard({
   const paymentPlans = [opt.payment?.full, opt.payment?.half].filter(Boolean);
 
   return (
-    <div className="quote-option-row">
+    <div className="calc-quote-card">
       <div className="row-between">
         <div className="row">
-          <strong className="quote-option-title">{opt.label}</strong>
+          <strong className="subsection-heading">{opt.label}</strong>
           {badge && <span className="tag tag-green">{badge}</span>}
         </div>
         <div className="row">
-          <span className="quote-option-price tabular">
+          <span className="calc-quote-price tabular">
             {formatRs(opt.price)}
           </span>
           <button type="button" className="btn btn-sm" onClick={onCopy}>
@@ -215,7 +216,7 @@ function QuoteOptionCard({
         </div>
       </div>
 
-      <div className="quote-meta-grid tabular">
+      <div className="calc-quote-meta tabular">
         <div>
           <span className="muted">Reels: </span>
           <strong>{opt.reels}</strong>
@@ -231,20 +232,20 @@ function QuoteOptionCard({
       </div>
 
       {opt.lines && opt.lines.length > 0 && (
-        <div className="quote-lines ruled-list tabular">
+        <div className="calc-quote-lines ruled-list tabular">
           {opt.lines.map((line, idx) => (
-            <div key={idx} className="quote-line-row">
+            <div key={idx} className="calc-quote-line-row">
               <span>{line.label}</span>
               <span>{formatRs(line.amount)}</span>
             </div>
           ))}
           {opt.discount > 0 && (
             <>
-              <div className="quote-line-row muted">
+              <div className="calc-quote-line-row muted">
                 <span>Subtotal</span>
                 <span>{formatRs(opt.subtotal)}</span>
               </div>
-              <div className="quote-line-row">
+              <div className="calc-quote-line-row">
                 <span>Discount</span>
                 <span>-{formatRs(opt.discount)}</span>
               </div>
@@ -254,7 +255,7 @@ function QuoteOptionCard({
       )}
 
       {opt.includes && opt.includes.length > 0 && (
-        <div className="quote-includes">
+        <div className="calc-quote-includes">
           <span className="small muted">Includes:</span>
           {opt.includes.map((inc, idx) => (
             <span key={idx} className="tag">
@@ -265,13 +266,13 @@ function QuoteOptionCard({
       )}
 
       {paymentPlans.length > 0 && (
-        <div className="quote-payment-grid tabular">
+        <div className="calc-payment-grid tabular">
           {paymentPlans.map((plan, pIdx) => (
-            <div key={pIdx} className="quote-payment-card">
-              <div className="quote-payment-title">{plan.label}</div>
+            <div key={pIdx} className="calc-payment-card">
+              <div className="calc-payment-title">{plan.label}</div>
               <div className="stack-xs">
                 {plan.parts.map((part, partIdx) => (
-                  <div key={partIdx} className="quote-payment-part">
+                  <div key={partIdx} className="calc-payment-part">
                     <span className="muted">{part.label}</span>
                     <strong>{formatRs(part.amount)}</strong>
                   </div>
@@ -283,7 +284,7 @@ function QuoteOptionCard({
       )}
 
       {opt.notes && opt.notes.length > 0 && (
-        <ul className="quote-notes">
+        <ul className="calc-quote-notes">
           {opt.notes.map((n, nIdx) => (
             <li key={nIdx}>{n}</li>
           ))}
@@ -294,14 +295,10 @@ function QuoteOptionCard({
 }
 
 export function CalculatorPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const tab: CalcTab =
     searchParams.get('tab') === 'custom' ? 'custom' : 'packages';
-  const setTab = (next: CalcTab) => {
-    setSearchParams(next === 'custom' ? { tab: 'custom' } : {}, {
-      replace: true,
-    });
-  };
+
   const [pricing, setPricing] = useState<PricingConfig | null>(null);
   const [pricingError, setPricingError] = useState<string | null>(null);
 
@@ -512,7 +509,7 @@ export function CalculatorPage() {
 
   return (
     <AppShell>
-      <main className="workspace-page">
+      <div className="page">
         <header className="page-header">
           <div>
             <h1 className="page-title">Calculator</h1>
@@ -520,38 +517,30 @@ export function CalculatorPage() {
               Package reference, finder, and custom 12+ quotes in Rs.
             </p>
           </div>
-          <div
-            className="segmented-control"
-            role="tablist"
-            aria-label="Calculator mode"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'packages'}
-              className={`seg-btn${tab === 'packages' ? ' active' : ''}`}
-              onClick={() => setTab('packages')}
-            >
-              Packages
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'custom'}
-              className={`seg-btn${tab === 'custom' ? ' active' : ''}`}
-              onClick={() => setTab('custom')}
-            >
-              Custom (12+)
-            </button>
-          </div>
         </header>
+
+        <nav className="subtabs" aria-label="Calculator mode">
+          <Link
+            to="?tab=packages"
+            className="subtab"
+            aria-current={tab === 'packages' ? 'page' : undefined}
+          >
+            Packages
+          </Link>
+          <Link
+            to="?tab=custom"
+            className="subtab"
+            aria-current={tab === 'custom' ? 'page' : undefined}
+          >
+            Custom (12+)
+          </Link>
+        </nav>
 
         {pricingError && <div className="error-banner">{pricingError}</div>}
 
         {tab === 'packages' ? (
           <div className="stack-lg">
-            {/* Reference table from pricing.json */}
-            <section className="panel stack-sm">
+            <section className="sheet stack-sm">
               <div className="section-bar">
                 <h2 className="section-heading">Monthly packages</h2>
                 {pricing && (
@@ -564,17 +553,19 @@ export function CalculatorPage() {
               </div>
 
               {!pricing ? (
-                <div className="muted">Loading pricing table…</div>
+                <p className="muted" role="status">
+                  Loading pricing table…
+                </p>
               ) : (
                 <>
                   <div className="table-scroll">
-                    <table className="data-table">
+                    <table className="table">
                       <thead>
                         <tr>
                           <th>Tier</th>
-                          <th className="num">Reels / month</th>
-                          <th className="num">Edit Only</th>
-                          <th className="num">Full Service</th>
+                          <th className="num">Reels per month</th>
+                          <th className="num">Edit only</th>
+                          <th className="num">Full service</th>
                           <th>Included extras</th>
                         </tr>
                       </thead>
@@ -610,18 +601,17 @@ export function CalculatorPage() {
                       </tbody>
                     </table>
                   </div>
-                  <div className="small muted">
+                  <p className="small muted">
                     {pricing.reel?.note}. Payment:{' '}
                     {pricing.payment?.full?.label} or{' '}
                     {pricing.payment?.half?.label}.
-                  </div>
+                  </p>
                 </>
               )}
             </section>
 
-            {/* Finder */}
             <section className="calc-split">
-              <div className="panel stack-md">
+              <div className="sheet stack-md">
                 <h2 className="section-heading">Package finder</h2>
 
                 <ReelInputs
@@ -640,7 +630,9 @@ export function CalculatorPage() {
                 />
 
                 {pkgLoading && (
-                  <div className="small muted">Calculating options…</div>
+                  <p className="small muted" role="status">
+                    Calculating options…
+                  </p>
                 )}
               </div>
 
@@ -656,20 +648,18 @@ export function CalculatorPage() {
                 )}
 
                 {pkgShortReels === 0 && pkgLongReels === 0 ? (
-                  <div className="panel muted">
+                  <div className="sheet muted">
                     Add at least one reel to see options.
                   </div>
                 ) : pkgSorted.length === 0 ? (
-                  <div className="panel muted">
+                  <div className="sheet muted">
                     {pkgLoading
                       ? 'Loading quote options…'
                       : 'No options returned for these inputs.'}
                   </div>
                 ) : (
-                  <div className="panel">
-                    <div className="section-bar">
-                      <h2 className="section-heading">Options cheapest first</h2>
-                    </div>
+                  <div className="sheet stack-sm">
+                    <h2 className="section-heading">Options cheapest first</h2>
                     <div className="ruled-list">
                       {pkgSorted.map((opt, idx) => {
                         const copyId = `pkg-${idx}`;
@@ -698,9 +688,8 @@ export function CalculatorPage() {
             </section>
           </div>
         ) : (
-          /* Custom (12+) tab */
           <section className="calc-split">
-            <div className="panel stack-md">
+            <div className="sheet stack-md">
               <h2 className="section-heading">Custom builder (12+)</h2>
 
               <ReelInputs
@@ -722,7 +711,7 @@ export function CalculatorPage() {
               />
 
               <div className="form-grid-2">
-                <div>
+                <div className="field">
                   <div className="row-between">
                     <label className="label" htmlFor="cust-rate">
                       Rate per reel (Rs)
@@ -754,7 +743,7 @@ export function CalculatorPage() {
                   />
                 </div>
 
-                <div>
+                <div className="field">
                   <label className="label" htmlFor="cust-discount">
                     Discount (%)
                   </label>
@@ -777,9 +766,7 @@ export function CalculatorPage() {
 
               <div className="stack-sm">
                 <div className="row-between">
-                  <span className="label" style={{ marginBottom: 0 }}>
-                    Extra lines
-                  </span>
+                  <span className="label">Extra lines</span>
                   <button
                     type="button"
                     className="btn btn-sm"
@@ -797,9 +784,10 @@ export function CalculatorPage() {
                 {custExtras.length > 0 && (
                   <div className="stack-sm">
                     {custExtras.map((ex, idx) => (
-                      <div key={idx} className="extra-line-row">
+                      <div key={idx} className="calc-extra-row">
                         <input
                           type="text"
+                          aria-label={`Extra line ${idx + 1} description`}
                           className="input input-sm"
                           placeholder="Description (e.g. Subtitles)"
                           value={ex.label}
@@ -815,8 +803,8 @@ export function CalculatorPage() {
                         />
                         <input
                           type="number"
-                          className="input input-sm tabular"
-                          style={{ width: '120px' }}
+                          aria-label={`Extra line ${idx + 1} amount (Rs)`}
+                          className="input input-sm tabular calc-extra-amount"
                           placeholder="Amount"
                           value={ex.amount}
                           onChange={(e) =>
@@ -850,10 +838,10 @@ export function CalculatorPage() {
               </div>
 
               {pricing?.custom?.bands && pricing.custom.bands.length > 0 && (
-                <div className="band-hints small muted tabular">
-                  Bands:{' '}
+                <div className="calc-band-hints small muted tabular">
+                  <span>Bands:</span>
                   {pricing.custom.bands.map((b, i) => (
-                    <span key={i} className="band-hint-item">
+                    <span key={i}>
                       {b.from}
                       {b.to ? `-${b.to}` : '+'} reels ={' '}
                       {formatRs(b[custTrack])}
@@ -875,18 +863,18 @@ export function CalculatorPage() {
               )}
 
               {custTotalReels < customMinReels ? (
-                <div className="panel muted">
+                <div className="sheet muted">
                   Custom quotes start at {customMinReels} reels (currently{' '}
                   {custTotalReels}). Add more reels to build a custom quote.
                 </div>
               ) : !customOption ? (
-                <div className="panel muted">
+                <div className="sheet muted">
                   {custLoading
                     ? 'Calculating custom quote…'
                     : 'Adjust inputs to build a quote.'}
                 </div>
               ) : (
-                <div className="panel">
+                <div className="sheet">
                   <QuoteOptionCard
                     opt={customOption}
                     copied={copiedKey === 'custom'}
@@ -910,7 +898,7 @@ export function CalculatorPage() {
             </div>
           </section>
         )}
-      </main>
+      </div>
     </AppShell>
   );
 }

@@ -1,0 +1,82 @@
+/* Standalone print conversation guide */
+
+.guide-page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.guide-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.guide-sheet {
+  padding: 32px;
+}
+
+.guide-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 20px;
+}
+
+.guide-subtitle {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.guide-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.guide-section {
+  break-inside: avoid;
+}
+
+.guide-section-why {
+  margin-top: 2px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.guide-question-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-question-item {
+  line-height: 1.45;
+}
+
+.guide-known-note {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+@media print {
+  .guide-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .guide-sheet {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .guide-sections {
+    gap: 14px;
+  }
+}

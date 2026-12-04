@@ -1,0 +1,51 @@
+/* Helpers (/workers) page */
+
+.helpers-row {
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.helpers-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.helpers-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+}
+
+.helpers-job-name {
+  font-weight: 600;
+}
+
+.helpers-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.helpers-duration {
+  font-weight: 500;
+  min-width: 56px;
+  text-align: right;
+}
+
+.helpers-summary {
+  padding-left: 18px;
+}
+
+.helpers-log-drawer {
+  padding-top: 4px;
+}

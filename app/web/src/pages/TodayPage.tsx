@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { AppShell } from '../components/AppShell';
+import { TimelineStrip, isWaitingStage } from '../components/TimelineStrip';
 import {
   formatClientStage,
   formatDateTime,
@@ -9,13 +10,10 @@ import {
   formatRs,
   resolveClientColor,
 } from '../format';
+import { paths } from '../paths';
 import { useStudio } from '../studioContext';
-import {
-  CLIENT_STAGES,
-  JOB_STATUSES,
-  type OverviewData,
-  type OverviewPipelineItem,
-} from '../types';
+import { CLIENT_STAGES, type OverviewData } from '../types';
+import './TodayPage.css';
 
 export function TodayPage() {
   const navigate = useNavigate();
@@ -68,7 +66,7 @@ export function TodayPage() {
       const created = await api.createClient(trimmed);
       setNewName('');
       await refreshClients();
-      navigate(`/clients/${encodeURIComponent(created.client.id)}/intake`);
+      navigate(paths.intake(created.client.id));
     } catch (err) {
       setError(errorMessage(err));
       setCreating(false);
@@ -81,7 +79,6 @@ export function TodayPage() {
   const pipeline = overview?.pipeline ?? [];
   const due = overview?.due ?? [];
   const recent = overview?.recent ?? [];
-  const clientList = overview?.list ?? [];
 
   const moneyDenom = Math.max(money.billed, money.paid + money.pending, 1);
   const paidWidthPct =
@@ -92,80 +89,52 @@ export function TodayPage() {
     money.billed > 0 || money.pending > 0
       ? Math.min(100 - paidWidthPct, (money.pending / moneyDenom) * 100)
       : 0;
-
-  const pipelineByStage = new Map<string, OverviewPipelineItem[]>();
-  for (const stage of JOB_STATUSES) {
-    pipelineByStage.set(stage, []);
-  }
-  for (const item of pipeline) {
-    const existing = pipelineByStage.get(item.status) ?? [];
-    existing.push(item);
-    pipelineByStage.set(item.status, existing);
-  }
-
-  const activeStageEntries = Array.from(pipelineByStage.entries()).filter(
-    ([, items]) => items.length > 0,
-  );
+  const remainingWidthPct = Math.max(0, 100 - paidWidthPct - pendingWidthPct);
+  const remainingAmount = Math.max(0, money.billed - money.paid - money.pending);
 
   return (
     <AppShell>
-      <main className="workspace-page">
+      <div className="page">
         <header className="page-header">
           <div>
             <h1 className="page-title">Today</h1>
             {overview && (
-              <p className="page-subtitle tabular">
-                Month {overview.month}
-              </p>
+              <p className="page-subtitle tabular">{overview.month}</p>
             )}
           </div>
-
-          <div className="row">
-            <Link to="/intake/print" className="btn">
-              Conversation guide
-            </Link>
-            <form onSubmit={handleCreateClient} className="inline-create-form">
-              <input
-                type="text"
-                className="input"
-                placeholder="New client name"
-                aria-label="New client name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                disabled={creating}
-              />
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={creating || !newName.trim()}
-              >
-                {creating ? 'Adding…' : 'Add client'}
-              </button>
-            </form>
-          </div>
+          <Link to="/intake/print" className="btn">
+            Conversation guide
+          </Link>
         </header>
 
         {error && <div className="error-banner">{error}</div>}
 
         {loading && !overview ? (
-          <div className="panel muted">Loading studio overview…</div>
+          <p className="muted" role="status">
+            Loading studio overview…
+          </p>
         ) : overview && totalClients === 0 ? (
-          <section className="panel empty-hero">
+          <section className="sheet stack-md">
             <h2 className="section-heading">Add your first client</h2>
             <p className="muted measure">
               Start a client workspace to capture their brand intake, track
               monthly packages and payments, and run reel jobs with Claude.
             </p>
-            <form onSubmit={handleCreateClient} className="inline-create-form">
-              <input
-                type="text"
-                className="input"
-                placeholder="Client or brand name"
-                aria-label="First client name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                disabled={creating}
-              />
+            <form onSubmit={handleCreateClient} className="today-first-form">
+              <div className="field today-first-field">
+                <label htmlFor="today-first-client" className="label">
+                  Client name
+                </label>
+                <input
+                  id="today-first-client"
+                  type="text"
+                  className="input"
+                  placeholder="Client or brand name"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  disabled={creating}
+                />
+              </div>
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -176,243 +145,241 @@ export function TodayPage() {
             </form>
           </section>
         ) : overview ? (
-          <div className="today-stack">
-            {/* Top summary: Money this month + Reels + Clients by stage */}
-            <section className="panel today-summary">
-              <div className="today-money-block">
-                <div className="row-between">
+          <>
+            <div className="today-top">
+              <section className="sheet stack-md">
+                <div className="section-bar">
                   <h2 className="section-heading">Money this month</h2>
-                  <div className="today-videos-figure tabular">
-                    <span className="muted">Reels used</span>
-                    <strong>
-                      {reels.used} of {reels.cap}
-                    </strong>
-                  </div>
+                  <span className="small muted tabular">
+                    Reels used {reels.used} of {reels.cap}
+                  </span>
                 </div>
 
-                <div className="money-figures tabular">
-                  <div className="money-figure-primary">
-                    <span className="money-figure-label">Billed</span>
-                    <span className="money-figure-big">
+                <div className="today-figures">
+                  <div className="today-figure-item">
+                    <span className="small muted">Billed</span>
+                    <span className="figure tabular">
                       {formatRs(money.billed)}
                     </span>
                   </div>
-                  <div className="money-figure">
-                    <span className="money-dot paid" aria-hidden="true" />
-                    <span className="money-figure-label">Paid</span>
-                    <strong>{formatRs(money.paid)}</strong>
+                  <div className="today-figure-item">
+                    <span className="small muted today-legend-label">
+                      <span
+                        className="today-dot today-dot-paid"
+                        aria-hidden="true"
+                      />
+                      Paid
+                    </span>
+                    <span className="figure tabular">
+                      {formatRs(money.paid)}
+                    </span>
                   </div>
-                  <div className="money-figure">
-                    <span className="money-dot pending" aria-hidden="true" />
-                    <span className="money-figure-label">Pending</span>
-                    <strong>{formatRs(money.pending)}</strong>
+                  <div className="today-figure-item">
+                    <span className="small muted today-legend-label">
+                      <span
+                        className="today-dot today-dot-pending"
+                        aria-hidden="true"
+                      />
+                      Pending
+                    </span>
+                    <span className="figure tabular">
+                      {formatRs(money.pending)}
+                    </span>
                   </div>
+                  {remainingAmount > 0 && (
+                    <div className="today-figure-item">
+                      <span className="small muted today-legend-label">
+                        <span
+                          className="today-dot today-dot-remaining"
+                          aria-hidden="true"
+                        />
+                        Remaining
+                      </span>
+                      <span className="figure tabular">
+                        {formatRs(remainingAmount)}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div
-                  className="segmented-bar"
+                  className="today-money-bar"
                   role="img"
-                  aria-label={`Paid ${formatRs(money.paid)}, pending ${formatRs(money.pending)} of ${formatRs(money.billed)}`}
+                  aria-label={`Paid ${formatRs(money.paid)}, pending ${formatRs(money.pending)}, remaining ${formatRs(remainingAmount)} of ${formatRs(money.billed)}`}
                 >
                   <div
-                    className="segmented-fill paid"
+                    className="today-seg-paid"
                     style={{ width: `${paidWidthPct}%` }}
                   />
                   <div
-                    className="segmented-fill pending"
+                    className="today-seg-pending"
                     style={{ width: `${pendingWidthPct}%` }}
                   />
+                  <div
+                    className="today-seg-remaining"
+                    style={{ width: `${remainingWidthPct}%` }}
+                  />
                 </div>
+              </section>
+
+              <section className="sheet stack-md">
+                <div className="section-bar">
+                  <h2 className="section-heading">Payments due</h2>
+                  <span className="small muted tabular">{due.length}</span>
+                </div>
+
+                {due.length === 0 ? (
+                  <p className="muted">No pending milestones this month.</p>
+                ) : (
+                  <ul className="ruled-list">
+                    {due.map((item, idx) => (
+                      <li key={`${item.clientId}-${item.label}-${idx}`}>
+                        <Link
+                          to={paths.client(item.clientId)}
+                          className="ruled-row today-due-row"
+                        >
+                          <span className="today-due-main">
+                            <span
+                              className="swatch"
+                              style={{
+                                backgroundColor: resolveClientColor(item.color),
+                              }}
+                              aria-hidden="true"
+                            />
+                            <span className="today-due-text">
+                              <span className="today-due-client truncate">
+                                {item.clientName}
+                              </span>
+                              <span className="small muted truncate">
+                                {item.label}
+                              </span>
+                            </span>
+                          </span>
+                          <span className="today-due-amount tabular">
+                            <span>{formatRs(item.amount)}</span>
+                            <span
+                              className="tally tally-amber"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            <section className="sheet stack-md">
+              <div className="section-bar">
+                <h2 className="section-heading">In production</h2>
+                <span className="small muted tabular">
+                  {pipeline.length} {pipeline.length === 1 ? 'job' : 'jobs'}
+                </span>
               </div>
 
-              <div className="today-stages-block">
-                <div className="row-between">
+              {pipeline.length === 0 ? (
+                <p className="muted">
+                  No open jobs yet. Pick a client from the sidebar to add their
+                  first reel job.
+                </p>
+              ) : (
+                <ul className="ruled-list">
+                  {pipeline.map((item) => (
+                    <li
+                      key={`${item.clientId}-${item.jobId}`}
+                      className="ruled-row today-track-row"
+                    >
+                      <span
+                        className="swatch"
+                        style={{
+                          backgroundColor: resolveClientColor(item.color),
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span className="small muted truncate">
+                        {item.clientName}
+                      </span>
+                      <Link
+                        to={paths.job(item.clientId, item.jobId)}
+                        className="today-track-title truncate"
+                      >
+                        {item.title}
+                      </Link>
+                      <TimelineStrip
+                        size="track"
+                        status={item.status}
+                        color={item.color}
+                        waiting={isWaitingStage(item.status)}
+                      />
+                      <span
+                        className={`today-track-stage small${
+                          isWaitingStage(item.status)
+                            ? ' today-stage-waiting'
+                            : ' muted'
+                        }`}
+                      >
+                        {formatJobStage(item.status)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <div className="grid-2">
+              <section className="sheet stack-md">
+                <h2 className="section-heading">Recent activity</h2>
+                {recent.length === 0 ? (
+                  <p className="muted">No recent entries recorded.</p>
+                ) : (
+                  <ul className="ruled-list">
+                    {recent.map((item, idx) => (
+                      <li key={`${item.clientId}-${item.at}-${idx}`}>
+                        <Link
+                          to={`${paths.client(item.clientId)}/memory`}
+                          className="ruled-row today-recent-row"
+                        >
+                          <span className="today-recent-meta small">
+                            <span className="tag">{item.type}</span>
+                            <span>{item.clientName}</span>
+                            <span className="today-recent-time muted tabular">
+                              {formatDateTime(item.at)}
+                            </span>
+                          </span>
+                          <span>{item.title}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className="sheet stack-md">
+                <div className="section-bar">
                   <h2 className="section-heading">Clients by stage</h2>
-                  <span className="muted small tabular">
+                  <span className="small muted tabular">
                     {totalClients} total
                   </span>
                 </div>
-                <div className="stage-count-list">
+                <div className="today-stage-grid">
                   {CLIENT_STAGES.map((stage) => {
                     const count = overview.clients?.byStage?.[stage] ?? 0;
                     return (
-                      <div key={stage} className="stage-count-row">
-                        <span className="stage-count-name">
-                          {formatClientStage(stage)}
-                        </span>
-                        <span className="stage-count-val tabular">
+                      <div key={stage} className="today-stage-row small">
+                        <span className="muted">{formatClientStage(stage)}</span>
+                        <span className="today-stage-count tabular">
                           {count}
                         </span>
                       </div>
                     );
                   })}
                 </div>
-              </div>
-            </section>
-
-            {/* Two-column middle: Pipeline & Clients + Due & Recent */}
-            <div className="today-columns">
-              <div className="today-main-stack">
-                <section className="panel today-pipeline">
-                  <div className="section-bar">
-                    <h2 className="section-heading">Pipeline</h2>
-                    <span className="muted small tabular">
-                      {pipeline.length} jobs
-                    </span>
-                  </div>
-
-                  {activeStageEntries.length === 0 ? (
-                    <p className="muted">
-                      No active jobs yet. Open a client from the left rail to
-                      add their first reel job.
-                    </p>
-                  ) : (
-                    <div className="pipeline-groups">
-                      {activeStageEntries.map(([stage, items]) => (
-                        <div key={stage} className="pipeline-group">
-                          <div className="pipeline-group-head">
-                            <span>{formatJobStage(stage)}</span>
-                            <span className="tabular muted">
-                              {items.length}
-                            </span>
-                          </div>
-                          <div className="ruled-list">
-                            {items.map((item) => (
-                              <Link
-                                key={`${item.clientId}-${item.jobId}`}
-                                to={`/clients/${encodeURIComponent(item.clientId)}/jobs/${encodeURIComponent(item.jobId)}`}
-                                className="pipeline-row"
-                              >
-                                <span
-                                  className="client-swatch"
-                                  style={{
-                                    backgroundColor: resolveClientColor(
-                                      item.color,
-                                    ),
-                                  }}
-                                  aria-hidden="true"
-                                />
-                                <span className="pipeline-client">
-                                  {item.clientName}
-                                </span>
-                                <span className="pipeline-title">
-                                  {item.title}
-                                </span>
-                                <span className="pipeline-date tabular">
-                                  {formatDateTime(item.updatedAt)}
-                                </span>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section className="panel">
-                  <div className="section-bar">
-                    <h2 className="section-heading">Clients</h2>
-                    <span className="muted small tabular">
-                      {clientList.length}
-                    </span>
-                  </div>
-                  {clientList.length === 0 ? (
-                    <p className="muted">No clients yet.</p>
-                  ) : (
-                    <div className="ruled-list">
-                      {clientList.map((c) => (
-                        <Link
-                          key={c.id}
-                          to={`/clients/${encodeURIComponent(c.id)}`}
-                          className="today-client-row"
-                        >
-                          <span
-                            className="client-swatch"
-                            style={{
-                              backgroundColor: resolveClientColor(c.color),
-                            }}
-                            aria-hidden="true"
-                          />
-                          <span className="today-client-name">{c.name}</span>
-                          <span className={`stage-tag stage-${c.stage}`}>
-                            {formatClientStage(c.stage)}
-                          </span>
-                          <span className="today-client-pct small muted tabular">
-                            {Math.round(c.completeness ?? 0)}% complete
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              </div>
-
-              <div className="today-side-stack">
-                <section className="panel">
-                  <div className="section-bar">
-                    <h2 className="section-heading">Payments due</h2>
-                    <span className="muted small tabular">{due.length}</span>
-                  </div>
-                  {due.length === 0 ? (
-                    <p className="muted">No pending milestones this month.</p>
-                  ) : (
-                    <div className="ruled-list">
-                      {due.map((item, idx) => (
-                        <Link
-                          key={`${item.clientId}-${item.label}-${idx}`}
-                          to={`/clients/${encodeURIComponent(item.clientId)}`}
-                          className="due-row"
-                        >
-                          <div className="due-row-main">
-                            <span className="due-client">
-                              {item.clientName}
-                            </span>
-                            <span className="due-label">{item.label}</span>
-                          </div>
-                          <span className="due-amount tabular">
-                            {formatRs(item.amount)}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section className="panel">
-                  <div className="section-bar">
-                    <h2 className="section-heading">Recent activity</h2>
-                  </div>
-                  {recent.length === 0 ? (
-                    <p className="muted">No recent entries recorded.</p>
-                  ) : (
-                    <div className="ruled-list">
-                      {recent.map((item, idx) => (
-                        <Link
-                          key={`${item.clientId}-${item.at}-${idx}`}
-                          to={`/clients/${encodeURIComponent(item.clientId)}/memory`}
-                          className="recent-row"
-                        >
-                          <div className="recent-row-top">
-                            <span className="tag">{item.type}</span>
-                            <span className="recent-client">
-                              {item.clientName}
-                            </span>
-                            <span className="recent-time tabular">
-                              {formatDateTime(item.at)}
-                            </span>
-                          </div>
-                          <div className="recent-title">{item.title}</div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              </div>
+              </section>
             </div>
-          </div>
+          </>
         ) : null}
-      </main>
+      </div>
     </AppShell>
   );
 }

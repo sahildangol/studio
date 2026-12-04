@@ -48,20 +48,12 @@ export class PageErrorBoundary extends Component<
 
     if (this.props.compact) {
       return (
-        <aside className="client-slate" aria-label="Checkpoint slate error">
-          <div className="slate-bars" aria-hidden="true" />
-          <div className="slate-body">
-            <div className="slate-label">Checkpoint error</div>
-            <div className="error-banner">{message}</div>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={this.handleReset}
-            >
-              Try again
-            </button>
-          </div>
-        </aside>
+        <div className="error-banner row-between" role="alert">
+          <span>{message}</span>
+          <button type="button" className="btn btn-sm" onClick={this.handleReset}>
+            Try again
+          </button>
+        </div>
       );
     }
 
@@ -89,7 +81,7 @@ export class PageErrorBoundary extends Component<
     if (this.props.withShell) {
       return (
         <AppShell>
-          <main className="workspace-page">{content}</main>
+          <div className="page">{content}</div>
         </AppShell>
       );
     }

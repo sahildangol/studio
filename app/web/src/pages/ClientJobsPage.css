@@ -1,0 +1,142 @@
+.jobs-create-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jobs-title-input {
+  width: 240px;
+}
+
+.jobs-priority-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.jobs-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jobs-group-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.jobs-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.jobs-caret {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+  flex-shrink: 0;
+}
+
+.jobs-group-delivered[open] .jobs-caret {
+  transform: rotate(45deg);
+}
+
+.jobs-group.jobs-drag-over .sheet-flush {
+  border-color: var(--client);
+  background: color-mix(in srgb, var(--client) 6%, var(--sheet));
+}
+
+.jobs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  transition: background-color 120ms ease;
+}
+
+.jobs-row:hover {
+  background: color-mix(in srgb, var(--hover) 40%, transparent);
+}
+
+.jobs-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 4px;
+}
+
+.jobs-row-main:hover .jobs-row-title {
+  text-decoration: underline;
+  text-decoration-color: var(--client);
+  text-underline-offset: 3px;
+}
+
+.jobs-row-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.jobs-row-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jobs-row-title {
+  font-weight: 500;
+}
+
+.jobs-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.jobs-row-track {
+  min-width: 0;
+}
+
+.jobs-stage-select {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .jobs-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .jobs-row-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jobs-stage-select {
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 640px) {
+  .jobs-title-input {
+    width: 100%;
+    flex: 1 1 200px;
+  }
+}

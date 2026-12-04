@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
+import { TimelineStrip, isWaitingStage } from '../components/TimelineStrip';
 import { formatJobStage, formatShortDate, reelsForMinutes } from '../format';
+import { paths } from '../paths';
 import { JOB_STATUSES, type Job, type JobStatus } from '../types';
+import './ClientJobsPage.css';
 
 export function ClientJobsPage() {
-  const { clientId, refreshClient } = useClientWorkspace();
+  const { clientId, detail, refreshClient, refreshNav } = useClientWorkspace();
+  const [searchParams] = useSearchParams();
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +41,12 @@ export function ClientJobsPage() {
     void loadJobs();
   }, [loadJobs]);
 
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      titleInputRef.current?.focus();
+    }
+  }, [searchParams]);
+
   async function handleCreateJob(e: FormEvent) {
     e.preventDefault();
     const trimmed = newTitle.trim();
@@ -50,7 +61,7 @@ export function ClientJobsPage() {
       setJobs((prev) => [created, ...prev]);
       setNewTitle('');
       setNewPriority(false);
-      await refreshClient();
+      await Promise.all([refreshClient(), refreshNav()]);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -65,7 +76,7 @@ export function ClientJobsPage() {
     try {
       const updated = await api.patchJob(clientId, jobId, { status });
       setJobs((prev) => prev.map((j) => (j.id === jobId ? updated : j)));
-      await refreshClient();
+      await Promise.all([refreshClient(), refreshNav()]);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -73,35 +84,108 @@ export function ClientJobsPage() {
     }
   }
 
-  const idEnc = encodeURIComponent(clientId);
+  const clientPrimary = detail?.tokens?.colors?.primary;
+
+  function renderJobList(colJobs: Job[]) {
+    return (
+      <ul className="ruled-list sheet-flush">
+        {colJobs.map((job) => {
+          const minutes = job.minutes || 0;
+          const reels = reelsForMinutes(job.minutes);
+          const stageSelectId = `jobs-stage-${job.id}`;
+          return (
+            <li
+              key={job.id}
+              className="ruled-row jobs-row"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', job.id);
+              }}
+            >
+              <Link to={paths.job(clientId, job.id)} className="jobs-row-main">
+                <span className="jobs-row-info">
+                  <span className="jobs-row-title-wrap">
+                    <span className="jobs-row-title truncate">{job.title}</span>
+                    {job.priority && (
+                      <span className="tag tag-amber">Priority</span>
+                    )}
+                    {job.deliveredAt && (
+                      <span className="tag tag-green tabular">
+                        {formatShortDate(job.deliveredAt)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="jobs-row-meta small muted tabular">
+                    <span>
+                      {minutes} min ({reels} {reels === 1 ? 'reel' : 'reels'})
+                    </span>
+                    <span>{job.revisions || 0} of 2 rev</span>
+                  </span>
+                </span>
+                <span className="jobs-row-track">
+                  <TimelineStrip
+                    size="track"
+                    status={job.status}
+                    color={clientPrimary}
+                    waiting={isWaitingStage(job.status)}
+                  />
+                </span>
+              </Link>
+
+              <div>
+                <label htmlFor={stageSelectId} className="sr-only">
+                  Stage for {job.title}
+                </label>
+                <select
+                  id={stageSelectId}
+                  className="select select-sm jobs-stage-select"
+                  aria-label={`Stage for ${job.title}`}
+                  value={job.status}
+                  disabled={updatingId === job.id}
+                  onChange={(e) =>
+                    void handleMoveJob(job.id, e.target.value as JobStatus)
+                  }
+                >
+                  {JOB_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {formatJobStage(st)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <div className="stack-lg">
-      <div className="panel row-between">
-        <div>
-          <h2 className="section-heading">Jobs board</h2>
-          <p className="small muted">
-            Drag a job across stages or pick a stage. Open any job for footage,
-            engine steps, and preview.
-          </p>
-        </div>
+      <header className="page-header">
+        <h1 className="page-title">Jobs</h1>
 
-        <form onSubmit={handleCreateJob} className="row">
+        <form onSubmit={handleCreateJob} className="jobs-create-form">
+          <label htmlFor="jobs-new-title" className="sr-only">
+            New job title
+          </label>
           <input
+            id="jobs-new-title"
+            ref={titleInputRef}
             type="text"
-            className="input input-sm"
-            style={{ width: '240px' }}
-            placeholder="New video title"
-            aria-label="New video job title"
+            className="input input-sm jobs-title-input"
+            placeholder="New job title"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             disabled={creating}
           />
-          <label className="row small" style={{ gap: '6px' }}>
+          <label className="jobs-priority-check small" htmlFor="jobs-new-priority">
             <input
+              id="jobs-new-priority"
               type="checkbox"
               checked={newPriority}
               onChange={(e) => setNewPriority(e.target.checked)}
+              disabled={creating}
             />
             <span>Priority</span>
           </label>
@@ -113,105 +197,86 @@ export function ClientJobsPage() {
             {creating ? 'Creating…' : 'Create job'}
           </button>
         </form>
-      </div>
+      </header>
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
       {loading ? (
-        <div className="panel muted">Loading jobs…</div>
+        <p className="muted" role="status">
+          Loading jobs…
+        </p>
+      ) : jobs.length === 0 ? (
+        <div className="empty">
+          <p>No jobs yet. Add the first one above.</p>
+        </div>
       ) : (
-        <div className="jobs-board">
+        <div className="stack-md">
           {JOB_STATUSES.map((colStatus) => {
             const colJobs = jobs.filter((j) => j.status === colStatus);
-            return (
-              <div
-                key={colStatus}
-                className={`job-column${
-                  dragOverStage === colStatus ? ' drag-over' : ''
-                }`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverStage(colStatus);
-                }}
-                onDragLeave={() => setDragOverStage(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
+            if (colJobs.length === 0) return null;
+
+            const isOver = dragOverStage === colStatus;
+            const dragProps = {
+              onDragOver: (e: React.DragEvent) => {
+                e.preventDefault();
+                setDragOverStage(colStatus);
+              },
+              onDragLeave: (e: React.DragEvent) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
                   setDragOverStage(null);
-                  const jobId = e.dataTransfer.getData('text/plain');
-                  if (jobId) {
-                    void handleMoveJob(jobId, colStatus);
-                  }
-                }}
+                }
+              },
+              onDrop: (e: React.DragEvent) => {
+                e.preventDefault();
+                setDragOverStage(null);
+                const jobId = e.dataTransfer.getData('text/plain');
+                if (jobId) {
+                  void handleMoveJob(jobId, colStatus);
+                }
+              },
+            };
+
+            if (colStatus === 'delivered') {
+              return (
+                <details
+                  key={colStatus}
+                  className={`stack-sm jobs-group jobs-group-delivered${
+                    isOver ? ' jobs-drag-over' : ''
+                  }`}
+                  {...dragProps}
+                >
+                  <summary className="jobs-group-head jobs-group-summary">
+                    <span className="jobs-caret" aria-hidden="true" />
+                    <span className="subsection-heading">
+                      {formatJobStage(colStatus)}
+                    </span>
+                    <span className="small muted tabular">
+                      {colJobs.length}
+                    </span>
+                  </summary>
+                  {renderJobList(colJobs)}
+                </details>
+              );
+            }
+
+            return (
+              <section
+                key={colStatus}
+                className={`stack-sm jobs-group${isOver ? ' jobs-drag-over' : ''}`}
+                {...dragProps}
               >
-                <div className="job-column-head">
-                  <span>{formatJobStage(colStatus)}</span>
-                  <span className="tabular muted">{colJobs.length}</span>
+                <div className="jobs-group-head">
+                  <h2 className="subsection-heading">
+                    {formatJobStage(colStatus)}
+                  </h2>
+                  <span className="small muted tabular">{colJobs.length}</span>
                 </div>
-
-                {colJobs.length === 0 ? (
-                  <div className="job-column-empty">None</div>
-                ) : (
-                  <div className="job-column-items">
-                    {colJobs.map((job) => (
-                      <article
-                        key={job.id}
-                        className="job-item"
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('text/plain', job.id);
-                        }}
-                      >
-                        <div className="job-item-top">
-                          <Link
-                            to={`/clients/${idEnc}/jobs/${encodeURIComponent(job.id)}`}
-                            className="job-item-title"
-                          >
-                            {job.title}
-                          </Link>
-                          {job.priority && (
-                            <span className="tag tag-priority">Priority</span>
-                          )}
-                        </div>
-
-                        <div className="job-item-meta tabular">
-                          <span>
-                            {job.minutes || 0} min ({reelsForMinutes(job.minutes)}{' '}
-                            {reelsForMinutes(job.minutes) === 1
-                              ? 'reel'
-                              : 'reels'}
-                            )
-                          </span>
-                          <span>{job.revisions || 0} of 2 rev</span>
-                          {job.deliveredAt && (
-                            <span className="tag tag-green">
-                              {formatShortDate(job.deliveredAt)}
-                            </span>
-                          )}
-                        </div>
-
-                        <select
-                          className="select select-sm"
-                          aria-label={`Stage for ${job.title}`}
-                          value={job.status}
-                          disabled={updatingId === job.id}
-                          onChange={(e) =>
-                            void handleMoveJob(
-                              job.id,
-                              e.target.value as JobStatus,
-                            )
-                          }
-                        >
-                          {JOB_STATUSES.map((st) => (
-                            <option key={st} value={st}>
-                              {formatJobStage(st)}
-                            </option>
-                          ))}
-                        </select>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
+                {renderJobList(colJobs)}
+              </section>
             );
           })}
         </div>

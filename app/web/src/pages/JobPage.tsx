@@ -6,9 +6,10 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, errorMessage, jobFileUrl } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
+import { TimelineStrip, isWaitingStage } from '../components/TimelineStrip';
 import {
   capitalizeWord,
   formatBytes,
@@ -19,8 +20,8 @@ import {
   isVideoPath,
   reelsForMinutes,
 } from '../format';
+import { paths } from '../paths';
 import {
-  JOB_STATUSES,
   type Chat,
   type ChatKind,
   type ClientDocMeta,
@@ -31,6 +32,16 @@ import {
   type JobMediaResponse,
   type JobStatus,
 } from '../types';
+import './JobPage.css';
+
+type JobTab = 'pipeline' | 'footage' | 'preview' | 'docs';
+
+const JOB_TABS: Array<{ id: JobTab; label: string }> = [
+  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'footage', label: 'Footage' },
+  { id: 'preview', label: 'Preview' },
+  { id: 'docs', label: 'Docs' },
+];
 
 interface PipelineAction {
   key: string;
@@ -89,8 +100,9 @@ function findLatestRunForAction(
 
 export function JobPage() {
   const { jobId = '' } = useParams<{ jobId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { clientId, refreshClient } = useClientWorkspace();
+  const { clientId, detail, refreshClient, refreshNav } = useClientWorkspace();
 
   const [job, setJob] = useState<Job | null>(null);
   const [media, setMedia] = useState<JobMediaResponse | null>(null);
@@ -198,10 +210,10 @@ export function JobPage() {
     let cancelled = false;
     async function fetchRun() {
       try {
-        const detail = await api.getJobRun(clientId, jobId, targetRunId!);
+        const detailRun = await api.getJobRun(clientId, jobId, targetRunId!);
         if (cancelled) return;
-        setRunLog(detail);
-        if (activeRunId && detail.endedAt) {
+        setRunLog(detailRun);
+        if (activeRunId && detailRun.endedAt) {
           const freshMedia = await api.getJobMedia(clientId, jobId);
           if (!cancelled) setMedia(freshMedia);
         }
@@ -252,7 +264,7 @@ export function JobPage() {
       const updated = await api.patchJob(clientId, job.id, { status });
       setJob(updated);
       syncDetailsDrafts(updated);
-      await refreshClient();
+      await Promise.all([refreshClient(), refreshNav()]);
       setNotice(`Stage updated to ${formatJobStage(status)}.`);
     } catch (err) {
       setError(errorMessage(err));
@@ -275,7 +287,7 @@ export function JobPage() {
       });
       setJob(updated);
       syncDetailsDrafts(updated);
-      await refreshClient();
+      await Promise.all([refreshClient(), refreshNav()]);
       setNotice('Job details saved.');
     } catch (err) {
       setError(errorMessage(err));
@@ -301,12 +313,30 @@ export function JobPage() {
     }
   }
 
+  async function handleStartChat(kind: ChatKind) {
+    if (!clientId || !job) return;
+    setStartingChat(kind);
+    setError(null);
+    try {
+      const created = await api.createChat(clientId, {
+        kind,
+        jobId: job.id,
+        title: job.title,
+      });
+      await refreshNav();
+      navigate(paths.chat(clientId, created.id));
+    } catch (err) {
+      setError(errorMessage(err));
+      setStartingChat(null);
+    }
+  }
+
   async function handleRunStep(action: PipelineAction) {
     if (!clientId || !job) return;
     if (action.kind === 'claude-edit') {
       const existing = jobChats.find((c) => c.kind === 'edit');
       if (existing) {
-        navigate(`/chats/${encodeURIComponent(existing.id)}`);
+        navigate(paths.chat(clientId, existing.id));
         return;
       }
       await handleStartChat('edit');
@@ -331,655 +361,724 @@ export function JobPage() {
     }
   }
 
-  async function handleStartChat(kind: ChatKind) {
-    if (!clientId || !job) return;
-    setStartingChat(kind);
-    setError(null);
-    try {
-      const created = await api.createChat(clientId, {
-        kind,
-        jobId: job.id,
-        title: job.title,
-      });
-      navigate(`/chats/${encodeURIComponent(created.id)}`);
-    } catch (err) {
-      setError(errorMessage(err));
-      setStartingChat(null);
-    }
-  }
-
   if (loading && !job) {
-    return <div className="panel muted">Loading job…</div>;
+    return (
+      <p className="muted" role="status">
+        Loading job…
+      </p>
+    );
   }
 
   if (!job) {
     return (
       <div className="stack-md">
         {error && <div className="error-banner">{error}</div>}
-        <div className="panel stack-md">
-          <p className="muted">Job not found.</p>
-          <div>
-            <Link
-              to={`/clients/${encodeURIComponent(clientId)}/jobs`}
-              className="btn"
-            >
-              Back to jobs
-            </Link>
-          </div>
+        <div className="empty">
+          <p>Job not found.</p>
+          <Link to={paths.jobs(clientId)} className="btn">
+            Back to jobs
+          </Link>
         </div>
       </div>
     );
   }
 
-  const idEnc = encodeURIComponent(clientId);
-  const currentStageIdx = JOB_STATUSES.indexOf(job.status);
+  const rawTab = searchParams.get('tab');
+  const activeTab: JobTab =
+    rawTab === 'footage' || rawTab === 'preview' || rawTab === 'docs'
+      ? rawTab
+      : 'pipeline';
+
   const revCount = Number(revisionsDraft) || 0;
   const minCount = Number(minutesDraft) || 0;
   const reelCount = reelsForMinutes(minCount);
+  const savedMinutes = job.minutes ?? 0;
+  const savedReels = reelsForMinutes(savedMinutes);
+  const savedRevisions = job.revisions ?? 0;
+  const clientPrimary = detail?.tokens?.colors?.primary;
 
   return (
     <div className="stack-lg">
-      <div className="row-between">
-        <div>
-          <div className="small muted">
-            <Link to={`/clients/${idEnc}/jobs`}>Jobs</Link> / {job.id}
-          </div>
-          <h2 className="job-page-title">{job.title}</h2>
-        </div>
-
-        <div className="row">
-          {job.priority && <span className="tag tag-priority">Priority</span>}
-          {job.deliveredAt && (
-            <span className="tag tag-green tabular">
-              Delivered {formatShortDate(job.deliveredAt)}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {error && <div className="error-banner">{error}</div>}
-      {notice && <div className="success-banner">{notice}</div>}
-
-      {/* Stage stepper */}
-      <section className="panel stack-sm">
-        <div className="row-between">
-          <h3 className="subsection-heading">Stage</h3>
-          <span className="small muted">
-            {formatJobStage(job.status)}
-          </span>
-        </div>
-        <ol className="stage-stepper" aria-label="Job stages">
-          {JOB_STATUSES.map((st, idx) => {
-            const isCurrent = st === job.status;
-            const isPast = currentStageIdx >= 0 && idx < currentStageIdx;
-            return (
-              <li key={st} className="stage-step-item">
-                <button
-                  type="button"
-                  className={`stage-step-btn${isCurrent ? ' current' : ''}${
-                    isPast ? ' done' : ''
-                  }${st === 'delivered' && isCurrent ? ' delivered' : ''}`}
-                  onClick={() => void patchStatus(st)}
-                >
-                  <span className="stage-step-num tabular">{idx + 1}</span>
-                  <span>{formatJobStage(st)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      {/* Details + Footage */}
-      <div className="overview-grid">
-        <section className="panel stack-md">
-          <h3 className="subsection-heading">Details</h3>
-          <form onSubmit={handleSaveDetails} className="stack-md">
-            <div>
-              <label className="label" htmlFor="job-title-input">
-                Title
-              </label>
-              <input
-                id="job-title-input"
-                type="text"
-                className="input"
-                value={titleDraft}
-                onChange={(e) => setTitleDraft(e.target.value)}
-              />
+      <header className="stack-md">
+        <div className="job-header-top">
+          <div className="stack-xs">
+            <h1 className="page-title">{job.title}</h1>
+            <div className="job-meta small tabular">
+              {job.priority && <span className="tag tag-amber">Priority</span>}
+              {job.deliveredAt && (
+                <span className="tag tag-green">
+                  Delivered {formatShortDate(job.deliveredAt)}
+                </span>
+              )}
+              <span className="muted">
+                {savedMinutes} min ({savedReels}{' '}
+                {savedReels === 1 ? 'reel' : 'reels'})
+              </span>
+              <span className="muted">
+                Revisions: {savedRevisions} of 2 included
+              </span>
             </div>
+          </div>
+        </div>
 
-            <div className="form-grid-2">
-              <div>
-                <div className="row-between">
-                  <label className="label" htmlFor="job-minutes-input">
-                    Length (minutes)
-                  </label>
-                  <span className="small muted tabular">
-                    {reelCount} {reelCount === 1 ? 'reel' : 'reels'}
-                  </span>
-                </div>
+        <div className="sheet job-strip">
+          <TimelineStrip
+            size="full"
+            status={job.status}
+            color={clientPrimary}
+            onStageSelect={(stage) => void patchStatus(stage)}
+            waiting={isWaitingStage(job.status)}
+          />
+        </div>
+      </header>
+
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="success-banner" role="status">
+          {notice}
+        </div>
+      )}
+
+      <nav className="subtabs" aria-label="Job sections">
+        {JOB_TABS.map((t) => (
+          <Link
+            key={t.id}
+            to={paths.job(clientId, job.id, t.id)}
+            className="subtab"
+            aria-current={activeTab === t.id ? 'page' : undefined}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      {activeTab === 'pipeline' && (
+        <div className="job-pipeline">
+          <section className="sheet stack-md">
+            <h2 className="section-heading">Details</h2>
+            <form onSubmit={handleSaveDetails} className="stack-md">
+              <div className="field">
+                <label className="label" htmlFor="job-title-input">
+                  Title
+                </label>
                 <input
-                  id="job-minutes-input"
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  className="input tabular"
-                  value={minutesDraft}
-                  onChange={(e) => setMinutesDraft(e.target.value)}
+                  id="job-title-input"
+                  type="text"
+                  className="input"
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
                 />
-                <div className="small muted" style={{ marginTop: '4px' }}>
-                  Up to 90 s = 1 reel, up to 3 min = 2 reels
-                </div>
               </div>
 
-              <div>
-                <div className="row-between">
-                  <label className="label" htmlFor="job-rev-input">
-                    Revisions
-                  </label>
-                  <span className="small muted tabular">
-                    {revCount} of 2 included
-                  </span>
-                </div>
-                <div className="row" style={{ flexWrap: 'nowrap', gap: '6px' }}>
+              <div className="grid-2">
+                <div className="field">
+                  <div className="row-between">
+                    <label className="label" htmlFor="job-minutes-input">
+                      Length (minutes)
+                    </label>
+                    <span className="small muted tabular">
+                      {reelCount} {reelCount === 1 ? 'reel' : 'reels'}
+                    </span>
+                  </div>
                   <input
-                    id="job-rev-input"
+                    id="job-minutes-input"
                     type="number"
                     min={0}
-                    step={1}
+                    step={0.1}
                     className="input tabular"
-                    value={revisionsDraft}
-                    onChange={(e) => setRevisionsDraft(e.target.value)}
+                    value={minutesDraft}
+                    onChange={(e) => setMinutesDraft(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() =>
-                      setRevisionsDraft(String(Math.max(0, revCount + 1)))
-                    }
-                  >
-                    +1
-                  </button>
+                  <p className="small muted job-hint">
+                    Up to 90 s = 1 reel, up to 3 min = 2 reels
+                  </p>
+                </div>
+
+                <div className="field">
+                  <div className="row-between">
+                    <label className="label" htmlFor="job-rev-input">
+                      Revisions
+                    </label>
+                    <span className="small muted tabular">
+                      {revCount} of 2 included
+                    </span>
+                  </div>
+                  <div className="job-rev-row">
+                    <input
+                      id="job-rev-input"
+                      type="number"
+                      min={0}
+                      step={1}
+                      className="input tabular"
+                      value={revisionsDraft}
+                      onChange={(e) => setRevisionsDraft(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-label="Add one revision"
+                      onClick={() =>
+                        setRevisionsDraft(String(Math.max(0, revCount + 1)))
+                      }
+                    >
+                      +1
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <label className="row small" style={{ gap: '8px' }}>
-              <input
-                type="checkbox"
-                checked={priorityDraft}
-                onChange={(e) => setPriorityDraft(e.target.checked)}
-              />
-              <span>Priority turnaround</span>
-            </label>
-
-            <div>
-              <label className="label" htmlFor="job-notes-input">
-                Notes
+              <label className="job-checkbox small" htmlFor="job-priority-input">
+                <input
+                  id="job-priority-input"
+                  type="checkbox"
+                  checked={priorityDraft}
+                  onChange={(e) => setPriorityDraft(e.target.checked)}
+                />
+                <span>Priority turnaround</span>
               </label>
-              <textarea
-                id="job-notes-input"
-                rows={3}
-                className="textarea"
-                placeholder="Shot notes, client feedback, delivery reminders…"
-                value={notesDraft}
-                onChange={(e) => setNotesDraft(e.target.value)}
-              />
+
+              <div className="field">
+                <label className="label" htmlFor="job-notes-input">
+                  Notes
+                </label>
+                <textarea
+                  id="job-notes-input"
+                  rows={3}
+                  className="textarea"
+                  placeholder="Shot notes, client feedback, delivery reminders…"
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                />
+              </div>
+
+              <div className="row-between">
+                <span className="small muted tabular">
+                  {job.deliveredAt
+                    ? `Delivered ${formatDateTime(job.deliveredAt)}`
+                    : `Created ${formatShortDate(job.createdAt)}`}
+                </span>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingDetails}
+                >
+                  {savingDetails ? 'Saving…' : 'Save details'}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section className="stack-md">
+            <div className="section-bar">
+              <div className="stack-xs">
+                <h2 className="section-heading">Engine steps</h2>
+                <p className="small muted">
+                  Run steps in order, or open Edit with Claude for composition
+                  and sound effects.
+                </p>
+              </div>
+              {media?.running && (
+                <div className="row small">
+                  <span className="job-step-running">
+                    <span
+                      className="tally tally-red tally-live"
+                      aria-hidden="true"
+                    />
+                    <span>Running {media.running.step}…</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() =>
+                      setOpenLogRunId((cur) =>
+                        cur === media.running!.id ? null : media.running!.id,
+                      )
+                    }
+                  >
+                    {openLogRunId === media.running.id ? 'Hide log' : 'Show log'}
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="row-between">
-              <span className="small muted tabular">
-                {job.deliveredAt
-                  ? `Delivered ${formatDateTime(job.deliveredAt)}`
-                  : `Created ${formatShortDate(job.createdAt)}`}
-              </span>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={savingDetails}
-              >
-                {savingDetails ? 'Saving…' : 'Save details'}
-              </button>
-            </div>
-          </form>
-        </section>
+            <ol className="ruled-list sheet-flush">
+              {PIPELINE_ACTIONS.map((action, idx) => {
+                const runs = media?.runs ?? [];
+                const lastRun = findLatestRunForAction(runs, action);
+                const activeRunning = media?.running;
+                const isThisRunning =
+                  action.kind === 'engine' &&
+                  activeRunning != null &&
+                  activeRunning.step === action.step &&
+                  (action.step !== 'render' ||
+                    activeRunning.draft === undefined ||
+                    Boolean(activeRunning.draft) === Boolean(action.draft));
 
-        {/* Footage */}
-        <section className="panel stack-md">
+                const logRunId =
+                  isThisRunning && activeRunning
+                    ? activeRunning.id
+                    : (lastRun?.id ?? null);
+
+                const existingEditChat =
+                  action.kind === 'claude-edit'
+                    ? jobChats.find((c) => c.kind === 'edit')
+                    : null;
+
+                return (
+                  <li key={action.key} className="ruled-row job-step-row">
+                    <div className="job-step-left">
+                      <span className="job-step-num muted tabular">
+                        {idx + 1}
+                      </span>
+                      <span className="job-step-name">{action.label}</span>
+                      {action.optional && (
+                        <span className="small muted">Optional</span>
+                      )}
+                      {existingEditChat && (
+                        <span className="small muted">Existing session</span>
+                      )}
+                    </div>
+
+                    <div className="job-step-right tabular">
+                      {action.kind === 'engine' && (
+                        <>
+                          {isThisRunning ? (
+                            <span className="job-step-running">
+                              <span
+                                className="tally tally-red tally-live"
+                                aria-hidden="true"
+                              />
+                              <span>Running…</span>
+                            </span>
+                          ) : lastRun ? (
+                            <span
+                              className={`tag ${
+                                lastRun.ok ? 'tag-green' : 'tag-red'
+                              }`}
+                            >
+                              {lastRun.ok ? 'Done' : 'Failed'}
+                            </span>
+                          ) : (
+                            <span className="small muted">Never</span>
+                          )}
+
+                          {lastRun && !isThisRunning && (
+                            <span className="small muted">
+                              {formatDateTime(
+                                lastRun.endedAt || lastRun.startedAt,
+                              )}
+                            </span>
+                          )}
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        className={`btn btn-sm${
+                          action.kind === 'claude-edit' ? ' btn-primary' : ''
+                        }`}
+                        disabled={
+                          action.kind === 'engine'
+                            ? Boolean(media?.running) || startingStep !== null
+                            : startingChat !== null
+                        }
+                        aria-label={
+                          action.kind === 'engine'
+                            ? `Run ${action.label}`
+                            : existingEditChat
+                              ? 'Open chat: Edit with Claude'
+                              : 'Start chat: Edit with Claude'
+                        }
+                        onClick={() => void handleRunStep(action)}
+                      >
+                        {action.kind === 'claude-edit'
+                          ? startingChat === 'edit'
+                            ? 'Opening…'
+                            : existingEditChat
+                              ? 'Open chat'
+                              : 'Start chat'
+                          : startingStep === action.key
+                            ? 'Starting…'
+                            : 'Run'}
+                      </button>
+
+                      {action.kind === 'engine' && logRunId && (
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          aria-expanded={openLogRunId === logRunId}
+                          onClick={() =>
+                            setOpenLogRunId((cur) =>
+                              cur === logRunId ? null : logRunId,
+                            )
+                          }
+                        >
+                          {openLogRunId === logRunId ? 'Hide log' : 'Show log'}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {openLogRunId && (
+              <div className="sheet job-log-box stack-sm">
+                <div className="row-between small">
+                  <strong>
+                    Run log (
+                    {runLog?.step || media?.running?.step || openLogRunId})
+                  </strong>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setOpenLogRunId(null)}
+                  >
+                    Close log
+                  </button>
+                </div>
+                <pre className="log-viewer">
+                  {runLog?.id === openLogRunId
+                    ? runLog.text || '(waiting for output…)'
+                    : 'Loading log…'}
+                </pre>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'footage' && (
+        <section className="stack-md">
           <div className="section-bar">
-            <h3 className="subsection-heading">Footage</h3>
+            <h2 className="section-heading">Footage</h2>
             <span className="small muted tabular">
               {media?.input?.length ?? 0} in input/
             </span>
           </div>
 
-          <div className="upload-slots">
-            <input
-              ref={talkingHeadRef}
-              type="file"
-              accept="video/*"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleUploadInputFile(file, 'talking_head.mp4');
-                e.target.value = '';
-              }}
-            />
-            <input
-              ref={scriptFileRef}
-              type="file"
-              accept=".md,.txt,text/markdown,text/plain"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleUploadInputFile(file, 'script.md');
-                e.target.value = '';
-              }}
-            />
-            <input
-              ref={briefFileRef}
-              type="file"
-              accept=".md,.txt,text/markdown,text/plain"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleUploadInputFile(file, 'brief.md');
-                e.target.value = '';
-              }}
-            />
-            <input
-              ref={generalFileRef}
-              type="file"
-              className="sr-only"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleUploadInputFile(file);
-                e.target.value = '';
-              }}
-            />
+          <div className="sheet stack-md">
+            <div className="job-upload-slots">
+              <label htmlFor="job-upload-talking-head" className="sr-only">
+                Upload talking_head.mp4
+              </label>
+              <input
+                id="job-upload-talking-head"
+                ref={talkingHeadRef}
+                type="file"
+                accept="video/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleUploadInputFile(file, 'talking_head.mp4');
+                  e.target.value = '';
+                }}
+              />
+              <label htmlFor="job-upload-script" className="sr-only">
+                Upload script.md
+              </label>
+              <input
+                id="job-upload-script"
+                ref={scriptFileRef}
+                type="file"
+                accept=".md,.txt,text/markdown,text/plain"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleUploadInputFile(file, 'script.md');
+                  e.target.value = '';
+                }}
+              />
+              <label htmlFor="job-upload-brief" className="sr-only">
+                Upload brief.md
+              </label>
+              <input
+                id="job-upload-brief"
+                ref={briefFileRef}
+                type="file"
+                accept=".md,.txt,text/markdown,text/plain"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleUploadInputFile(file, 'brief.md');
+                  e.target.value = '';
+                }}
+              />
+              <label htmlFor="job-upload-general" className="sr-only">
+                Upload footage file
+              </label>
+              <input
+                id="job-upload-general"
+                ref={generalFileRef}
+                type="file"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleUploadInputFile(file);
+                  e.target.value = '';
+                }}
+              />
 
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={uploadingName !== null}
-              onClick={() => talkingHeadRef.current?.click()}
-            >
-              Upload talking_head.mp4
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={uploadingName !== null}
-              onClick={() => scriptFileRef.current?.click()}
-            >
-              Upload script.md
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={uploadingName !== null}
-              onClick={() => briefFileRef.current?.click()}
-            >
-              Upload brief.md
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={uploadingName !== null}
-              onClick={() => generalFileRef.current?.click()}
-            >
-              {uploadingName ? `Uploading ${uploadingName}…` : 'Upload footage'}
-            </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={uploadingName !== null}
+                onClick={() => talkingHeadRef.current?.click()}
+              >
+                Upload talking_head.mp4
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={uploadingName !== null}
+                onClick={() => scriptFileRef.current?.click()}
+              >
+                Upload script.md
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={uploadingName !== null}
+                onClick={() => briefFileRef.current?.click()}
+              >
+                Upload brief.md
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={uploadingName !== null}
+                onClick={() => generalFileRef.current?.click()}
+              >
+                {uploadingName ? `Uploading ${uploadingName}…` : 'Upload footage'}
+              </button>
+            </div>
           </div>
 
           {!media ? (
-            <div className="muted">Loading input files…</div>
-          ) : media.input.length === 0 ? (
-            <p className="muted">
-              No files uploaded to input/ yet. Upload talking head video,
-              script.md, or brief.md.
+            <p className="muted" role="status">
+              Loading input files…
             </p>
+          ) : media.input.length === 0 ? (
+            <div className="empty">
+              <p>
+                No files uploaded to input/ yet. Upload talking head video,
+                script.md, or brief.md.
+              </p>
+            </div>
           ) : (
-            <div className="ruled-list">
+            <ul className="ruled-list sheet-flush">
               {media.input.map((file) => (
-                <div key={file.name} className="file-row">
+                <li key={file.name}>
                   <a
                     href={jobFileUrl(clientId, job.id, `input/${file.name}`)}
                     target="_blank"
                     rel="noreferrer"
-                    className="file-row-name"
+                    className="ruled-row job-file-row"
                   >
-                    {file.name}
+                    <span className="job-file-name">{file.name}</span>
+                    <span className="small muted tabular">
+                      {formatBytes(file.size)}
+                    </span>
                   </a>
-                  <span className="small muted tabular">
-                    {formatBytes(file.size)}
-                  </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
-      </div>
+      )}
 
-      {/* Engine pipeline */}
-      <section className="panel stack-md">
-        <div className="section-bar">
-          <div>
-            <h3 className="subsection-heading">Engine</h3>
-            <p className="small muted">
-              Run mechanical steps in order, or open Edit with Claude for
-              composition and SFX.
-            </p>
-          </div>
-          {media?.running && (
-            <div className="row small">
-              <span className="live-pulse" aria-hidden="true" />
-              <strong>Running {media.running.step}</strong>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() =>
-                  setOpenLogRunId((cur) =>
-                    cur === media.running!.id ? null : media.running!.id,
-                  )
-                }
-              >
-                {openLogRunId === media.running.id ? 'Hide log' : 'Show log'}
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="ruled-list">
-          {PIPELINE_ACTIONS.map((action, idx) => {
-            const runs = media?.runs ?? [];
-            const lastRun = findLatestRunForAction(runs, action);
-            const activeRunning = media?.running;
-            const isThisRunning =
-              action.kind === 'engine' &&
-              activeRunning != null &&
-              activeRunning.step === action.step &&
-              (action.step !== 'render' ||
-                activeRunning.draft === undefined ||
-                Boolean(activeRunning.draft) === Boolean(action.draft));
-
-            let statusLabel = 'never';
-            let statusClass = 'tag';
-            if (isThisRunning) {
-              statusLabel = 'working now';
-              statusClass = 'tag tag-live';
-            } else if (lastRun) {
-              if (lastRun.ok) {
-                statusLabel = 'done';
-                statusClass = 'tag tag-green';
-              } else {
-                statusLabel = 'failed';
-                statusClass = 'tag tag-red';
-              }
-            }
-
-            const existingEditChat =
-              action.kind === 'claude-edit'
-                ? jobChats.find((c) => c.kind === 'edit')
-                : null;
-
-            return (
-              <div key={action.key} className="engine-step-row">
-                <div className="engine-step-left">
-                  <span className="engine-step-index tabular">{idx + 1}</span>
+      {activeTab === 'preview' && (
+        <section className="stack-md">
+          <div className="section-bar">
+            <h2 className="section-heading">Preview</h2>
+            {outputVideos.length > 1 && (
+              <div className="segmented" role="group" aria-label="Output video">
+                {outputVideos.map((v) => (
                   <button
+                    key={v.name}
                     type="button"
-                    className={`btn btn-sm${
-                      action.kind === 'claude-edit' ? ' btn-primary' : ''
-                    }`}
-                    disabled={
-                      action.kind === 'engine' &&
-                      (Boolean(media?.running) || startingStep !== null)
-                    }
-                    onClick={() => void handleRunStep(action)}
+                    aria-pressed={selectedVideoName === v.name}
+                    onClick={() => setSelectedVideoName(v.name)}
                   >
-                    {action.label}
+                    {v.name}
                   </button>
-                  {action.optional && (
-                    <span className="small muted">optional</span>
-                  )}
-                  {existingEditChat && (
-                    <span className="small muted">existing session</span>
-                  )}
-                </div>
-
-                <div className="engine-step-right tabular">
-                  {action.kind === 'engine' && (
-                    <>
-                      <span className={statusClass}>
-                        {isThisRunning && (
-                          <span className="live-pulse" aria-hidden="true" />
-                        )}
-                        {statusLabel}
-                      </span>
-                      {lastRun && (
-                        <>
-                          <span className="small muted">
-                            {formatDateTime(lastRun.endedAt || lastRun.startedAt)}
-                          </span>
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={() =>
-                              setOpenLogRunId((cur) =>
-                                cur === lastRun.id ? null : lastRun.id,
-                              )
-                            }
-                          >
-                            {openLogRunId === lastRun.id
-                              ? 'Hide log'
-                              : 'Show log'}
-                          </button>
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
+                ))}
               </div>
-            );
-          })}
-        </div>
-
-        {openLogRunId && (
-          <div className="engine-log-box stack-sm">
-            <div className="row-between small">
-              <strong>
-                Run log ({runLog?.step || media?.running?.step || openLogRunId})
-              </strong>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setOpenLogRunId(null)}
-              >
-                Close log
-              </button>
-            </div>
-            <pre className="log-viewer">
-              {runLog?.id === openLogRunId
-                ? runLog.text || '(waiting for output…)'
-                : 'Loading log…'}
-            </pre>
+            )}
           </div>
-        )}
-      </section>
 
-      {/* Preview: Video + Contact sheet */}
-      <section className="panel stack-md">
-        <div className="section-bar">
-          <h3 className="subsection-heading">Preview</h3>
-          {outputVideos.length > 1 && (
-            <div className="row">
-              {outputVideos.map((v) => (
-                <button
-                  key={v.name}
-                  type="button"
-                  className={`btn btn-sm${
-                    selectedVideoName === v.name ? ' btn-primary' : ''
-                  }`}
-                  onClick={() => setSelectedVideoName(v.name)}
-                >
-                  {v.name}
-                </button>
-              ))}
+          {outputVideos.length === 0 && !media?.sheet ? (
+            <div className="empty">
+              <p>
+                No rendered output or contact sheet yet. Render a draft or final
+                video in the Pipeline tab.
+              </p>
             </div>
-          )}
-        </div>
-
-        {outputVideos.length === 0 && !media?.sheet ? (
-          <p className="muted">
-            No rendered output or contact sheet yet. Render a draft or final
-            video in the Engine panel above.
-          </p>
-        ) : (
-          <div className="preview-grid">
-            <div className="stack-sm">
-              {selectedVideoName ? (
-                <>
-                  <video
-                    key={selectedVideoName}
-                    className="job-video-player"
-                    controls
-                    preload="metadata"
-                    src={jobFileUrl(
-                      clientId,
-                      job.id,
-                      `output/${selectedVideoName}`,
-                    )}
-                  />
-                  <div className="row-between small muted">
-                    <span>output/{selectedVideoName}</span>
-                    <a
-                      href={jobFileUrl(
+          ) : (
+            <div className="grid-2">
+              <div className="sheet stack-sm">
+                <h3 className="subsection-heading">Video</h3>
+                {selectedVideoName ? (
+                  <>
+                    <video
+                      key={selectedVideoName}
+                      className="job-video-player"
+                      width={1080}
+                      height={1920}
+                      controls
+                      preload="metadata"
+                      src={jobFileUrl(
                         clientId,
                         job.id,
                         `output/${selectedVideoName}`,
                       )}
+                    />
+                    <div className="row-between small muted">
+                      <span>output/{selectedVideoName}</span>
+                      <a
+                        href={jobFileUrl(
+                          clientId,
+                          job.id,
+                          `output/${selectedVideoName}`,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open video file
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <p className="muted">No rendered video yet.</p>
+                )}
+              </div>
+
+              <div className="sheet stack-sm">
+                <h3 className="subsection-heading">Contact sheet</h3>
+                {media?.sheet ? (
+                  <>
+                    <a
+                      href={jobFileUrl(clientId, job.id, 'work/sheet.jpg')}
                       target="_blank"
                       rel="noreferrer"
+                      className="job-sheet-link"
                     >
-                      Open video file
+                      <img
+                        src={jobFileUrl(clientId, job.id, 'work/sheet.jpg')}
+                        alt={`Contact sheet for ${job.title}`}
+                        width={1280}
+                        height={720}
+                        className="job-sheet-img"
+                      />
                     </a>
-                  </div>
-                </>
-              ) : (
-                <div className="muted">No output MP4 rendered yet.</div>
-              )}
+                    <div className="small muted">work/sheet.jpg</div>
+                  </>
+                ) : (
+                  <p className="muted">
+                    No contact sheet yet (created during Prepare footage).
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'docs' && (
+        <div className="grid-2">
+          <section className="sheet stack-md">
+            <div className="section-bar">
+              <h2 className="section-heading">Research and scripts</h2>
+              <Link to={paths.docs(clientId)} className="small">
+                All documents
+              </Link>
             </div>
 
-            <div className="stack-sm">
-              {media?.sheet ? (
-                <>
-                  <a
-                    href={jobFileUrl(clientId, job.id, 'work/sheet.jpg')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="contact-sheet-link"
+            {linkedDocs.length === 0 ? (
+              <p className="muted">No documents linked to this job yet.</p>
+            ) : (
+              <ul className="ruled-list">
+                {linkedDocs.map((doc) => (
+                  <li key={doc.path}>
+                    <Link
+                      to={`${paths.docs(clientId)}?path=${encodeURIComponent(doc.path)}`}
+                      className="ruled-row job-doc-row"
+                    >
+                      <span className="job-doc-main">
+                        <span className="job-doc-title">{doc.title}</span>
+                        <span className="small muted truncate">{doc.path}</span>
+                      </span>
+                      {doc.status && <span className="tag">{doc.status}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="sheet stack-md">
+            <div className="section-bar">
+              <h2 className="section-heading">Chats for this job</h2>
+              <div className="row">
+                {(['research', 'script', 'edit'] as ChatKind[]).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={startingChat !== null}
+                    onClick={() => void handleStartChat(kind)}
                   >
-                    <img
-                      src={jobFileUrl(clientId, job.id, 'work/sheet.jpg')}
-                      alt={`Contact sheet for ${job.title}`}
-                      className="contact-sheet-img"
-                    />
-                  </a>
-                  <div className="small muted">work/sheet.jpg</div>
-                </>
-              ) : (
-                <div className="muted">
-                  No contact sheet yet (created during Prepare footage).
-                </div>
-              )}
+                    {startingChat === kind
+                      ? 'Opening…'
+                      : `Start ${formatChatKind(kind).toLowerCase()}`}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </section>
 
-      {/* Linked Research/Scripts + Job Chats */}
-      <div className="overview-grid">
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h3 className="subsection-heading">Research and scripts</h3>
-            <Link to={`/clients/${idEnc}/docs`} className="small">
-              All documents
-            </Link>
-          </div>
-
-          {linkedDocs.length === 0 ? (
-            <p className="muted">No documents linked to this job yet.</p>
-          ) : (
-            <div className="ruled-list">
-              {linkedDocs.map((doc) => (
-                <Link
-                  key={doc.path}
-                  to={`/clients/${idEnc}/docs?path=${encodeURIComponent(doc.path)}`}
-                  className="file-row"
-                >
-                  <div>
-                    <div style={{ fontWeight: 500 }}>{doc.title}</div>
-                    <div className="small muted">{doc.path}</div>
-                  </div>
-                  {doc.status && <span className="tag">{doc.status}</span>}
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h3 className="subsection-heading">Chats for this job</h3>
-            <div className="row">
-              {(['research', 'script', 'edit'] as ChatKind[]).map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  className="btn btn-sm"
-                  disabled={startingChat !== null}
-                  onClick={() => void handleStartChat(kind)}
-                >
-                  {startingChat === kind
-                    ? 'Opening…'
-                    : `Start ${formatChatKind(kind).toLowerCase()}`}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {jobChats.length === 0 ? (
-            <p className="muted">
-              Start a Research, Script, or Edit chat for this video.
-            </p>
-          ) : (
-            <div className="ruled-list">
-              {jobChats.map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/chats/${encodeURIComponent(c.id)}`}
-                  className="file-row"
-                >
-                  <div className="row">
-                    {c.busy && <span className="live-pulse" />}
-                    <span className="tag">{formatChatKind(c.kind)}</span>
-                    <strong>
-                      {c.title || `${formatChatKind(c.kind)} chat`}
-                    </strong>
-                    <span className="small muted">
-                      {capitalizeWord(c.model)}
-                    </span>
-                  </div>
-                  <span className="small muted tabular">
-                    {formatDateTime(c.updatedAt)}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+            {jobChats.length === 0 ? (
+              <p className="muted">
+                Start a Research, Script, or Edit chat for this video.
+              </p>
+            ) : (
+              <ul className="ruled-list">
+                {jobChats.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      to={paths.chat(clientId, c.id)}
+                      className="ruled-row job-chat-row"
+                    >
+                      <span className="row job-chat-main">
+                        {c.busy && (
+                          <span
+                            className="tally tally-red tally-live"
+                            title="Working now"
+                            aria-label="Working now"
+                          />
+                        )}
+                        <span className="tag">{formatChatKind(c.kind)}</span>
+                        <span className="job-chat-title truncate">
+                          {c.title || `${formatChatKind(c.kind)} chat`}
+                        </span>
+                        <span className="small muted">
+                          {capitalizeWord(c.model)}
+                        </span>
+                      </span>
+                      <span className="small muted tabular">
+                        {formatDateTime(c.updatedAt)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,60 @@
+/* Client Documents page */
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .docs-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+
+.docs-item-btn {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 10px 8px;
+  border-radius: var(--r-control);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.docs-item-btn:hover {
+  background: color-mix(in srgb, var(--hover) 55%, transparent);
+}
+
+.docs-item-btn[aria-current='true'] {
+  background: color-mix(in srgb, var(--client) 10%, var(--sheet));
+  box-shadow: inset 3px 0 0 var(--client);
+}
+
+.docs-item-title {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.docs-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.docs-frontmatter {
+  padding: 12px 14px;
+  background: var(--surround);
+  border-radius: var(--r-control);
+}
+
+.docs-editor {
+  min-height: 360px;
+  font-family: var(--font);
+  line-height: 1.55;
+}

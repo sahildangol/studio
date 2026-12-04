@@ -1,0 +1,81 @@
+/* Client Brand page */
+
+.brand-logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .brand-logos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.brand-logo-surface {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  padding: 20px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.brand-logo-light {
+  background: #ffffff;
+}
+
+.brand-logo-dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #e3e4e6;
+}
+
+.brand-logo-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 60px;
+  object-fit: contain;
+}
+
+.brand-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+}
+
+.brand-swatch-card {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  overflow: hidden;
+  background: #fff;
+}
+
+.brand-swatch-chip {
+  height: 44px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand-swatch-info {
+  padding: 8px 10px;
+}
+
+.brand-swatch-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.brand-caption-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+}
+
+.brand-docs {
+  align-items: start;
+}

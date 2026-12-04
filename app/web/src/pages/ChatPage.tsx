@@ -1,18 +1,19 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
 } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { api, chatEventsUrl, errorMessage } from '../api';
-import { AppShell } from '../components/AppShell';
-import { ClientWorkspaceShell } from '../components/ClientWorkspaceShell';
+import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { formatChatKind, formatDateTime, formatTime } from '../format';
+import { paths } from '../paths';
 import { useStudio } from '../studioContext';
 import type {
   Chat,
@@ -22,6 +23,7 @@ import type {
   ChatModel,
   Job,
 } from '../types';
+import './ChatPage.css';
 
 function eventsEqual(a: ChatEvent, b: ChatEvent): boolean {
   if (a.t !== b.t) return false;
@@ -198,12 +200,16 @@ function formatSystemNote(text: string): string {
 }
 
 export function ChatPage() {
-  const { chatId = '' } = useParams<{ chatId: string }>();
+  const { id: urlClientId = '', chatId = '' } = useParams<{
+    id: string;
+    chatId: string;
+  }>();
   const navigate = useNavigate();
   const { refreshUsage } = useStudio();
+  const { refreshNav } = useClientWorkspace();
+  const composerInputId = useId();
 
   const [chat, setChat] = useState<Chat | null>(null);
-  const [clientChats, setClientChats] = useState<Chat[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [events, setEvents] = useState<ChatEvent[]>([]);
   const [live, setLive] = useState<ChatLiveState>({
@@ -218,22 +224,17 @@ export function ChatPage() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
-  const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>(
-    {},
-  );
   const [showRecapText, setShowRecapText] = useState(false);
 
   const streamRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const nearBottomRef = useRef(true);
   const prevBusyRef = useRef<boolean>(false);
+  const refreshNavRef = useRef(refreshNav);
+  refreshNavRef.current = refreshNav;
 
   const loadClientContext = useCallback(async (clientId: string) => {
-    const [chatList, jobList] = await Promise.all([
-      api.listChats(clientId).catch(() => [] as Chat[]),
-      api.listJobs(clientId).catch(() => [] as Job[]),
-    ]);
-    setClientChats(chatList);
+    const jobList = await api.listJobs(clientId).catch(() => [] as Job[]);
     setJobs(jobList);
   }, []);
 
@@ -245,7 +246,7 @@ export function ChatPage() {
     setLoading(true);
     setError(null);
     setStreamWarning(null);
-    setExpandedTurns({});
+    setActionBusy(false);
     setShowRecapText(false);
     nearBottomRef.current = true;
 
@@ -294,6 +295,7 @@ export function ChatPage() {
               });
               void loadClientContext(detail.chat.clientId);
               void refreshUsage();
+              void refreshNavRef.current();
             }
             return;
           }
@@ -453,6 +455,7 @@ export function ChatPage() {
       setLive(fresh.live);
       setEvents(fresh.events.filter((e) => e.t !== 'state'));
       void refreshUsage();
+      void refreshNav();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -469,7 +472,8 @@ export function ChatPage() {
         chat.clientId,
         chat.id,
       );
-      navigate(`/chats/${encodeURIComponent(created.id)}`);
+      await refreshNav();
+      navigate(paths.chat(created.clientId, created.id));
     } catch (err) {
       setError(errorMessage(err));
       setActionBusy(false);
@@ -478,116 +482,101 @@ export function ChatPage() {
 
   if (loading && !chat) {
     return (
-      <AppShell>
-        <main className="workspace-page">
-          <div className="panel muted">Loading chat…</div>
-        </main>
-      </AppShell>
+      <div className="page">
+        <p className="muted" role="status">
+          Loading chat…
+        </p>
+      </div>
     );
   }
 
   if (!chat) {
     return (
-      <AppShell>
-        <main className="workspace-page stack-md">
-          {error && <div className="error-banner">{error}</div>}
-          <div className="panel stack-md">
-            <p className="muted">Chat session not found.</p>
-            <div>
-              <Link to="/" className="btn">
-                Back to Today
-              </Link>
-            </div>
+      <div className="page">
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
           </div>
-        </main>
-      </AppShell>
+        )}
+        <div className="empty">
+          <p className="muted">Chat session not found.</p>
+          <Link
+            to={urlClientId ? paths.chats(urlClientId) : '/'}
+            className="btn"
+          >
+            {urlClientId ? 'Back to chats' : 'Back to Today'}
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  const idEnc = encodeURIComponent(chat.clientId);
+  if (chat.id === chatId && urlClientId && chat.clientId !== urlClientId) {
+    return <Navigate replace to={paths.chat(chat.clientId, chat.id)} />;
+  }
+
   const hasVisibleMessages = turns.length > 0;
 
   return (
-    <ClientWorkspaceShell clientId={chat.clientId} activeTab="chats">
-      <div className="chat-workspace panel">
-        {/* Chat session bar */}
-        <header className="chat-session-bar">
-          <div className="chat-session-title-group">
-            <div className="row">
-              {live.busy && (
-                <span
-                  className="live-pulse"
-                  title="Working now"
-                  aria-label="Working now"
-                />
-              )}
-              <h2 className="section-heading">
-                {chat.title || `${formatChatKind(chat.kind)} session`}
-              </h2>
-              <span className="tag">{formatChatKind(chat.kind)}</span>
-              {linkedJob && (
-                <Link
-                  to={`/clients/${idEnc}/jobs/${encodeURIComponent(linkedJob.id)}`}
-                  className="tag"
-                >
-                  {linkedJob.title}
-                </Link>
-              )}
-            </div>
-
-            <div className="row small muted">
-              <Link to={`/clients/${idEnc}/chats`}>All chats</Link>
-              {clientChats.length > 1 && (
-                <select
-                  aria-label="Switch chat session"
-                  className="select select-sm chat-switcher"
-                  value={chat.id}
-                  onChange={(e) =>
-                    navigate(`/chats/${encodeURIComponent(e.target.value)}`)
-                  }
-                >
-                  {clientChats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title || `${formatChatKind(c.kind)} session`}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          </div>
-
-          <div className="chat-session-actions">
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={
-                actionBusy ||
-                live.busy ||
-                (chat.turns === 0 && !hasVisibleMessages)
-              }
-              onClick={() => void handleWrapUp()}
-              title="Save a recap and close this session now"
+    <div className="chat-page">
+      <header className="chat-session-bar">
+        <div className="chat-session-meta">
+          {live.busy && (
+            <span
+              className="tally tally-red tally-live"
+              title="Working now"
+              aria-label="Working now"
+            />
+          )}
+          <h1 className="chat-session-title truncate">
+            {chat.title || `${formatChatKind(chat.kind)} session`}
+          </h1>
+          <span className="tag">{formatChatKind(chat.kind)}</span>
+          {linkedJob && (
+            <Link
+              to={paths.job(chat.clientId, linkedJob.id)}
+              className="tag chat-job-link"
             >
-              Wrap up
-            </button>
+              {linkedJob.title}
+            </Link>
+          )}
+        </div>
 
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={actionBusy}
-              onClick={() => void handleContinueFresh()}
-            >
-              Continue in a fresh chat
-            </button>
-          </div>
-        </header>
+        <div className="chat-session-actions">
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={
+              actionBusy ||
+              live.busy ||
+              (chat.turns === 0 && !hasVisibleMessages)
+            }
+            onClick={() => void handleWrapUp()}
+            title="Save a recap and close this session now"
+          >
+            Wrap up
+          </button>
 
-        {chat.recap && (
-          <div className="chat-recap-bar">
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={actionBusy}
+            onClick={() => void handleContinueFresh()}
+          >
+            Continue in a fresh chat
+          </button>
+        </div>
+      </header>
+
+      {chat.recap && (
+        <div className="chat-recap-bar">
+          <div className="chat-recap-inner">
             <div className="row-between">
               <span className="small muted tabular">
                 Recap saved{' '}
-                {chat.recapAt ? formatDateTime(chat.recapAt) : 'for next session'}
+                {chat.recapAt
+                  ? formatDateTime(chat.recapAt)
+                  : 'for next session'}
               </span>
               <button
                 type="button"
@@ -601,35 +590,42 @@ export function ChatPage() {
               <p className="chat-recap-text measure">{chat.recap}</p>
             )}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Message stream */}
-        <div
-          ref={streamRef}
-          className="chat-stream"
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            nearBottomRef.current =
-              el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-          }}
-        >
-          {error && <div className="error-banner">{error}</div>}
+      <div
+        ref={streamRef}
+        className="chat-stream"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          nearBottomRef.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+        }}
+      >
+        <div className="chat-stream-inner">
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
           {streamWarning && (
-            <div className="warning-banner">{streamWarning}</div>
+            <div className="warning-banner" role="status">
+              {streamWarning}
+            </div>
           )}
 
           {!hasVisibleMessages ? (
-            <div className="chat-empty-state">
+            <div className="chat-empty">
               <p className="muted">
                 Start this {formatChatKind(chat.kind).toLowerCase()} session
                 with a prompt below, or pick a starter:
               </p>
-              <div className="starter-prompts">
+              <div className="chat-starters">
                 {starterPrompts.map((prompt, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    className="starter-prompt-btn"
+                    className="chat-starter-btn"
                     onClick={() => {
                       setDraft(prompt);
                       textareaRef.current?.focus();
@@ -643,23 +639,22 @@ export function ChatPage() {
           ) : (
             turns.map((turn, turnIdx) => {
               const isLastTurn = turnIdx === turns.length - 1;
-              const isExpanded = Boolean(expandedTurns[turn.id]);
               const blockedCount = turn.steps.filter(
                 (s) => s.t === 'denied',
               ).length;
               const stepCount = turn.steps.length;
 
               return (
-                <div key={turn.id} className="chat-turn">
+                <div key={`${chat.id}-${turn.id}`} className="chat-turn">
                   {turn.user && (
                     <div className="chat-user-row">
                       <div className="chat-msg chat-user-bubble" tabIndex={0}>
-                        <div className="chat-markdown">
+                        <div className="markdown-body">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {turn.user.text}
                           </ReactMarkdown>
                         </div>
-                        <span className="msg-hover-time tabular">
+                        <span className="chat-msg-time small muted tabular">
                           {formatTime(turn.user.at)}
                         </span>
                       </div>
@@ -667,56 +662,36 @@ export function ChatPage() {
                   )}
 
                   {stepCount > 0 && (
-                    <div className="chat-activity-block">
-                      <button
-                        type="button"
-                        className="chat-activity-toggle"
-                        aria-expanded={isExpanded}
-                        onClick={() =>
-                          setExpandedTurns((prev) => ({
-                            ...prev,
-                            [turn.id]: !prev[turn.id],
-                          }))
-                        }
-                      >
-                        <span>
-                          {isLastTurn && live.busy && turn.assistants.length === 0
-                            ? `Working through ${stepCount} ${
-                                stepCount === 1 ? 'step' : 'steps'
-                              }`
-                            : `Worked through ${stepCount} ${
-                                stepCount === 1 ? 'step' : 'steps'
+                    <details className="chat-steps">
+                      <summary className="chat-steps-summary">
+                        {isLastTurn && live.busy && turn.assistants.length === 0
+                          ? `Working through ${stepCount} ${
+                              stepCount === 1 ? 'step' : 'steps'
+                            }`
+                          : `Worked through ${stepCount} ${
+                              stepCount === 1 ? 'step' : 'steps'
+                            }`}
+                        {blockedCount > 0 ? ` (${blockedCount} blocked)` : ''}
+                      </summary>
+                      <ul className="chat-steps-list">
+                        {turn.steps.map((step, sIdx) => {
+                          const formatted = formatFriendlyToolStep(step);
+                          return (
+                            <li
+                              key={sIdx}
+                              className={`chat-step-item${
+                                formatted.blocked ? ' is-blocked' : ''
                               }`}
-                          {blockedCount > 0
-                            ? ` (${blockedCount} blocked)`
-                            : ''}
-                        </span>
-                        <span className="small muted">
-                          {isExpanded ? 'Hide' : 'Details'}
-                        </span>
-                      </button>
-
-                      {isExpanded && (
-                        <ul className="chat-activity-list">
-                          {turn.steps.map((step, sIdx) => {
-                            const formatted = formatFriendlyToolStep(step);
-                            return (
-                              <li
-                                key={sIdx}
-                                className={`chat-activity-item${
-                                  formatted.blocked ? ' blocked' : ''
-                                }`}
-                              >
-                                <span>{formatted.label}</span>
-                                <span className="chat-step-time tabular">
-                                  {formatTime(step.at)}
-                                </span>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
+                            >
+                              <span>{formatted.label}</span>
+                              <span className="chat-step-time tabular">
+                                {formatTime(step.at)}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
                   )}
 
                   {turn.assistants.map((a, aIdx) => (
@@ -725,25 +700,25 @@ export function ChatPage() {
                       className="chat-msg chat-assistant-msg"
                       tabIndex={0}
                     >
-                      <div className="chat-markdown measure">
+                      <div className="markdown-body">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {a.text}
                         </ReactMarkdown>
                       </div>
-                      <span className="msg-hover-time tabular">
+                      <span className="chat-msg-time small muted tabular">
                         {formatTime(a.at)}
                       </span>
                     </div>
                   ))}
 
                   {turn.systems.map((sys, sysIdx) => (
-                    <div key={sysIdx} className="chat-system-note">
+                    <div key={sysIdx} className="chat-system-note small muted">
                       {formatSystemNote(sys.text)}
                     </div>
                   ))}
 
                   {turn.errors.map((errEv, errIdx) => (
-                    <div key={errIdx} className="chat-turn-error">
+                    <div key={errIdx} className="error-banner" role="alert">
                       <strong>Turn stopped:</strong> {errEv.text}. Send your
                       message again, or choose Continue in a fresh chat.
                     </div>
@@ -753,20 +728,17 @@ export function ChatPage() {
             })
           )}
         </div>
+      </div>
 
-        {/* Composer */}
-        <footer className="chat-composer">
+      <footer className="chat-composer">
+        <div className="chat-composer-inner">
           <div className="chat-composer-controls">
-            <div
-              className="segmented-control"
-              role="group"
-              aria-label="Model"
-            >
+            <div className="segmented" role="group" aria-label="Model">
               {(['sonnet', 'opus'] as ChatModel[]).map((m) => (
                 <button
                   key={m}
                   type="button"
-                  className={`seg-btn${chat.model === m ? ' active' : ''}`}
+                  aria-pressed={chat.model === m}
                   disabled={actionBusy}
                   onClick={() => void handleModelChange(m)}
                 >
@@ -777,7 +749,10 @@ export function ChatPage() {
 
             <button
               type="button"
-              className={`btn btn-sm${chat.plan ? ' btn-primary' : ''}`}
+              className={`btn btn-sm chat-plan-toggle${
+                chat.plan ? ' is-on' : ''
+              }`}
+              aria-pressed={Boolean(chat.plan)}
               disabled={actionBusy}
               onClick={() => void handleTogglePlan()}
             >
@@ -798,7 +773,7 @@ export function ChatPage() {
             {live.busy && (
               <button
                 type="button"
-                className="btn btn-danger btn-sm"
+                className="btn btn-danger btn-sm chat-stop-btn"
                 disabled={actionBusy}
                 onClick={() => void handleStop()}
               >
@@ -808,7 +783,11 @@ export function ChatPage() {
           </div>
 
           <div className="chat-composer-row">
+            <label htmlFor={composerInputId} className="sr-only">
+              Message
+            </label>
             <textarea
+              id={composerInputId}
               ref={textareaRef}
               className="textarea chat-textarea"
               rows={2}
@@ -831,8 +810,8 @@ export function ChatPage() {
               {sending ? 'Sending…' : 'Send'}
             </button>
           </div>
-        </footer>
-      </div>
-    </ClientWorkspaceShell>
+        </div>
+      </footer>
+    </div>
   );
 }

@@ -1,0 +1,245 @@
+/* Client Intake page */
+
+.intake-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.intake-sidebar {
+  position: sticky;
+  top: 72px;
+}
+
+@media (max-width: 960px) {
+  .intake-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intake-sidebar {
+    position: static;
+  }
+}
+
+.intake-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.intake-step-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--r-control);
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.intake-step-btn:hover {
+  background: color-mix(in srgb, var(--hover) 55%, transparent);
+  color: var(--ink);
+}
+
+.intake-step-btn[aria-current='step'] {
+  background: color-mix(in srgb, var(--client) 10%, var(--sheet));
+  box-shadow: inset 3px 0 0 var(--client);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.intake-step-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.intake-step-num {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.intake-step-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.intake-missing-box {
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.intake-missing-title {
+  font-weight: 600;
+}
+
+.intake-missing-btn {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--client);
+  cursor: pointer;
+}
+
+.intake-missing-btn:hover {
+  text-decoration: underline;
+}
+
+.intake-field-group {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.intake-field-group:last-child {
+  border-bottom: 0;
+}
+
+.intake-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.intake-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.intake-ask-big {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.intake-label-small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.intake-req-mark {
+  margin-left: 4px;
+}
+
+.intake-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.intake-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.intake-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 300px;
+}
+
+.intake-color-picker {
+  width: 42px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.intake-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.intake-file-item {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  padding: 8px;
+  background: var(--surround);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 220px;
+}
+
+.intake-file-item.intake-file-dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #e3e4e6;
+}
+
+.intake-file-item.intake-file-dark a {
+  color: #fff;
+}
+
+.intake-file-img {
+  width: auto;
+  height: auto;
+  max-width: 180px;
+  max-height: 84px;
+  object-fit: contain;
+}
+
+.intake-find-group {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  background: var(--surround);
+}
+
+.intake-studio-defaults {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  background: var(--surround);
+  padding: 10px 14px;
+}
+
+.intake-studio-summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.intake-studio-body {
+  padding-top: 8px;
+}
+
+.intake-studio-default-note {
+  margin-bottom: 6px;
+}
+
+.intake-footer {
+  padding-top: 8px;
+}

@@ -8,7 +8,9 @@ import {
 } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { buildUploadPath, fileBasename, isImagePath } from '../format';
+import { paths } from '../paths';
 import type { IntakeField, IntakeSchema, IntakeValue } from '../types';
+import './IntakePage.css';
 
 function isHex6(val: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(val.trim());
@@ -33,8 +35,15 @@ function linesToArray(text: string): string[] {
     .filter(Boolean);
 }
 
+function hasAnswerValue(val: IntakeValue | undefined): boolean {
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === 'string') return val.trim().length > 0;
+  return false;
+}
+
 export function IntakePage() {
-  const { clientId, detail, setDetail, refreshClient } = useClientWorkspace();
+  const { clientId, detail, setDetail, refreshClient, refreshNav } =
+    useClientWorkspace();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -194,7 +203,8 @@ export function IntakePage() {
         await api.putIntake(clientId, partial);
       }
       const chat = await startBrandExtractChat(clientId);
-      navigate(`/chats/${encodeURIComponent(chat.id)}`);
+      await refreshNav();
+      navigate(paths.chat(clientId, chat.id));
     } catch (err) {
       setError(errorMessage(err));
       setLaunchingExtract(false);
@@ -357,11 +367,11 @@ export function IntakePage() {
     if (field.type === 'multiselect') {
       const selected = toStringArray(val);
       return (
-        <div className="checkbox-grid">
+        <div className="intake-checkbox-grid">
           {(field.options ?? []).map((opt) => {
             const checked = selected.includes(opt);
             return (
-              <label key={opt} className="checkbox-option">
+              <label key={opt} className="intake-checkbox-option">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -383,12 +393,12 @@ export function IntakePage() {
     if (field.type === 'color') {
       const hex = typeof val === 'string' ? val : '';
       return (
-        <div className="color-input-row">
+        <div className="intake-color-row">
           <input
             type="color"
-            className="color-picker"
+            className="intake-color-picker"
             aria-label={`${field.label} color picker`}
-            value={isHex6(hex) ? hex : '#2357D9'}
+            value={isHex6(hex) ? hex : '#3B4CCA'}
             onChange={(e) =>
               setFieldValue(field.id, e.target.value.toUpperCase())
             }
@@ -397,7 +407,7 @@ export function IntakePage() {
             id={`input-${field.id}`}
             type="text"
             className="input tabular"
-            placeholder="#2357D9"
+            placeholder="#3B4CCA"
             value={hex}
             onChange={(e) => setFieldValue(field.id, e.target.value)}
           />
@@ -415,7 +425,7 @@ export function IntakePage() {
     }
 
     if (field.type === 'file') {
-      const paths = toStringArray(val);
+      const filePaths = toStringArray(val);
       return (
         <div className="stack-sm">
           <div className="row">
@@ -431,27 +441,31 @@ export function IntakePage() {
               }}
             />
             {uploadingField === field.id && (
-              <span className="small muted">Uploading…</span>
+              <span className="small muted" role="status">
+                Uploading…
+              </span>
             )}
           </div>
 
-          {paths.length > 0 && (
-            <div className="file-preview-list">
-              {paths.map((filePath) => {
+          {filePaths.length > 0 && (
+            <div className="intake-file-list">
+              {filePaths.map((filePath) => {
                 const url = clientFileUrl(clientId, filePath);
                 const isImg = isImagePath(filePath);
                 return (
                   <div
                     key={filePath}
-                    className={`file-preview-item${
-                      field.id === 'logo_dark' ? ' dark-bg' : ''
+                    className={`intake-file-item${
+                      field.id === 'logo_dark' ? ' intake-file-dark' : ''
                     }`}
                   >
                     {isImg ? (
                       <img
                         src={url}
-                        alt={filePath}
-                        className="file-preview-img"
+                        alt={fileBasename(filePath)}
+                        width={180}
+                        height={84}
+                        className="intake-file-img"
                       />
                     ) : (
                       <span className="small">{fileBasename(filePath)}</span>
@@ -483,27 +497,53 @@ export function IntakePage() {
   function renderFieldRow(field: IntakeField, mode: 'ask' | 'find' | 'studio') {
     const showAskBig = mode === 'ask' && Boolean(field.ask);
     const hasCustomAnswer = answers[field.id] !== undefined;
-    return (
-      <div key={field.id} id={`field-${field.id}`} className="field-group">
-        <label className="field-heading-label" htmlFor={`input-${field.id}`}>
-          {showAskBig ? (
-            <>
-              <span className="field-ask-big">
-                {field.ask}
-                {field.required && <span className="required-mark">*</span>}
-              </span>
-              <span className="field-internal-label">{field.label}</span>
-            </>
-          ) : (
-            <span className="label" style={{ marginBottom: 0 }}>
-              {field.label}
-              {field.required && <span className="required-mark">*</span>}
-            </span>
+
+    const heading = showAskBig ? (
+      <>
+        <span className="intake-ask-big">
+          {field.ask}
+          {field.required && (
+            <span className="required-mark intake-req-mark">*</span>
           )}
+        </span>
+        <span className="intake-label-small">{field.label}</span>
+      </>
+    ) : (
+      <span className="label">
+        {field.label}
+        {field.required && (
+          <span className="required-mark intake-req-mark">*</span>
+        )}
+      </span>
+    );
+
+    if (field.type === 'multiselect') {
+      return (
+        <div
+          key={field.id}
+          id={`field-${field.id}`}
+          className="intake-field-group"
+        >
+          <fieldset className="intake-fieldset">
+            <legend className="intake-field-label">{heading}</legend>
+            {renderFieldInput(field)}
+          </fieldset>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={field.id}
+        id={`field-${field.id}`}
+        className="intake-field-group"
+      >
+        <label className="intake-field-label" htmlFor={`input-${field.id}`}>
+          {heading}
         </label>
 
         {mode === 'studio' && field.default !== undefined && !hasCustomAnswer && (
-          <div className="small muted" style={{ marginBottom: '6px' }}>
+          <div className="small muted intake-studio-default-note">
             Studio default:{' '}
             {Array.isArray(field.default)
               ? field.default.join(', ')
@@ -517,18 +557,20 @@ export function IntakePage() {
   }
 
   if (loading || !schema || !detail) {
-    return <div className="panel muted">Loading intake…</div>;
+    return (
+      <div className="stack-lg">
+        <h1 className="page-title">Intake</h1>
+        <p className="muted" role="status">
+          Loading intake…
+        </p>
+      </div>
+    );
   }
 
   const missing = (detail.completeness?.missing ?? []).filter(
     (m) => m.source !== 'studio',
   );
   const missingIds = new Set(missing.map((m) => m.id));
-  const idEnc = encodeURIComponent(clientId);
-
-  const hasAnyFindFields = sections.some((s) =>
-    s.fields.some((f) => f.source === 'find'),
-  );
 
   const askFields =
     currentSection?.fields.filter(
@@ -541,75 +583,75 @@ export function IntakePage() {
 
   return (
     <div className="stack-lg">
-      <div className="row-between">
+      <header className="page-header">
         <div>
-          <h2 className="section-heading">Brand and video intake</h2>
-          <p className="small muted">
+          <h1 className="page-title">Intake</h1>
+          <p className="page-subtitle">
             Organized in conversation order. Required answers regenerate brand
             guides and tokens.
           </p>
         </div>
 
-        <div className="row">
-          {hasAnyFindFields && (
-            <button
-              type="button"
-              className="btn"
-              disabled={launchingExtract}
-              onClick={() => void handleLetClaudeFind()}
-            >
-              {launchingExtract
-                ? 'Starting Claude…'
-                : 'Let Claude find these'}
-            </button>
-          )}
-          <Link
-            to={`/clients/${idEnc}/intake/print`}
-            className="btn"
-          >
-            Print conversation guide
-          </Link>
-        </div>
-      </div>
+        <Link to={`${paths.intake(clientId)}/print`} className="btn">
+          Print conversation guide
+        </Link>
+      </header>
 
       {error && <div className="error-banner">{error}</div>}
       {saveNotice && <div className="success-banner">{saveNotice}</div>}
 
       <div className="intake-layout">
-        <aside className="panel stack-md">
-          <div className="step-nav">
+        <aside className="sheet stack-md intake-sidebar">
+          <ol className="intake-step-list">
             {sections.map((sec, idx) => {
               const secMissingCount = sec.fields.filter((f) =>
                 missingIds.has(f.id),
               ).length;
+              const visibleFields = sec.fields.filter(
+                (f) => (f.source ?? 'ask') !== 'studio',
+              );
+              const answeredCount = visibleFields.filter((f) =>
+                hasAnswerValue(answers[f.id]),
+              ).length;
+
               return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  className={`step-btn${idx === activeStep ? ' active' : ''}`}
-                  onClick={() => {
-                    setSaveNotice(null);
-                    setActiveStep(idx);
-                  }}
-                >
-                  <span className="tabular">
-                    {idx + 1}. {sec.title}
-                  </span>
-                  {secMissingCount > 0 ? (
-                    <span className="tag tag-warn tabular">
-                      {secMissingCount}
+                <li key={sec.id}>
+                  <button
+                    type="button"
+                    className="intake-step-btn"
+                    aria-current={idx === activeStep ? 'step' : undefined}
+                    onClick={() => {
+                      setSaveNotice(null);
+                      setActiveStep(idx);
+                    }}
+                  >
+                    <span className="intake-step-title">
+                      <span className="intake-step-num tabular">
+                        {idx + 1}.
+                      </span>
+                      <span className="intake-step-name">{sec.title}</span>
                     </span>
-                  ) : (
-                    <span className="tag tag-green">Done</span>
-                  )}
-                </button>
+                    {secMissingCount > 0 ? (
+                      <span className="tag tag-amber tabular">
+                        {secMissingCount} left
+                      </span>
+                    ) : visibleFields.length > 0 &&
+                      answeredCount < visibleFields.length ? (
+                      <span className="tag tabular">
+                        {answeredCount}/{visibleFields.length}
+                      </span>
+                    ) : (
+                      <span className="tag tag-green">Done</span>
+                    )}
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ol>
 
           {missing.length > 0 && (
-            <div className="missing-sidebar-list">
-              <div className="small" style={{ fontWeight: 600 }}>
+            <div className="intake-missing-box stack-xs">
+              <div className="small intake-missing-title tabular">
                 Missing required ({missing.length})
               </div>
               <div className="stack-xs">
@@ -617,7 +659,7 @@ export function IntakePage() {
                   <button
                     key={m.id}
                     type="button"
-                    className="missing-jump-btn"
+                    className="intake-missing-btn"
                     onClick={() => jumpToMissing(m.section, m.id)}
                   >
                     {m.label}
@@ -629,12 +671,12 @@ export function IntakePage() {
         </aside>
 
         {currentSection && (
-          <section className="panel stack-md">
-            <div>
+          <section className="sheet stack-md">
+            <div className="stack-xs">
               <div className="small muted tabular">
                 Section {activeStep + 1} of {sections.length}
               </div>
-              <h3 className="intake-section-title">{currentSection.title}</h3>
+              <h2 className="section-heading">{currentSection.title}</h2>
               <p className="muted measure">{currentSection.why}</p>
             </div>
 
@@ -646,7 +688,7 @@ export function IntakePage() {
               <div className="intake-find-group stack-sm">
                 <div className="row-between">
                   <div>
-                    <h4 className="subsection-heading">Claude finds these</h4>
+                    <h3 className="subsection-heading">Claude finds these</h3>
                     <p className="small muted">
                       Drafted from the client website and social links.
                     </p>
@@ -667,17 +709,17 @@ export function IntakePage() {
             )}
 
             {studioFields.length > 0 && (
-              <details className="studio-defaults-group">
-                <summary className="studio-defaults-summary">
+              <details className="intake-studio-defaults">
+                <summary className="intake-studio-summary">
                   Studio defaults ({studioFields.length})
                 </summary>
-                <div className="studio-defaults-body">
+                <div className="intake-studio-body">
                   {studioFields.map((f) => renderFieldRow(f, 'studio'))}
                 </div>
               </details>
             )}
 
-            <div className="row-between" style={{ paddingTop: '8px' }}>
+            <div className="row-between intake-footer">
               <button
                 type="button"
                 className="btn"
@@ -710,7 +752,7 @@ export function IntakePage() {
                   </button>
                 ) : (
                   <Link
-                    to={`/clients/${idEnc}`}
+                    to={paths.client(clientId)}
                     className="btn btn-primary"
                   >
                     Back to overview

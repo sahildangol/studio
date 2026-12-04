@@ -1,0 +1,73 @@
+/* Client Overview page */
+
+.overview-columns {
+  align-items: start;
+}
+
+.overview-missing-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.overview-missing-row {
+  justify-content: space-between;
+}
+
+.overview-usage {
+  padding: 12px 14px;
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-control);
+  background: var(--surround);
+}
+
+.overview-stage-field {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.overview-job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(130px, 1.4fr) 120px;
+  align-items: center;
+  gap: 12px;
+}
+
+.overview-job-title {
+  font-weight: 500;
+}
+
+.overview-job-stage {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.overview-job-waiting {
+  color: #8a5c07;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .overview-job-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+
+  .overview-job-row .strip-track {
+    grid-column: 1 / -1;
+  }
+
+  .overview-job-stage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.overview-month-input {
+  width: 150px;
+}
+
+.overview-payment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

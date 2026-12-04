@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { formatDateTime } from '../format';
+import { paths } from '../paths';
 import type { IndexEntry } from '../types';
+import './ClientMemoryPage.css';
 
 export function ClientMemoryPage() {
   const { clientId } = useClientWorkspace();
@@ -34,73 +36,77 @@ export function ClientMemoryPage() {
     };
   }, [clientId]);
 
-  const idEnc = encodeURIComponent(clientId);
-
   return (
-    <section className="panel stack-md">
-      <div className="section-bar">
+    <div className="stack-lg">
+      <header className="page-header">
         <div>
-          <h2 className="section-heading">Client memory</h2>
-          <p className="small muted">
+          <h1 className="page-title">Memory</h1>
+          <p className="page-subtitle">
             Chronological log of research, scripts, chats, and deliveries.
           </p>
         </div>
         <span className="small muted tabular">{entries.length} entries</span>
-      </div>
+      </header>
 
       {error && <div className="error-banner">{error}</div>}
 
-      {loading ? (
-        <div className="muted">Loading memory…</div>
-      ) : entries.length === 0 ? (
-        <p className="muted">No memory entries recorded yet.</p>
-      ) : (
-        <div className="ruled-list">
-          {entries.map((entry, idx) => {
-            const docLink = entry.path
-              ? `/clients/${idEnc}/docs?path=${encodeURIComponent(entry.path)}`
-              : null;
-            const chatLink =
-              entry.type === 'chat' && entry.id
-                ? `/chats/${encodeURIComponent(entry.id)}`
+      <section className="sheet">
+        {loading ? (
+          <p className="muted" role="status">
+            Loading memory…
+          </p>
+        ) : entries.length === 0 ? (
+          <p className="muted">No memory entries recorded yet.</p>
+        ) : (
+          <ul className="ruled-list">
+            {entries.map((entry, idx) => {
+              const docLink = entry.path
+                ? `${paths.docs(clientId)}?path=${encodeURIComponent(entry.path)}`
                 : null;
-            const jobLink = entry.jobId
-              ? `/clients/${idEnc}/jobs/${encodeURIComponent(entry.jobId)}`
-              : null;
-            const primaryLink = chatLink || docLink || jobLink;
+              const chatLink =
+                entry.type === 'chat' && entry.id
+                  ? paths.chat(clientId, entry.id)
+                  : null;
+              const jobLink = entry.jobId
+                ? paths.job(clientId, entry.jobId)
+                : null;
+              const primaryLink = chatLink || docLink || jobLink;
 
-            return (
-              <div key={`${entry.id}-${idx}`} className="memory-row">
-                <div className="memory-row-main">
-                  <div className="row">
-                    <span className="tag">{entry.type}</span>
+              return (
+                <li
+                  key={`${entry.id}-${idx}`}
+                  className="ruled-row memory-row"
+                >
+                  <span className="memory-date small muted tabular">
+                    {formatDateTime(entry.at)}
+                  </span>
+                  <span className="tag">{entry.type}</span>
+                  <div className="memory-main">
                     {primaryLink ? (
-                      <Link to={primaryLink} className="memory-title-link">
+                      <Link to={primaryLink} className="memory-title">
                         {entry.title}
                       </Link>
                     ) : (
-                      <strong>{entry.title}</strong>
+                      <span className="memory-title">{entry.title}</span>
+                    )}
+                    {(jobLink || docLink || chatLink) && (
+                      <div className="memory-links small muted">
+                        {entry.jobId && jobLink && (
+                          <Link to={jobLink}>Job {entry.jobId}</Link>
+                        )}
+                        {entry.path && docLink && (
+                          <Link to={docLink}>{entry.path}</Link>
+                        )}
+                        {chatLink && <Link to={chatLink}>Open chat</Link>}
+                      </div>
                     )}
                   </div>
-                  <div className="memory-links small muted">
-                    {entry.jobId && jobLink && (
-                      <Link to={jobLink}>Job {entry.jobId}</Link>
-                    )}
-                    {entry.path && docLink && (
-                      <Link to={docLink}>{entry.path}</Link>
-                    )}
-                    {chatLink && <Link to={chatLink}>Open chat</Link>}
-                  </div>
-                </div>
-
-                <span className="small muted tabular">
-                  {formatDateTime(entry.at)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </section>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

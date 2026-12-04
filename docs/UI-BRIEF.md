@@ -1,5 +1,7 @@
 # Studio UI v2: design brief
 
+> **v3 (Dec 2026):** the screens and features below still apply, but the look and navigation are now defined by `app/web/DESIGN.md` (grading suite: one sidebar, breadcrumbs, no Slate, ⌘K palette, timeline strip). Where they differ, DESIGN.md wins.
+
 Read and follow /Users/sahil/.claude/skills/frontend-design/SKILL.md (design guidance). This brief is the client's word and wins where it is specific.
 
 ## Subject

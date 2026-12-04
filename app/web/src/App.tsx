@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -6,7 +7,11 @@ import {
   Route,
   Routes,
   useLocation,
+  useParams,
 } from 'react-router-dom';
+import { api, errorMessage } from './api';
+import { CommandPalette } from './components/CommandPalette';
+import { paths } from './paths';
 import { AppShell } from './components/AppShell';
 import { ClientWorkspaceRoute } from './components/ClientWorkspaceShell';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
@@ -43,6 +48,33 @@ function GuardedPage({
     >
       {children}
     </PageErrorBoundary>
+  );
+}
+
+/** Old /chats/:chatId links: look up the chat's client and move there. */
+function LegacyChatRedirect() {
+  const { chatId = '' } = useParams<{ chatId: string }>();
+  const [target, setTarget] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api
+      .getChat(chatId)
+      .then((d) => setTarget(paths.chat(d.chat.clientId, d.chat.id)))
+      .catch((err) => setError(errorMessage(err)));
+  }, [chatId]);
+  if (target) return <Navigate to={target} replace />;
+  return (
+    <AppShell>
+      <div className="page">
+        {error ? (
+          <div className="error-banner">Couldn’t open this chat: {error}</div>
+        ) : (
+          <p className="muted" role="status">
+            Opening chat…
+          </p>
+        )}
+      </div>
+    </AppShell>
   );
 }
 
@@ -126,6 +158,14 @@ export function App() {
               }
             />
             <Route
+              path="chats/:chatId"
+              element={
+                <GuardedPage title="Chat page failed to render">
+                  <ChatPage />
+                </GuardedPage>
+              }
+            />
+            <Route
               path="intake"
               element={
                 <GuardedPage title="Intake page failed to render">
@@ -152,14 +192,7 @@ export function App() {
             }
           />
 
-          <Route
-            path="/chats/:chatId"
-            element={
-              <GuardedPage title="Chat page failed to render" withShell>
-                <ChatPage />
-              </GuardedPage>
-            }
-          />
+          <Route path="/chats/:chatId" element={<LegacyChatRedirect />} />
           <Route
             path="/calculator"
             element={
@@ -181,20 +214,20 @@ export function App() {
             path="*"
             element={
               <AppShell>
-                <main className="workspace-page">
-                  <div className="panel stack-md">
+                <div className="page">
+                  <div className="empty">
                     <h1 className="page-title">Page not found</h1>
-                    <div>
-                      <Link to="/" className="btn">
-                        Back to Today
-                      </Link>
-                    </div>
+                    <p className="muted">This address doesn’t match any screen.</p>
+                    <Link to="/" className="btn">
+                      Back to Today
+                    </Link>
                   </div>
-                </main>
+                </div>
               </AppShell>
             }
           />
         </Routes>
+        <CommandPalette />
       </BrowserRouter>
     </StudioProvider>
   );

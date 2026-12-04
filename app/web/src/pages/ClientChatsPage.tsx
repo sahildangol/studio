@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { capitalizeWord, formatChatKind, formatDateTime } from '../format';
+import { paths } from '../paths';
 import { useStudio } from '../studioContext';
 import {
   CHAT_KINDS,
@@ -12,11 +13,13 @@ import {
   type ChatModel,
   type Job,
 } from '../types';
+import './ClientChatsPage.css';
 
 export function ClientChatsPage() {
-  const { clientId } = useClientWorkspace();
+  const { clientId, refreshNav } = useClientWorkspace();
   const { usage } = useStudio();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [chats, setChats] = useState<Chat[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -29,6 +32,15 @@ export function ClientChatsPage() {
   const [jobId, setJobId] = useState('');
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
+
+  const kindSelectRef = useRef<HTMLSelectElement | null>(null);
+  const focusNew = searchParams.get('new') === '1';
+
+  useEffect(() => {
+    if (focusNew) {
+      kindSelectRef.current?.focus();
+    }
+  }, [focusNew]);
 
   const loadChats = useCallback(async () => {
     if (!clientId) return;
@@ -89,7 +101,8 @@ export function ClientChatsPage() {
         ...(jobId ? { jobId } : {}),
         ...(title.trim() ? { title: title.trim() } : {}),
       });
-      navigate(`/chats/${encodeURIComponent(created.id)}`);
+      await refreshNav();
+      navigate(paths.chat(created.clientId || clientId, created.id));
     } catch (err) {
       setError(errorMessage(err));
       setCreating(false);
@@ -100,80 +113,123 @@ export function ClientChatsPage() {
 
   return (
     <div className="stack-lg">
-      <section className="panel stack-md">
-        <h2 className="section-heading">Start a chat</h2>
-        <form onSubmit={handleCreateChat} className="chat-create-bar">
-          <select
-            className="select select-sm"
-            aria-label="Chat kind"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as ChatKind)}
-          >
-            {CHAT_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {formatChatKind(k)}
-              </option>
-            ))}
-          </select>
+      <header className="page-header">
+        <h1 className="page-title">Chats</h1>
+      </header>
 
-          <select
-            className="select select-sm"
-            aria-label="Model"
-            value={model}
-            onChange={(e) => setModel(e.target.value as ChatModel)}
-          >
-            {CHAT_MODELS.map((m) => (
-              <option key={m} value={m}>
-                {capitalizeWord(m)}
-              </option>
-            ))}
-          </select>
+      <section className="sheet stack-md">
+        <h2 className="section-heading">New chat</h2>
+        <form onSubmit={handleCreateChat} className="chats-create-form">
+          <div className="field">
+            <label htmlFor="chats-kind" className="label">
+              Kind
+            </label>
+            <select
+              ref={kindSelectRef}
+              id="chats-kind"
+              className="select select-sm"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as ChatKind)}
+            >
+              {CHAT_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {formatChatKind(k)}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            className="select select-sm"
-            aria-label="Job link"
-            value={jobId}
-            onChange={(e) => setJobId(e.target.value)}
-          >
-            <option value="">No job linked</option>
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.title}
-              </option>
-            ))}
-          </select>
+          <div className="field">
+            <label htmlFor="chats-job" className="label">
+              Job
+            </label>
+            <select
+              id="chats-job"
+              className="select select-sm"
+              value={jobId}
+              onChange={(e) => setJobId(e.target.value)}
+            >
+              <option value="">No job linked</option>
+              {jobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.title}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <input
-            type="text"
-            className="input input-sm"
-            placeholder="Optional title"
-            aria-label="Optional title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
+          <div className="field">
+            <label htmlFor="chats-model" className="label">
+              Model
+            </label>
+            <select
+              id="chats-model"
+              className="select select-sm"
+              value={model}
+              onChange={(e) => setModel(e.target.value as ChatModel)}
+            >
+              {CHAT_MODELS.map((m) => (
+                <option key={m} value={m}>
+                  {capitalizeWord(m)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="chats-title" className="label">
+              Title
+            </label>
+            <input
+              id="chats-title"
+              type="text"
+              className="input input-sm"
+              placeholder="Optional title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
 
           <button
             type="submit"
-            className="btn btn-primary btn-sm"
+            className="btn btn-primary btn-sm chats-start-btn"
             disabled={creating}
           >
-            {creating ? 'Opening…' : 'New chat'}
+            {creating ? 'Starting…' : 'Start chat'}
           </button>
         </form>
       </section>
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
-      <section className="panel stack-md">
-        <div className="section-bar">
+      <section className="sheet-flush">
+        <div className="section-bar chats-list-head">
           <h2 className="section-heading">Sessions</h2>
           <span className="small muted tabular">{chats.length}</span>
         </div>
 
         {loading ? (
-          <div className="muted">Loading chats…</div>
+          <p className="muted chats-state" role="status">
+            Loading chats…
+          </p>
         ) : chats.length === 0 ? (
-          <p className="muted">No chat sessions for this client yet.</p>
+          <div className="empty chats-state">
+            <p>
+              No chats for this client yet. Start your first chat to research a
+              topic, draft a script, or review an edit.
+            </p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => kindSelectRef.current?.focus()}
+            >
+              Start your first chat
+            </button>
+          </div>
         ) : (
           <div className="ruled-list">
             {chats.map((c) => {
@@ -182,37 +238,35 @@ export function ClientChatsPage() {
               return (
                 <Link
                   key={c.id}
-                  to={`/chats/${encodeURIComponent(c.id)}`}
-                  className="chat-list-row"
+                  to={paths.chat(c.clientId || clientId, c.id)}
+                  className="ruled-row chats-row"
                 >
-                  <div className="chat-list-main">
-                    <div className="row">
+                  <div className="chats-row-main">
+                    <div className="chats-row-top">
                       {isBusy ? (
                         <span
-                          className="live-pulse"
+                          className="tally tally-red tally-live"
                           title="Working now"
                           aria-label="Working now"
                         />
                       ) : (
-                        <span className="idle-dot" aria-hidden="true" />
+                        <span className="tally" aria-hidden="true" />
                       )}
-                      <strong className="chat-list-title">
+                      <span className="chats-row-title truncate">
                         {c.title || `${formatChatKind(c.kind)} session`}
-                      </strong>
+                      </span>
                       <span className="tag">{formatChatKind(c.kind)}</span>
-                      <span className="tag">{capitalizeWord(c.model)}</span>
-                      {c.plan && <span className="tag">Plan</span>}
-                      {c.recapAt && <span className="tag">Recapped</span>}
                     </div>
                     {linkedJob && (
-                      <div className="small muted">Job: {linkedJob}</div>
+                      <div className="small muted chats-row-job truncate">
+                        {linkedJob}
+                      </div>
                     )}
                   </div>
 
-                  <div className="chat-list-right tabular">
-                    <span>{c.turns} turns</span>
-                    <span className="muted">{formatDateTime(c.updatedAt)}</span>
-                  </div>
+                  <span className="small muted tabular chats-row-updated">
+                    {formatDateTime(c.updatedAt)}
+                  </span>
                 </Link>
               );
             })}

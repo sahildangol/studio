@@ -1,62 +1,57 @@
-# Studio v2 Design Plan
+# Studio v3 design: the grading suite
 
-## Aesthetic Direction: The Edit Bay
-A calm, utilitarian control room built around the mental model of a video editor's bay: media bins on the left, active timeline/canvas in the center, and a physical production slate on the right. Every visual decision favors legibility, dense ruled lists over identical cards, and strict client isolation via a per-client brand accent (`--client`).
+Supersedes the v2 "Edit bay" look. `docs/UI-BRIEF.md` still defines the features; this file defines the look and structure.
 
-## Color Tokens
-- **Paper** `#F4F5F7` — cool neutral app background (never warm cream)
-- **Panel** `#FFFFFF` — primary workspace surfaces and tables
-- **Ink** `#18202B` — primary text and the right-hand Slate background
-- **Graphite** `#5B6573` — secondary labels, table headers, quiet notes
-- **Rule** `#DDE1E6` — 1px structural borders and list dividers
-- **Studio blue** `#2357D9` — default `--client` accent when no client color is set
-- **Record red** `#D93A3A` — strictly reserved for "working now" live pulses and overdue items
-- **Go green** `#1F8A5B` — strictly reserved for paid milestones and delivered jobs
+## Idea
+Colourists judge colour against a neutral grey surround so it reads true. In this app the loudest colours are the clients' brand colours, so the chrome is neutral grey and the client's colour is the only accent inside a client. Status uses broadcast tally lights.
 
-Per-client theming: `--client` is bound to `tokens.colors.primary` (fallback `#2357D9`) inside any client route or chat route. Active tabs, primary actions, keyboard focus rings, user message tint, and the Slate clapperboard bars inherit `--client`.
+## Tokens (`src/styles/base.css`)
+| Token | Hex | Use |
+|---|---|---|
+| `--surround` | `#E3E4E6` | app background, sidebar |
+| `--sheet` | `#F8F8F9` | work surfaces (`.sheet`, tables, inputs) |
+| `--ink` | `#1B1C1F` | text |
+| `--muted` | `#5E626A` | secondary text |
+| `--rule` | `#CDD0D4` | borders, dividers |
+| `--accent` | `#3B4CCA` | studio accent; inside a client it becomes `--client` |
+| `--tally-red` | `#D6342C` | working now, overdue, errors |
+| `--tally-amber` | `#D99A1E` | waiting on the client: approval, revision, payment due |
+| `--tally-green` | `#22894F` | done, paid, delivered |
 
-## Typography
-- **Single UI family**: `Schibsted Grotesk` (`400`, `500`, `600`, `700`) with `Noto Sans Devanagari` fallback for Nepali script.
-- **Monospace**: `ui-monospace, SFMono-Regular, Menlo, monospace` used **only** inside the full engine run log viewer and helper full log viewer.
-- **Scale**: `13px` (dense metadata, rail, table headers), `15px` (body default, 1.5 line-height, max 72ch measure in prose/chat), `18px` (section headings), `24px` (page/client titles), `32px` (key financial figures).
-- **Numerals**: `font-variant-numeric: tabular-nums` on all NPR amounts, video/minute counts, dates, percentages, and usage meters.
-- **Copy style**: Sentence case everywhere, plain verbs (`Save plan`, `Upload footage`, `Render draft`, `Wrap up`, `Copy quote`), zero uppercase eyebrows, zero middle-dot meta strings, zero appended button arrows.
+Type: IBM Plex Sans + IBM Plex Sans Devanagari (one family for English and Nepali). Plex Mono only in log viewers. Scale 13 / 15 (body) / 18 / 24 / 32. `.tabular` on money, counts, minutes, dates.
+Radius: 6px controls, 10px sheets. No shadows (except the palette overlay), no gradients.
+Copy: sentence case, plain verbs, no ALL-CAPS, no `A · B · C`, no arrows on buttons.
 
-## Radii & Surfaces
-- Inputs, buttons, swatches, and stage tags: `6px`
-- Panels, viewers, and the Slate: `10px`
-- Hierarchy is built with spacing, alignment, typography weight, and `1px solid #DDE1E6` rules — not drop shadows or gradient washes.
-
-## Layout & Alignment
-All prose, headings, labels, and lists are left-aligned; numeric table columns and milestone figures are right-aligned with `tabular-nums`.
-
+## Structure
 ```
-Desktop (>= 1280px, client & chat routes)
-+----------------+-------------------------------------------+------------------+
-| Rail (240px)   | Workspace (minmax(0, 1fr))                | Slate (300px)    |
-|                |                                           | //////////////   |
-| Studio         | Client Name  [plan]  [stage]  [Intake]    | (--client bars)  |
-| Today          | Overview Brand Jobs Documents Chats Memory|                  |
-|                | ----------------------------------------- | Plan             |
-| Clients        |                                           | Used 3 of 8      |
-|  [ ] Online S. |   Active screen content                   | Payments         |
-|  [ ] ...       |   (ruled tables, pipeline, editor, chat)  | Open jobs        |
-|                |                                           | Next step        |
-| Calculator     |                                           | Completeness     |
-| Helpers        |                                           |                  |
-| 5h / 7d usage  |                                           |                  |
-+----------------+-------------------------------------------+------------------+
-
-Compact (1024px - 1279px)
-- Rail stays at 220px-240px; Slate collapses cleanly beneath the client header as a horizontal multi-column Ink strip before the workspace body.
-
-Non-client routes (Today, Calculator, Helpers)
-- Two columns: Rail (240px) + Workspace (minmax(0, 1fr)), max-width 1120px. Slate is hidden.
+┌ sidebar 256 ─────────────┬ main ─────────────────────────────────────┐
+│ Today / Clients /        │ Clients / Name / Jobs / Title        ⌘K   │
+│ Calculator / Helpers     │ status line: plan, payments, next step    │
+│ ──                       │───────────────────────────────────────────│
+│ ■ Client switcher    ▾   │ page content (one subject at a time)      │
+│   Overview, Jobs (nested │                                           │
+│   open jobs), Chats      │                                           │
+│   (nested), Brand, Docs, │                                           │
+│   Memory, Intake %       │                                           │
+│ ──  plan usage           │                                           │
+└──────────────────────────┴───────────────────────────────────────────┘
 ```
+- One sidebar shows where you are. Inside a client its sections, open jobs and recent chats are nested in it. No tab bar, no right-hand panel.
+- Client header = breadcrumbs + one status line. Full plan and payments live on Overview.
+- Job page sub-tabs are in the URL: `?tab=pipeline|footage|preview|docs`.
+- Chats: `/clients/:id/chats/:chatId` (old `/chats/:id` redirects).
+- ⌘K / Ctrl+K palette jumps anywhere.
+- Below 1024px the sidebar becomes a drawer (Menu button in the header).
 
-## Brief Check & Anti-Template Review
-Checked against `UI-BRIEF.md` and `frontend-design`:
-1. **Rejected generic traits removed**: Replaced the earlier warm `#F6F6F3` cream tint with cool `#F4F5F7` Paper; removed all `text-transform: uppercase` labels, middle-dot `"A · B · C"` strings, `"YOU"`/`"ASSISTANT"` chat headers, arrow glyphs on buttons, and per-turn token/USD cost clutter in chat.
-2. **One bold element**: The Ink `#18202B` right-hand Slate with `--client` diagonal clapperboard bars at its top edge carries the studio character while every editing pane stays crisp white and quiet.
-3. **Structured status**: Server `status.line` is never dumped raw with middle dots; the Slate renders structured Plan, Usage bars, Payments, Open jobs, Next step, and Completeness rows.
-4. **Domain specificity**: Left rail behaves like an editor's media bin (color chip + completeness %), job pages mirror an actual reel post-production pipeline (`new -> prep -> tighten -> Edit with Claude -> mix -> render draft -> render final -> clean`), and intake separates client conversation prompts (`ask`), Claude-extracted fields (`find`), and collapsed `studio` defaults.
+## The one bold element: the timeline strip
+`components/TimelineStrip.tsx`. A job drawn as an NLE track: 8 stage segments (idea → delivered), past stages filled with the client colour, a playhead at the current stage. Used on Today (multi-track: one track per open job), Jobs board rows and the Job page header. Keep everything around it quiet.
+
+## Shared classes (base.css)
+Layout: `page` (non-client page wrapper), `page-header`, `page-title`, `page-subtitle`, `stack-xs|sm|md|lg`, `row`, `row-between`, `grid-2`, `measure`.
+Surfaces: `sheet` (alias `panel`), `sheet-flush`, `section-heading`, `subsection-heading`, `section-bar`.
+Controls: `btn`, `btn-primary`, `btn-quiet`, `btn-danger`, `btn-sm`, `text-btn`, `input`, `select`, `textarea`, `input-sm`, `select-sm`, `label`, `field`, `segmented`.
+Lists/data: `ruled-list` (+ `ruled-row`), `table`, `kv` (key/value grid), `tag`, `tag-green|amber|red`, `tally` (+ `tally-red|amber|green|idle`), `meter` (+ `meter-fill`).
+Feedback: `error-banner`, `warning-banner`, `success-banner`, `empty`.
+Text: `muted`, `small`, `tabular`, `num` (right-aligned tabular), `sr-only`, `markdown-body`, `log-viewer`.
+Sub-tabs inside a page: `subtabs` (+ `subtab`, `aria-current="page"` for active).
+Page-specific styles go in `src/pages/<Page>.css`, imported by that page, with classes prefixed by the page (e.g. `job-…`, `chat-…`).

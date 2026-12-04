@@ -1,16 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage, startBrandExtractChat } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
+import { TimelineStrip, isWaitingStage } from '../components/TimelineStrip';
 import {
   capitalizeWord,
   currentMonth,
   formatAnswerSummary,
   formatClientStage,
+  formatJobStage,
   formatPaymentOption,
+  formatPlanLabel,
   formatRs,
   todayIsoDate,
 } from '../format';
+import { paths } from '../paths';
 import {
   CLIENT_STAGES,
   PAYMENT_OPTIONS,
@@ -24,6 +28,7 @@ import {
   type PlanTrack,
   type PricingConfig,
 } from '../types';
+import './ClientOverviewPage.css';
 
 export function ClientOverviewPage() {
   const navigate = useNavigate();
@@ -35,6 +40,7 @@ export function ClientOverviewPage() {
     setBilling,
     refreshClient,
     refreshBilling,
+    refreshNav,
   } = useClientWorkspace();
 
   const [pricing, setPricing] = useState<PricingConfig | null>(null);
@@ -98,9 +104,8 @@ export function ClientOverviewPage() {
 
   if (!detail) return null;
 
-  const { client, intake, intakeResolved, completeness } = detail;
+  const { client, intake, intakeResolved, completeness, status } = detail;
   const answers = intakeResolved ?? intake?.answers ?? {};
-  const idEnc = encodeURIComponent(client.id);
   const pct = Math.min(100, Math.max(0, Math.round(completeness?.pct ?? 0)));
 
   const visibleMissing = (completeness?.missing ?? []).filter(
@@ -110,6 +115,15 @@ export function ClientOverviewPage() {
     (m) => !m.source || m.source === 'ask',
   );
   const findMissing = visibleMissing.filter((m) => m.source === 'find');
+
+  const reelsUsed = status?.reelsUsed ?? 0;
+  const reelsCap = status?.reelsCap ?? 0;
+  const reelsLeft =
+    status?.reelsLeft ?? (reelsCap > 0 ? reelsCap - reelsUsed : 0);
+  const reelsPct =
+    reelsCap > 0 ? Math.min(100, Math.round((reelsUsed / reelsCap) * 100)) : 0;
+  const videosUsed = status?.videosUsed;
+  const openJobs = status?.openJobs ?? [];
 
   function applyPresetPreview(track: PlanTrack | '', tier: PlanTier | '') {
     setPlanTrack(track);
@@ -199,7 +213,8 @@ export function ClientOverviewPage() {
     setError(null);
     try {
       const chat = await startBrandExtractChat(clientId);
-      navigate(`/chats/${encodeURIComponent(chat.id)}`);
+      await refreshNav();
+      navigate(paths.chat(clientId, chat.id));
     } catch (err) {
       setError(errorMessage(err));
       setLaunchingExtract(false);
@@ -296,7 +311,7 @@ export function ClientOverviewPage() {
         .join(' / '),
     },
     {
-      label: 'CTA',
+      label: 'Call to action',
       value: [
         formatAnswerSummary(answers.cta),
         formatAnswerSummary(answers.cta_details),
@@ -332,294 +347,391 @@ export function ClientOverviewPage() {
 
   return (
     <div className="stack-lg">
+      <h1 className="page-title">Overview</h1>
+
       {error && <div className="error-banner">{error}</div>}
       {notice && <div className="success-banner">{notice}</div>}
 
-      {/* Who they are + Completeness */}
-      <div className="overview-grid">
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h2 className="section-heading">Who they are</h2>
-            <Link to={`/clients/${idEnc}/intake`} className="btn btn-sm">
-              Edit intake answers
-            </Link>
-          </div>
+      <div className="grid-2 overview-columns">
+        {/* Left column: Who they are + Notes */}
+        <div className="stack-lg">
+          <section className="sheet stack-md">
+            <div className="section-bar">
+              <h2 className="section-heading">Who they are</h2>
+              <Link to={paths.intake(client.id)} className="btn btn-sm">
+                Edit intake answers
+              </Link>
+            </div>
 
-          <dl className="kv-table">
-            {profileRows.map((row) => (
-              <div key={row.label} className="kv-table-row">
-                <dt>{row.label}</dt>
-                <dd className={row.value ? '' : 'muted'}>
-                  {row.value || 'Not answered yet'}
-                </dd>
+            <dl className="kv">
+              {profileRows.map((row) => (
+                <Fragment key={row.label}>
+                  <dt>{row.label}</dt>
+                  <dd className={row.value ? '' : 'muted'}>
+                    {row.value || 'Not answered yet'}
+                  </dd>
+                </Fragment>
+              ))}
+            </dl>
+          </section>
+
+          <section className="sheet stack-md">
+            <h2 className="section-heading">Notes</h2>
+            <form onSubmit={handleSaveNotes} className="stack-md">
+              <div className="field">
+                <label htmlFor="overview-notes" className="sr-only">
+                  Client notes
+                </label>
+                <textarea
+                  id="overview-notes"
+                  className="textarea"
+                  rows={8}
+                  placeholder="Client context, contract notes, scheduling reminders…"
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                />
               </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h2 className="section-heading">Profile completeness</h2>
-            <span className="tabular">
-              <strong>{pct}%</strong>
-            </span>
-          </div>
-
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-
-          {visibleMissing.length === 0 ? (
-            <p className="muted">All required intake fields are complete.</p>
-          ) : (
-            <div className="stack-md">
-              <div className="small muted tabular">
-                {visibleMissing.length} required fields missing
+              <div className="row-between">
+                <span className="small muted">
+                  {client.driveFolder ? 'Drive folder linked' : ''}
+                </span>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingNotes}
+                >
+                  {savingNotes ? 'Saving…' : 'Save notes'}
+                </button>
               </div>
+            </form>
+          </section>
+        </div>
 
-              {askMissing.length > 0 && (
-                <div className="missing-group stack-sm">
-                  <div className="missing-group-head">
-                    <h3 className="subsection-heading">Ask the client</h3>
-                    <span className="small muted tabular">
-                      {askMissing.length}
-                    </span>
-                  </div>
-                  <div className="ruled-list">
-                    {askMissing.map((m) => (
-                      <Link
-                        key={m.id}
-                        to={`/clients/${idEnc}/intake?section=${encodeURIComponent(m.section)}&field=${encodeURIComponent(m.id)}`}
-                        className="missing-link-row"
-                      >
-                        <span>{m.label}</span>
-                        <span className="small muted">
-                          {capitalizeWord(m.section)}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+        {/* Right column: Profile completeness + Plan/usage & Stage */}
+        <div className="stack-lg">
+          <section className="sheet stack-md">
+            <div className="section-bar">
+              <h2 className="section-heading">Profile completeness</h2>
+              <span className="tabular">
+                <strong>{pct}%</strong>
+              </span>
+            </div>
 
-              {findMissing.length > 0 && (
-                <div className="missing-group stack-sm">
-                  <div className="missing-group-head">
-                    <div className="row">
-                      <h3 className="subsection-heading">Claude finds these</h3>
+            <div className="meter">
+              <div className="meter-fill" style={{ width: `${pct}%` }} />
+            </div>
+
+            {visibleMissing.length === 0 ? (
+              <p className="muted">All required intake fields are complete.</p>
+            ) : (
+              <div className="stack-md">
+                <p className="small muted tabular">
+                  {visibleMissing.length} required{' '}
+                  {visibleMissing.length === 1 ? 'field' : 'fields'} missing
+                </p>
+
+                {askMissing.length > 0 && (
+                  <div className="overview-missing-group stack-sm">
+                    <div className="row-between">
+                      <h3 className="subsection-heading">Ask the client</h3>
                       <span className="small muted tabular">
-                        {findMissing.length}
+                        {askMissing.length}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      disabled={launchingExtract}
-                      onClick={() => void handleLetClaudeFind()}
-                    >
-                      {launchingExtract
-                        ? 'Starting Claude…'
-                        : 'Let Claude find these'}
-                    </button>
+                    <ul className="ruled-list">
+                      {askMissing.map((m) => (
+                        <li key={m.id}>
+                          <Link
+                            to={`${paths.intake(client.id)}?section=${encodeURIComponent(m.section)}&field=${encodeURIComponent(m.id)}`}
+                            className="ruled-row overview-missing-row"
+                          >
+                            <span>{m.label}</span>
+                            <span className="small muted">
+                              {capitalizeWord(m.section)}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="ruled-list">
-                    {findMissing.map((m) => (
-                      <Link
-                        key={m.id}
-                        to={`/clients/${idEnc}/intake?section=${encodeURIComponent(m.section)}&field=${encodeURIComponent(m.id)}`}
-                        className="missing-link-row"
-                      >
-                        <span>{m.label}</span>
-                        <span className="small muted">
-                          {capitalizeWord(m.section)}
+                )}
+
+                {findMissing.length > 0 && (
+                  <div className="overview-missing-group stack-sm">
+                    <div className="row-between">
+                      <div className="row">
+                        <h3 className="subsection-heading">
+                          Claude finds these
+                        </h3>
+                        <span className="small muted tabular">
+                          {findMissing.length}
                         </span>
-                      </Link>
-                    ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={launchingExtract}
+                        onClick={() => void handleLetClaudeFind()}
+                      >
+                        {launchingExtract
+                          ? 'Starting Claude…'
+                          : 'Let Claude find these'}
+                      </button>
+                    </div>
+                    <ul className="ruled-list">
+                      {findMissing.map((m) => (
+                        <li key={m.id}>
+                          <Link
+                            to={`${paths.intake(client.id)}?section=${encodeURIComponent(m.section)}&field=${encodeURIComponent(m.id)}`}
+                            className="ruled-row overview-missing-row"
+                          >
+                            <span>{m.label}</span>
+                            <span className="small muted">
+                              {capitalizeWord(m.section)}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="sheet stack-md">
+            <h2 className="section-heading">Stage and plan</h2>
+
+            <div className="overview-usage stack-sm">
+              <div className="row-between">
+                <strong>{formatPlanLabel(client.plan)}</strong>
+                <span className="tabular">
+                  {client.plan?.price != null
+                    ? formatRs(client.plan.price)
+                    : '—'}
+                </span>
+              </div>
+              <div className="row-between small tabular">
+                <span>
+                  Reels used {reelsUsed} of {reelsCap}
+                </span>
+                <span className="muted">
+                  {reelsCap > 0
+                    ? reelsLeft < 0
+                      ? `${Math.abs(reelsLeft)} over`
+                      : `${reelsLeft} left`
+                    : 'No cap set'}
+                </span>
+              </div>
+              <div className="meter">
+                <div
+                  className={`meter-fill${reelsCap > 0 && reelsUsed > reelsCap ? ' over' : ''}`}
+                  style={{ width: `${reelsPct}%` }}
+                />
+              </div>
+              {videosUsed != null && (
+                <div className="small muted tabular">
+                  {videosUsed} {videosUsed === 1 ? 'video' : 'videos'} this
+                  month
                 </div>
               )}
             </div>
-          )}
-        </section>
-      </div>
 
-      {/* Stage, Plan, Notes */}
-      <div className="overview-grid">
-        <section className="panel stack-md">
-          <h2 className="section-heading">Stage and plan</h2>
-
-          <div>
-            <label className="label" htmlFor="overview-stage">
-              Client stage
-            </label>
-            <select
-              id="overview-stage"
-              className="select"
-              value={client.stage}
-              disabled={savingStage}
-              onChange={(e) =>
-                void handleStageChange(e.target.value as ClientStage)
-              }
-            >
-              {CLIENT_STAGES.map((st) => (
-                <option key={st} value={st}>
-                  {formatClientStage(st)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <form onSubmit={handleSavePlan} className="stack-md">
-            <div className="form-grid-2">
-              <div>
-                <label className="label" htmlFor="overview-track">
-                  Track
-                </label>
-                <select
-                  id="overview-track"
-                  className="select"
-                  value={planTrack}
-                  onChange={(e) =>
-                    applyPresetPreview(
-                      e.target.value as PlanTrack | '',
-                      planTier,
-                    )
-                  }
-                >
-                  <option value="">Select…</option>
-                  {PLAN_TRACKS.map((t) => (
-                    <option key={t} value={t}>
-                      {t === 'edit' ? 'Edit only' : 'Full service'}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="overview-tier">
-                  Tier
-                </label>
-                <select
-                  id="overview-tier"
-                  className="select"
-                  value={planTier}
-                  onChange={(e) =>
-                    applyPresetPreview(
-                      planTrack,
-                      e.target.value as PlanTier | '',
-                    )
-                  }
-                >
-                  <option value="">Select…</option>
-                  {PLAN_TIERS.map((tier) => (
-                    <option key={tier} value={tier}>
-                      {capitalizeWord(tier)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="label" htmlFor="overview-payment">
-                Payment option
+            <div className="field overview-stage-field">
+              <label className="label" htmlFor="overview-stage">
+                Client stage
               </label>
               <select
-                id="overview-payment"
+                id="overview-stage"
                 className="select"
-                value={planPayment}
+                value={client.stage}
+                disabled={savingStage}
                 onChange={(e) =>
-                  setPlanPayment(e.target.value as PaymentOption)
+                  void handleStageChange(e.target.value as ClientStage)
                 }
               >
-                {PAYMENT_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {pricing?.payment?.[opt]?.label ||
-                      formatPaymentOption(opt)}
+                {CLIENT_STAGES.map((st) => (
+                  <option key={st} value={st}>
+                    {formatClientStage(st)}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="form-grid-2">
-              <div>
-                <label className="label" htmlFor="overview-reels">
-                  Reels / month
-                </label>
-                <input
-                  id="overview-reels"
-                  type="number"
-                  min={1}
-                  step={1}
-                  className="input tabular"
-                  value={planReels}
-                  disabled={planTier !== 'custom'}
-                  onChange={(e) => setPlanReels(e.target.value)}
-                />
+            <form onSubmit={handleSavePlan} className="stack-md">
+              <div className="form-grid-2">
+                <div className="field">
+                  <label className="label" htmlFor="overview-track">
+                    Track
+                  </label>
+                  <select
+                    id="overview-track"
+                    className="select"
+                    value={planTrack}
+                    onChange={(e) =>
+                      applyPresetPreview(
+                        e.target.value as PlanTrack | '',
+                        planTier,
+                      )
+                    }
+                  >
+                    <option value="">Select…</option>
+                    {PLAN_TRACKS.map((t) => (
+                      <option key={t} value={t}>
+                        {t === 'edit' ? 'Edit only' : 'Full service'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label className="label" htmlFor="overview-tier">
+                    Tier
+                  </label>
+                  <select
+                    id="overview-tier"
+                    className="select"
+                    value={planTier}
+                    onChange={(e) =>
+                      applyPresetPreview(
+                        planTrack,
+                        e.target.value as PlanTier | '',
+                      )
+                    }
+                  >
+                    <option value="">Select…</option>
+                    {PLAN_TIERS.map((tier) => (
+                      <option key={tier} value={tier}>
+                        {capitalizeWord(tier)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label className="label" htmlFor="overview-price">
-                  Price (Rs)
+              <div className="field">
+                <label className="label" htmlFor="overview-payment">
+                  Payment option
                 </label>
-                <input
-                  id="overview-price"
-                  type="number"
-                  min={0}
-                  step={100}
-                  className="input tabular"
-                  value={planPrice}
-                  disabled={planTier !== 'custom'}
-                  onChange={(e) => setPlanPrice(e.target.value)}
-                />
+                <select
+                  id="overview-payment"
+                  className="select"
+                  value={planPayment}
+                  onChange={(e) =>
+                    setPlanPayment(e.target.value as PaymentOption)
+                  }
+                >
+                  {PAYMENT_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {pricing?.payment?.[opt]?.label ||
+                        formatPaymentOption(opt)}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </div>
 
-            <div className="row-between">
-              <span className="small muted">
-                {planTier === 'custom'
-                  ? 'Custom tier reels and price are saved directly.'
-                  : 'Preset tiers pull reels and price from pricing.'}
-              </span>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={savingPlan || !planTrack || !planTier}
-              >
-                {savingPlan ? 'Saving…' : 'Save plan'}
-              </button>
-            </div>
-          </form>
-        </section>
+              <div className="form-grid-2">
+                <div className="field">
+                  <label className="label" htmlFor="overview-reels">
+                    Reels per month
+                  </label>
+                  <input
+                    id="overview-reels"
+                    type="number"
+                    min={1}
+                    step={1}
+                    className="input tabular"
+                    value={planReels}
+                    disabled={planTier !== 'custom'}
+                    onChange={(e) => setPlanReels(e.target.value)}
+                  />
+                </div>
 
-        <section className="panel stack-md">
-          <h2 className="section-heading">Notes</h2>
-          <form onSubmit={handleSaveNotes} className="stack-md">
-            <textarea
-              className="textarea"
-              rows={8}
-              placeholder="Client context, contract notes, scheduling reminders…"
-              value={notesDraft}
-              onChange={(e) => setNotesDraft(e.target.value)}
-            />
-            <div className="row-between">
-              <span className="small muted">
-                {client.driveFolder ? 'Drive folder linked' : ''}
-              </span>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={savingNotes}
-              >
-                {savingNotes ? 'Saving…' : 'Save notes'}
-              </button>
-            </div>
-          </form>
-        </section>
+                <div className="field">
+                  <label className="label" htmlFor="overview-price">
+                    Price (Rs)
+                  </label>
+                  <input
+                    id="overview-price"
+                    type="number"
+                    min={0}
+                    step={100}
+                    className="input tabular"
+                    value={planPrice}
+                    disabled={planTier !== 'custom'}
+                    onChange={(e) => setPlanPrice(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="row-between">
+                <span className="small muted">
+                  {planTier === 'custom'
+                    ? 'Custom tier reels and price are saved directly.'
+                    : 'Preset tiers pull reels and price from pricing.'}
+                </span>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingPlan || !planTrack || !planTier}
+                >
+                  {savingPlan ? 'Saving…' : 'Save plan'}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
       </div>
 
-      {/* Billing schedule */}
-      <section className="panel stack-md">
+      {/* Open jobs (replaces removed Slate) */}
+      <section className="sheet stack-md">
+        <div className="section-bar">
+          <div className="row">
+            <h2 className="section-heading">Open jobs</h2>
+            <span className="small muted tabular">{openJobs.length}</span>
+          </div>
+          <Link to={paths.jobs(client.id)} className="btn btn-sm">
+            All jobs
+          </Link>
+        </div>
+
+        {openJobs.length === 0 ? (
+          <p className="muted">No open jobs.</p>
+        ) : (
+          <ul className="ruled-list">
+            {openJobs.map((job) => (
+              <li key={job.id}>
+                <Link
+                  to={paths.job(client.id, job.id)}
+                  className="ruled-row overview-job-row"
+                >
+                  <span className="overview-job-title truncate">
+                    {job.title}
+                  </span>
+                  <TimelineStrip
+                    size="track"
+                    status={job.status}
+                    color={detail.tokens?.colors?.primary}
+                    waiting={isWaitingStage(job.status)}
+                  />
+                  <span
+                    className={`overview-job-stage small${
+                      isWaitingStage(job.status)
+                        ? ' overview-job-waiting'
+                        : ' muted'
+                    }`}
+                  >
+                    {formatJobStage(job.status)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Full-width Payments */}
+      <section className="sheet stack-md">
         <div className="section-bar">
           <div>
             <h2 className="section-heading">Payments</h2>
@@ -632,11 +744,13 @@ export function ClientOverviewPage() {
           </div>
 
           <div className="row">
+            <label htmlFor="overview-billing-month" className="sr-only">
+              Billing month
+            </label>
             <input
+              id="overview-billing-month"
               type="month"
-              aria-label="Billing month"
-              className="input input-sm tabular"
-              style={{ width: '150px' }}
+              className="input input-sm tabular overview-month-input"
               value={billingMonth}
               onChange={(e) => setBillingMonth(e.target.value)}
             />
@@ -654,11 +768,13 @@ export function ClientOverviewPage() {
         </div>
 
         {!billing ? (
-          <div className="muted">Loading billing schedule…</div>
+          <p className="muted" role="status">
+            Loading billing schedule…
+          </p>
         ) : (
           <div className="stack-md">
             <div className="table-scroll">
-              <table className="data-table">
+              <table className="table">
                 <thead>
                   <tr>
                     <th>Milestone</th>
@@ -674,18 +790,28 @@ export function ClientOverviewPage() {
                       <td>{p.label}</td>
                       <td className="num tabular">{formatRs(p.amount)}</td>
                       <td>
-                        <button
-                          type="button"
-                          className={`status-toggle ${p.status}`}
-                          disabled={savingBilling}
-                          onClick={() => togglePaymentStatus(idx)}
-                        >
-                          {p.status === 'paid' ? 'Paid' : 'Due'}
-                        </button>
+                        <div className="overview-payment-status">
+                          <span
+                            className={`tag ${
+                              p.status === 'paid' ? 'tag-green' : 'tag-amber'
+                            }`}
+                          >
+                            {p.status === 'paid' ? 'Paid' : 'Due'}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            disabled={savingBilling}
+                            onClick={() => togglePaymentStatus(idx)}
+                          >
+                            {p.status === 'paid' ? 'Mark due' : 'Mark paid'}
+                          </button>
+                        </div>
                       </td>
                       <td>
                         <input
                           type="date"
+                          aria-label={`Paid date for ${p.label}`}
                           className="input input-sm tabular"
                           value={p.paidAt ? p.paidAt.slice(0, 10) : ''}
                           onChange={(e) =>
@@ -698,6 +824,7 @@ export function ClientOverviewPage() {
                       <td>
                         <input
                           type="text"
+                          aria-label={`Payment method for ${p.label}`}
                           className="input input-sm"
                           placeholder="eSewa, bank transfer…"
                           value={p.method ?? ''}
@@ -712,7 +839,7 @@ export function ClientOverviewPage() {
               </table>
             </div>
 
-            <div>
+            <div className="field">
               <label className="label" htmlFor="billing-notes">
                 Payment notes
               </label>

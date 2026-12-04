@@ -7,21 +7,22 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import {
+  computeNextStep,
   contrastOnColor,
   currentMonth,
+  formatChatKind,
   formatClientStage,
   formatPlanLabel,
   formatRs,
   resolveClientColor,
 } from '../format';
 import { useStudio } from '../studioContext';
-import type { BillingRecord, ClientDetail } from '../types';
+import type { BillingRecord, Chat, ClientDetail, Job } from '../types';
 import { AppShell } from './AppShell';
-import { ClientSlate } from './ClientSlate';
-import { PageErrorBoundary } from './PageErrorBoundary';
+import type { Crumb } from './Breadcrumbs';
 
 interface ClientWorkspaceContextValue {
   clientId: string;
@@ -33,6 +34,11 @@ interface ClientWorkspaceContextValue {
   refreshBilling: (month?: string) => Promise<void>;
   setDetail: (detail: ClientDetail) => void;
   setBilling: (billing: BillingRecord | null) => void;
+  /** Jobs and chats for the sidebar, breadcrumbs and palette. */
+  jobs: Job[];
+  chats: Chat[];
+  /** Call after creating/renaming/moving a job or chat. */
+  refreshNav: () => Promise<void>;
 }
 
 const ClientWorkspaceContext = createContext<ClientWorkspaceContextValue>({
@@ -45,31 +51,78 @@ const ClientWorkspaceContext = createContext<ClientWorkspaceContextValue>({
   refreshBilling: async () => {},
   setDetail: () => {},
   setBilling: () => {},
+  jobs: [],
+  chats: [],
+  refreshNav: async () => {},
 });
 
 export function useClientWorkspace(): ClientWorkspaceContextValue {
   return useContext(ClientWorkspaceContext);
 }
 
+const SECTION_LABELS: Record<string, string> = {
+  brand: 'Brand',
+  jobs: 'Jobs',
+  docs: 'Documents',
+  chats: 'Chats',
+  memory: 'Memory',
+  intake: 'Intake',
+};
+
+function useClientCrumbs(
+  clientId: string,
+  name: string,
+  jobs: Job[],
+  chats: Chat[],
+): Crumb[] {
+  const { pathname } = useLocation();
+  const idEnc = encodeURIComponent(clientId);
+  const base = `/clients/${idEnc}`;
+  const rest = pathname.startsWith(base)
+    ? pathname.slice(base.length).split('/').filter(Boolean)
+    : [];
+  const crumbs: Crumb[] = [{ label: 'Clients', to: '/' }];
+  if (rest.length === 0) {
+    crumbs.push({ label: name });
+    return crumbs;
+  }
+  crumbs.push({ label: name, to: base });
+  const [section, itemId] = rest;
+  const sectionLabel = SECTION_LABELS[section] ?? section;
+  if (!itemId) {
+    crumbs.push({ label: sectionLabel });
+    return crumbs;
+  }
+  crumbs.push({ label: sectionLabel, to: `${base}/${section}` });
+  const decoded = decodeURIComponent(itemId);
+  if (section === 'jobs') {
+    crumbs.push({ label: jobs.find((j) => j.id === decoded)?.title ?? 'Job' });
+  } else if (section === 'chats') {
+    const chat = chats.find((c) => c.id === decoded);
+    crumbs.push({
+      label: chat ? chat.title || `${formatChatKind(chat.kind)} chat` : 'Chat',
+    });
+  } else {
+    crumbs.push({ label: decoded });
+  }
+  return crumbs;
+}
+
 export function ClientWorkspaceShell({
   clientId,
-  activeTab,
   children,
 }: {
   clientId: string;
-  activeTab?:
-    | 'overview'
-    | 'brand'
-    | 'jobs'
-    | 'docs'
-    | 'chats'
-    | 'memory'
-    | 'intake';
+  /** @deprecated ignored; the sidebar derives the active item from the URL */
+  activeTab?: string;
   children: ReactNode;
 }) {
   const { setClientColor, refreshClients } = useStudio();
+  const location = useLocation();
   const [detail, setDetailState] = useState<ClientDetail | null>(null);
   const [billing, setBilling] = useState<BillingRecord | null>(null);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [chats, setChats] = useState<Chat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,15 +134,24 @@ export function ClientWorkspaceShell({
     [setClientColor],
   );
 
+  const refreshNav = useCallback(async () => {
+    if (!clientId) return;
+    const [j, c] = await Promise.all([
+      api.listJobs(clientId).catch(() => null),
+      api.listChats(clientId).catch(() => null),
+    ]);
+    if (j) setJobs(j);
+    if (c) setChats(c);
+  }, [clientId]);
+
   const refreshBilling = useCallback(
     async (month?: string) => {
       if (!clientId) return;
       const targetMonth = month || detail?.status?.month || currentMonth();
       try {
-        const b = await api.getBilling(clientId, targetMonth);
-        setBilling(b);
+        setBilling(await api.getBilling(clientId, targetMonth));
       } catch {
-        // leave billing untouched on transient failure
+        // keep the last billing on a transient failure
       }
     },
     [clientId, detail?.status?.month],
@@ -105,12 +167,13 @@ export function ClientWorkspaceShell({
       const [b] = await Promise.all([
         api.getBilling(clientId, month).catch(() => null),
         refreshClients(),
+        refreshNav(),
       ]);
       if (b) setBilling(b);
     } catch (err) {
       setError(errorMessage(err));
     }
-  }, [clientId, refreshClients, setDetail]);
+  }, [clientId, refreshClients, refreshNav, setDetail]);
 
   useEffect(() => {
     if (!clientId) {
@@ -120,6 +183,8 @@ export function ClientWorkspaceShell({
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setJobs([]);
+    setChats([]);
 
     async function load() {
       try {
@@ -145,185 +210,123 @@ export function ClientWorkspaceShell({
     };
   }, [clientId, setDetail]);
 
+  // Keep sidebar jobs/chats fresh as the user moves around the client.
+  useEffect(() => {
+    void refreshNav();
+  }, [refreshNav, location.pathname]);
+
   const primaryColor = resolveClientColor(detail?.tokens?.colors?.primary);
   const clientStyle = {
     '--client': primaryColor,
     '--client-fg': contrastOnColor(primaryColor),
   } as CSSProperties;
 
-  const idEnc = encodeURIComponent(clientId);
+  const name = detail?.client.name || clientId || 'Client';
+  const crumbs = useClientCrumbs(clientId, name, jobs, chats);
+  const isChat = /\/chats\/[^/]+$/.test(location.pathname);
+
+  const ctx: ClientWorkspaceContextValue = {
+    clientId,
+    detail,
+    billing,
+    loading,
+    error,
+    refreshClient,
+    refreshBilling,
+    setDetail,
+    setBilling,
+    jobs,
+    chats,
+    refreshNav,
+  };
 
   return (
-    <ClientWorkspaceContext.Provider
-      value={{
-        clientId,
-        detail,
-        billing,
-        loading,
-        error,
-        refreshClient,
-        refreshBilling,
-        setDetail,
-        setBilling,
-      }}
-    >
-      <AppShell activeClientId={clientId}>
-        <div className="client-bay" style={clientStyle}>
-          <header className="client-header">
-            <div className="client-header-top">
-              <div className="client-title-group">
-                <span
-                  className="client-header-swatch"
-                  style={{ backgroundColor: primaryColor }}
-                  aria-hidden="true"
-                />
-                <div className="client-title-text">
-                  <h1 className="client-title">
-                    {detail?.client.name || clientId || 'Client'}
-                  </h1>
-                  {detail && (
-                    <div className="client-header-meta">
-                      <span>{formatPlanLabel(detail.client.plan)}</span>
-                      {detail.client.plan?.reels != null && (
-                        <span className="tabular">
-                          {detail.client.plan.reels} reels/mo
-                        </span>
-                      )}
-                      {detail.client.plan?.price != null && (
-                        <span className="tabular">
-                          {formatRs(detail.client.plan.price)}
-                        </span>
-                      )}
-                      <span
-                        className={`stage-tag stage-${detail.client.stage}`}
-                      >
-                        {formatClientStage(detail.client.stage)}
-                      </span>
-                    </div>
-                  )}
-                </div>
+    <ClientWorkspaceContext.Provider value={ctx}>
+      <AppShell
+        activeClientId={clientId}
+        crumbs={crumbs}
+        clientNav={{ jobs, chats, detail }}
+        style={clientStyle}
+        statusLine={detail ? <ClientStatusLine detail={detail} /> : null}
+      >
+        <div className={isChat ? 'client-body client-body-chat' : 'client-body'}>
+          {loading && !detail ? (
+            <p className="muted" role="status">
+              Loading client…
+            </p>
+          ) : error && !detail ? (
+            <div className="stack-md">
+              <div className="error-banner">
+                Couldn’t load this client: {error}. Check that the studio server is
+                running, then reload.
               </div>
-
-              {clientId && (
-                <div className="client-header-actions">
-                  <Link
-                    to={`/clients/${idEnc}/intake`}
-                    className={`btn btn-sm${activeTab === 'intake' ? ' btn-primary' : ''}`}
-                  >
-                    Intake
-                  </Link>
-                </div>
-              )}
+              <div>
+                <Link to="/" className="btn">
+                  Back to Today
+                </Link>
+              </div>
             </div>
-
-            {clientId && (
-              <nav className="client-tabs" aria-label="Client sections">
-                <NavLink
-                  to={`/clients/${idEnc}`}
-                  end
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab
-                        ? activeTab === 'overview'
-                          ? ' active'
-                          : ''
-                        : isActive
-                          ? ' active'
-                          : ''
-                    }`
-                  }
-                >
-                  Overview
-                </NavLink>
-                <NavLink
-                  to={`/clients/${idEnc}/brand`}
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab === 'brand' || (!activeTab && isActive)
-                        ? ' active'
-                        : ''
-                    }`
-                  }
-                >
-                  Brand
-                </NavLink>
-                <NavLink
-                  to={`/clients/${idEnc}/jobs`}
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab === 'jobs' || (!activeTab && isActive)
-                        ? ' active'
-                        : ''
-                    }`
-                  }
-                >
-                  Jobs
-                </NavLink>
-                <NavLink
-                  to={`/clients/${idEnc}/docs`}
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab === 'docs' || (!activeTab && isActive)
-                        ? ' active'
-                        : ''
-                    }`
-                  }
-                >
-                  Documents
-                </NavLink>
-                <NavLink
-                  to={`/clients/${idEnc}/chats`}
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab === 'chats' || (!activeTab && isActive)
-                        ? ' active'
-                        : ''
-                    }`
-                  }
-                >
-                  Chats
-                </NavLink>
-                <NavLink
-                  to={`/clients/${idEnc}/memory`}
-                  className={({ isActive }) =>
-                    `client-tab${
-                      activeTab === 'memory' || (!activeTab && isActive)
-                        ? ' active'
-                        : ''
-                    }`
-                  }
-                >
-                  Memory
-                </NavLink>
-              </nav>
-            )}
-          </header>
-
-          {detail && (
-            <PageErrorBoundary compact resetKey={clientId}>
-              <ClientSlate detail={detail} billing={billing} />
-            </PageErrorBoundary>
+          ) : (
+            children
           )}
-
-          <main className="client-workspace-body">
-            {loading && !detail ? (
-              <div className="panel muted">Loading client workspace…</div>
-            ) : error && !detail ? (
-              <div className="stack-md">
-                <div className="error-banner">{error}</div>
-                <div>
-                  <Link to="/" className="btn">
-                    Back to Today
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              children
-            )}
-          </main>
         </div>
       </AppShell>
     </ClientWorkspaceContext.Provider>
+  );
+}
+
+function ClientStatusLine({ detail }: { detail: ClientDetail }) {
+  const { client, status } = detail;
+  const next = computeNextStep(detail);
+  const used = status?.reelsUsed ?? 0;
+  const cap = status?.reelsCap ?? 0;
+  const paid = status?.payments?.paid ?? 0;
+  const total = status?.payments?.total ?? 0;
+  const pending = status?.payments?.pending ?? 0;
+  return (
+    <dl className="status-line">
+      <div>
+        <dt className="sr-only">Stage</dt>
+        <dd>
+          <span className={`tag stage-${client.stage}`}>
+            {formatClientStage(client.stage)}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Plan</dt>
+        <dd>{formatPlanLabel(client.plan)}</dd>
+      </div>
+      {cap > 0 && (
+        <div>
+          <dt>Reels</dt>
+          <dd className="tabular">
+            {used} of {cap}
+            <span className="meter status-meter" aria-hidden="true">
+              <span
+                className={`meter-fill${used > cap ? ' over' : ''}`}
+                style={{ width: `${Math.min(100, (used / cap) * 100)}%` }}
+              />
+            </span>
+          </dd>
+        </div>
+      )}
+      {total > 0 && (
+        <div>
+          <dt>Paid</dt>
+          <dd className="tabular">
+            {formatRs(paid)} of {formatRs(total)}
+            {pending > 0 && <span className="tally tally-amber" title="Payment due" />}
+          </dd>
+        </div>
+      )}
+      <div className="status-next">
+        <dt>Next</dt>
+        <dd>
+          <Link to={next.to}>{next.label}</Link>
+        </dd>
+      </div>
+    </dl>
   );
 }
 

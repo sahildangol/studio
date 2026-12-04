@@ -1,0 +1,157 @@
+.job-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.job-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.job-strip {
+  padding: 18px 20px;
+}
+
+.job-pipeline {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.job-rev-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.job-hint {
+  margin-top: 2px;
+}
+
+.job-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.job-step-row {
+  justify-content: space-between;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.job-step-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.job-step-num {
+  width: 20px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.job-step-name {
+  font-weight: 500;
+}
+
+.job-step-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.job-step-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tally-red);
+}
+
+.job-log-box {
+  padding: 16px;
+}
+
+.job-upload-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.job-file-row {
+  justify-content: space-between;
+  padding: 11px 16px;
+}
+
+.job-file-name {
+  font-weight: 500;
+  color: var(--client);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.job-video-player {
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  border: 1px solid var(--rule);
+}
+
+.job-sheet-link {
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  overflow: hidden;
+  background: #fff;
+}
+
+.job-sheet-img {
+  width: 100%;
+  height: auto;
+}
+
+.job-doc-row,
+.job-chat-row {
+  justify-content: space-between;
+  padding: 11px 6px;
+  border-radius: 4px;
+}
+
+.job-doc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.job-doc-title,
+.job-chat-title {
+  font-weight: 500;
+}
+
+.job-chat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .job-pipeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

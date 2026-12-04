@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { api, clientFileUrl, errorMessage } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { fileBasename, parseFrontMatter } from '../format';
+import { paths } from '../paths';
+import './ClientBrandPage.css';
 
 export function ClientBrandPage() {
   const { clientId, detail } = useClientWorkspace();
@@ -51,7 +53,6 @@ export function ClientBrandPage() {
   if (!detail) return null;
 
   const { tokens, files } = detail;
-  const idEnc = encodeURIComponent(clientId);
 
   const brandGuideFiles = (files?.brand ?? []).filter(
     (p) => p !== tokens?.logo?.light && p !== tokens?.logo?.dark,
@@ -62,33 +63,35 @@ export function ClientBrandPage() {
 
   return (
     <div className="stack-lg">
-      <div className="row-between">
+      <header className="page-header">
         <div>
-          <h2 className="section-heading">Brand system</h2>
-          <p className="small muted">
+          <h1 className="page-title">Brand</h1>
+          <p className="page-subtitle">
             Generated from intake answers. Edit intake answers to regenerate.
           </p>
         </div>
-        <Link to={`/clients/${idEnc}/intake`} className="btn btn-primary">
+        <Link to={paths.intake(clientId)} className="btn btn-primary">
           Edit intake answers
         </Link>
-      </div>
+      </header>
 
-      {/* Logos + Palette */}
-      <section className="panel stack-md">
+      <section className="sheet stack-md">
         <div className="section-bar">
-          <h3 className="subsection-heading">Logos and palette</h3>
+          <h2 className="section-heading">Logos and palette</h2>
           {tokens?.theme && (
             <span className="tag">Theme: {tokens.theme}</span>
           )}
         </div>
 
-        <div className="logo-pair">
-          <div className="logo-surface light">
+        <div className="brand-logos">
+          <div className="brand-logo-surface brand-logo-light">
             {tokens?.logo?.light ? (
               <img
                 src={clientFileUrl(clientId, tokens.logo.light)}
                 alt="Light background logo"
+                width={180}
+                height={60}
+                className="brand-logo-img"
               />
             ) : (
               <span className="small muted">No light background logo</span>
@@ -96,11 +99,14 @@ export function ClientBrandPage() {
             <span className="small muted">On light</span>
           </div>
 
-          <div className="logo-surface dark">
+          <div className="brand-logo-surface brand-logo-dark">
             {tokens?.logo?.dark ? (
               <img
                 src={clientFileUrl(clientId, tokens.logo.dark)}
                 alt="Dark background logo"
+                width={180}
+                height={60}
+                className="brand-logo-img"
               />
             ) : (
               <span className="small">No dark background logo</span>
@@ -110,9 +116,9 @@ export function ClientBrandPage() {
         </div>
 
         {tokens?.colors && Object.keys(tokens.colors).length > 0 ? (
-          <div className="swatch-row-grid">
+          <div className="brand-swatches">
             {Object.entries(tokens.colors).map(([name, hex]) => (
-              <div key={name} className="brand-swatch">
+              <div key={name} className="brand-swatch-card">
                 <div
                   className="brand-swatch-chip"
                   style={{ backgroundColor: hex || 'transparent' }}
@@ -129,45 +135,45 @@ export function ClientBrandPage() {
         )}
       </section>
 
-      {/* Typography, Captions, Motion, Placement */}
-      <section className="panel stack-md">
-        <h3 className="subsection-heading">Typography and motion rules</h3>
-        <dl className="kv-table">
-          <div className="kv-table-row">
+      <section className="sheet stack-md">
+        <h2 className="section-heading">Typography and motion</h2>
+        <dl className="kv">
+          <Fragment>
             <dt>Heading font</dt>
             <dd>{tokens?.fonts?.heading || '—'}</dd>
-          </div>
-          <div className="kv-table-row">
+          </Fragment>
+          <Fragment>
             <dt>Body font</dt>
             <dd>{tokens?.fonts?.body || '—'}</dd>
-          </div>
-          <div className="kv-table-row">
+          </Fragment>
+          <Fragment>
             <dt>Caption style</dt>
             <dd>
               {tokens?.captions?.style
                 ? `${tokens.captions.style}${tokens.captions.case ? `, ${tokens.captions.case} case` : ''}`
                 : '—'}
               {tokens?.captions?.activeColor && (
-                <span className="caption-color-inline">
+                <span className="brand-caption-color">
                   <span
-                    className="inline-swatch"
+                    className="swatch"
                     style={{ backgroundColor: tokens.captions.activeColor }}
+                    aria-hidden="true"
                   />
                   <span className="tabular">{tokens.captions.activeColor}</span>
                 </span>
               )}
             </dd>
-          </div>
-          <div className="kv-table-row">
+          </Fragment>
+          <Fragment>
             <dt>Motion energy</dt>
             <dd>{tokens?.motion || '—'}</dd>
-          </div>
-          <div className="kv-table-row">
+          </Fragment>
+          <Fragment>
             <dt>Logo placement</dt>
             <dd>{tokens?.logo?.placement || '—'}</dd>
-          </div>
+          </Fragment>
           {brandGuideFiles.length > 0 && (
-            <div className="kv-table-row">
+            <Fragment>
               <dt>Brand files</dt>
               <dd>
                 <div className="row">
@@ -184,23 +190,22 @@ export function ClientBrandPage() {
                   ))}
                 </div>
               </dd>
-            </div>
+            </Fragment>
           )}
         </dl>
       </section>
 
-      {/* Rendered brand.md and voice.md */}
       {docsError && <div className="error-banner">{docsError}</div>}
 
-      <div className="brand-docs-grid">
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h3 className="subsection-heading">brand.md</h3>
-          </div>
+      <div className="grid-2 brand-docs">
+        <section className="sheet stack-md">
+          <h2 className="section-heading">brand.md</h2>
           {docsLoading ? (
-            <div className="muted">Loading brand guide…</div>
+            <p className="muted" role="status">
+              Loading brand guide…
+            </p>
           ) : parsedBrand ? (
-            <div className="markdown-body measure">
+            <div className="markdown-body">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {parsedBrand.body}
               </ReactMarkdown>
@@ -212,14 +217,14 @@ export function ClientBrandPage() {
           )}
         </section>
 
-        <section className="panel stack-md">
-          <div className="section-bar">
-            <h3 className="subsection-heading">voice.md</h3>
-          </div>
+        <section className="sheet stack-md">
+          <h2 className="section-heading">voice.md</h2>
           {docsLoading ? (
-            <div className="muted">Loading voice guide…</div>
+            <p className="muted" role="status">
+              Loading voice guide…
+            </p>
           ) : parsedVoice ? (
-            <div className="markdown-body measure">
+            <div className="markdown-body">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {parsedVoice.body}
               </ReactMarkdown>

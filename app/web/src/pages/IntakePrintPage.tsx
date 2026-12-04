@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { formatAnswerSummary } from '../format';
+import { paths } from '../paths';
 import type { ClientDetail, IntakeSchema } from '../types';
+import './IntakePrintPage.css';
 
 export function IntakePrintPage() {
   const { id } = useParams<{ id: string }>();
@@ -50,21 +52,11 @@ export function IntakePrintPage() {
     <div className="guide-page">
       <div className="guide-toolbar no-print">
         <div className="row">
-          <Link
-            to={
-              clientId
-                ? `/clients/${encodeURIComponent(clientId)}/intake`
-                : '/'
-            }
-            className="btn"
-          >
+          <Link to={clientId ? paths.intake(clientId) : '/'} className="btn">
             Back
           </Link>
           {clientId && (
-            <Link
-              to={`/clients/${encodeURIComponent(clientId)}`}
-              className="btn"
-            >
+            <Link to={paths.client(clientId)} className="btn">
               Client overview
             </Link>
           )}
@@ -81,11 +73,13 @@ export function IntakePrintPage() {
       {error && <div className="error-banner">{error}</div>}
 
       {loading ? (
-        <div className="muted">Loading conversation guide…</div>
+        <p className="muted" role="status">
+          Loading conversation guide…
+        </p>
       ) : schema ? (
-        <article className="guide-sheet">
+        <article className="sheet guide-sheet">
           <header className="guide-header">
-            <h1 className="guide-title">
+            <h1 className="page-title">
               {detail
                 ? `${detail.client.name}: onboarding conversation`
                 : 'Client onboarding conversation guide'}
@@ -99,10 +93,10 @@ export function IntakePrintPage() {
           <div className="guide-sections">
             {askSections.map((sec, idx) => (
               <section key={sec.id} className="guide-section">
-                <h2 className="guide-section-title tabular">
+                <h2 className="section-heading tabular">
                   {idx + 1}. {sec.title}
                 </h2>
-                <p className="guide-section-why">{sec.why}</p>
+                <p className="guide-section-why small">{sec.why}</p>
 
                 <ul className="guide-question-list">
                   {sec.askFields.map((field) => {
@@ -111,11 +105,9 @@ export function IntakePrintPage() {
                     );
                     return (
                       <li key={field.id} className="guide-question-item">
-                        <div className="guide-question-text">
-                          {field.ask || field.label}
-                        </div>
+                        <div>{field.ask || field.label}</div>
                         {existing && (
-                          <div className="guide-known-note">
+                          <div className="guide-known-note small">
                             Known: {existing}
                           </div>
                         )}
@@ -128,7 +120,7 @@ export function IntakePrintPage() {
           </div>
         </article>
       ) : (
-        <div className="muted">No intake schema found.</div>
+        <p className="muted">No intake schema found.</p>
       )}
     </div>
   );

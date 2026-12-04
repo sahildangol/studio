@@ -1,0 +1,43 @@
+/* Client Memory page */
+
+.memory-row {
+  display: grid;
+  grid-template-columns: minmax(125px, max-content) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 16px;
+}
+
+.memory-date {
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.memory-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.memory-title {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.memory-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .memory-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+
+  .memory-date {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}

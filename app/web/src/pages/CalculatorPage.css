@@ -1,0 +1,131 @@
+/* Calculator page */
+
+.calc-split {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .calc-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.calc-align-end {
+  align-items: end;
+}
+
+.calc-quote-card {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calc-quote-card:first-child {
+  padding-top: 4px;
+}
+
+.calc-quote-card:last-child {
+  padding-bottom: 4px;
+}
+
+.calc-quote-price {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.calc-quote-meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.calc-quote-lines {
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-control);
+  background: var(--surround);
+  padding: 2px 12px;
+}
+
+.calc-quote-line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.calc-quote-includes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.calc-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .calc-payment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.calc-payment-card {
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-control);
+  padding: 10px 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calc-payment-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calc-payment-part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.calc-quote-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.calc-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-extra-amount {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.calc-band-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-soft);
+}
