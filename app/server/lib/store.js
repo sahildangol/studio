@@ -93,6 +93,19 @@ export function createClient(name) {
   return clientDetail(id);
 }
 
+// Soft delete: the whole client folder moves to .trash/clients/<id>-<stamp> (client data isn't in git, so keep a way back).
+export const TRASH = path.join(STUDIO, ".trash", "clients");
+export function deleteClient(id, confirmName, beforeMove = () => {}) {
+  const dir = clientDir(id);
+  const c = readJSON(path.join(dir, "client.json"));
+  if (String(confirmName || "").trim() !== String(c.name).trim()) throw new HttpError(400, "type the client's name exactly to delete");
+  beforeMove();
+  fs.mkdirSync(TRASH, { recursive: true });
+  const to = path.join(TRASH, `${id}-${now().replace(/[:.]/g, "-")}`);
+  fs.renameSync(dir, to);
+  return { ok: true, id, trashedTo: path.relative(STUDIO, to) };
+}
+
 export function clientDetail(id) {
   const dir = clientDir(id);
   const files = {};
@@ -268,7 +281,7 @@ export function getBilling(id, m) {
   const p = PRICING(), price = c.plan?.price || 0;
   const opt = p.payment[c.plan?.payment] || p.payment.half;
   const tier = c.plan?.tier ? c.plan.tier[0].toUpperCase() + c.plan.tier.slice(1) : "";
-  const label = [c.plan?.track === "full" ? "Full Service" : c.plan?.track === "edit" ? "Edit Only" : "", tier].join(" ").trim();
+  const label = [c.plan?.track === "full" ? "Full Service" : c.plan?.track === "edit" ? "Pro Edit" : "", tier].join(" ").trim();
   const payments = price ? opt.split.map((s, i, a) => ({ label: `${s.label} ${s.pct}%`,
     amount: i === a.length - 1 ? price - a.slice(0, -1).reduce((t, x) => t + Math.round((price * x.pct) / 100), 0) : Math.round((price * s.pct) / 100),
     status: "pending", paidAt: null, method: "" })) : [];
@@ -318,7 +331,7 @@ export function status(id) {
   const idx = readJSON(path.join(dir, "index.json"), { entries: [] }).entries;
   const last = idx.slice(-5).reverse();
   const plan = c.plan || {};
-  const planLabel = plan.tier ? `${plan.track === "full" ? "Full" : plan.track === "edit" ? "Edit" : ""} ${plan.tier[0].toUpperCase()}${plan.tier.slice(1)}`.trim() : "no plan";
+  const planLabel = plan.tier ? `${plan.track === "full" ? "Full" : plan.track === "edit" ? "Pro" : ""} ${plan.tier[0].toUpperCase()}${plan.tier.slice(1)}`.trim() : "no plan";
   const payText = !pays.length ? "no billing this month"
     : pays.map((p) => `${p.label.replace(/\s*\d+%$/, "")} ${p.status === "paid" ? "paid" : "due"}`).join(", ");
   const lastTitle = idx.filter((e) => e.type !== "chat").slice(-1)[0]?.title;

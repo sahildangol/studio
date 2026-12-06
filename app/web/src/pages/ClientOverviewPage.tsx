@@ -3,9 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage, startBrandExtractChat } from '../api';
 import { useClientWorkspace } from '../components/ClientWorkspaceShell';
 import { TimelineStrip, isWaitingStage } from '../components/TimelineStrip';
+import { DeleteClientSection } from '../components/DeleteClientSection';
 import {
   capitalizeWord,
   currentMonth,
+  customPlanPrice,
+  topPackageReels,
   formatAnswerSummary,
   formatClientStage,
   formatJobStage,
@@ -137,13 +140,10 @@ export function ClientOverviewPage() {
       setPlanReels(String(pkg.reels));
       setPlanPrice(String(pkg[track]));
     } else if (tier === 'custom') {
-      // Custom = more reels than the basis package (Premium), each at its per-reel rate, rounded up (pricing.json).
-      const basis = pricing.packages[pricing.custom.basis];
-      if (!basis) return;
-      const reels = Math.max(Number(planReels) || 0, basis.reels + 1);
-      const raw = Math.round((reels * basis[track]) / basis.reels);
+      // Custom = more reels than the biggest package, at the tiered custom rate (pricing.json custom).
+      const reels = Math.max(Number(planReels) || 0, topPackageReels(pricing) + 1);
       setPlanReels(String(reels));
-      setPlanPrice(String(Math.ceil(raw / pricing.roundTo) * pricing.roundTo));
+      setPlanPrice(String(customPlanPrice(pricing, track, reels)));
     }
   }
 
@@ -378,7 +378,7 @@ export function ClientOverviewPage() {
             </dl>
           </section>
 
-          <section className="sheet stack-md">
+          <section className="sheet stack-md tone-amber">
             <h2 className="section-heading">Notes</h2>
             <form onSubmit={handleSaveNotes} className="stack-md">
               <div className="field">
@@ -412,7 +412,7 @@ export function ClientOverviewPage() {
 
         {/* Right column: Profile completeness + Plan/usage & Stage */}
         <div className="stack-lg">
-          <section className="sheet stack-md">
+          <section className="sheet stack-md tone-teal">
             <div className="section-bar">
               <h2 className="section-heading">Profile completeness</h2>
               <span className="tabular">
@@ -502,7 +502,7 @@ export function ClientOverviewPage() {
             )}
           </section>
 
-          <section className="sheet stack-md">
+          <section className="sheet stack-md tone-violet">
             <h2 className="section-heading">Stage and plan</h2>
 
             <div className="overview-usage stack-sm">
@@ -581,7 +581,7 @@ export function ClientOverviewPage() {
                     <option value="">Select…</option>
                     {PLAN_TRACKS.map((t) => (
                       <option key={t} value={t}>
-                        {t === 'edit' ? 'Edit only' : 'Full service'}
+                        {t === 'edit' ? 'Pro Edit' : 'Full Service'}
                       </option>
                     ))}
                   </select>
@@ -734,7 +734,7 @@ export function ClientOverviewPage() {
       </section>
 
       {/* Full-width Payments */}
-      <section className="sheet stack-md">
+      <section className="sheet stack-md tone-green">
         <div className="section-bar">
           <div>
             <h2 className="section-heading">Payments</h2>
@@ -860,6 +860,8 @@ export function ClientOverviewPage() {
           </div>
         )}
       </section>
+
+      <DeleteClientSection clientId={client.id} clientName={client.name} />
     </div>
   );
 }

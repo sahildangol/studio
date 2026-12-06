@@ -114,7 +114,7 @@ export function TodayPage() {
             Loading studio overview…
           </p>
         ) : overview && totalClients === 0 ? (
-          <section className="sheet stack-md">
+          <section className="sheet stack-md tone-blue">
             <h2 className="section-heading">Add your first client</h2>
             <p className="muted measure">
               Start a client workspace to capture their brand intake, track
@@ -147,7 +147,7 @@ export function TodayPage() {
         ) : overview ? (
           <>
             <div className="today-top">
-              <section className="sheet stack-md">
+              <section className="sheet stack-md tone-green">
                 <div className="section-bar">
                   <h2 className="section-heading">Money this month</h2>
                   <span className="small muted tabular">
@@ -170,7 +170,7 @@ export function TodayPage() {
                       />
                       Paid
                     </span>
-                    <span className="figure tabular">
+                    <span className="figure tabular today-paid">
                       {formatRs(money.paid)}
                     </span>
                   </div>
@@ -182,7 +182,7 @@ export function TodayPage() {
                       />
                       Pending
                     </span>
-                    <span className="figure tabular">
+                    <span className="figure tabular today-pending">
                       {formatRs(money.pending)}
                     </span>
                   </div>
@@ -222,7 +222,7 @@ export function TodayPage() {
                 </div>
               </section>
 
-              <section className="sheet stack-md">
+              <section className="sheet stack-md tone-amber">
                 <div className="section-bar">
                   <h2 className="section-heading">Payments due</h2>
                   <span className="small muted tabular">{due.length}</span>
@@ -270,7 +270,7 @@ export function TodayPage() {
               </section>
             </div>
 
-            <section className="sheet stack-md">
+            <section className="sheet stack-md tone-blue">
               <div className="section-bar">
                 <h2 className="section-heading">In production</h2>
                 <span className="small muted tabular">
@@ -328,7 +328,7 @@ export function TodayPage() {
             </section>
 
             <div className="grid-2">
-              <section className="sheet stack-md">
+              <section className="sheet stack-md tone-violet">
                 <h2 className="section-heading">Recent activity</h2>
                 {recent.length === 0 ? (
                   <p className="muted">No recent entries recorded.</p>
@@ -355,7 +355,7 @@ export function TodayPage() {
                 )}
               </section>
 
-              <section className="sheet stack-md">
+              <section className="sheet stack-md tone-teal">
                 <div className="section-bar">
                   <h2 className="section-heading">Clients by stage</h2>
                   <span className="small muted tabular">

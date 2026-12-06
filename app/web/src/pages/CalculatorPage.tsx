@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../api';
 import { AppShell } from '../components/AppShell';
-import { buildWhatsappQuoteText, capitalizeWord, formatRs } from '../format';
+import { buildWhatsappQuoteText, capitalizeWord, formatRs, topPackageReels } from '../format';
 import type { PlanTrack, PricingConfig, QuoteOption, QuoteResponse } from '../types';
 import './CalculatorPage.css';
 
@@ -41,7 +41,8 @@ function NumberField({
 
 function PriceTable({ pricing }: { pricing: PricingConfig }) {
   const tiers = Object.entries(pricing.packages);
-  const basis = pricing.packages[pricing.custom.basis];
+  const top = topPackageReels(pricing);
+  const [t1, t2] = pricing.custom.tiers;
   const perReel = (price: number, reels: number) => formatRs(price / reels);
 
   return (
@@ -53,7 +54,7 @@ function PriceTable({ pricing }: { pricing: PricingConfig }) {
             <tr>
               <th>Plan</th>
               <th className="num">Reels a month</th>
-              <th className="num">Edit only</th>
+              <th className="num">Pro Edit</th>
               <th className="num calc-per-reel">per reel</th>
               <th className="num">Full service</th>
               <th className="num calc-per-reel">per reel</th>
@@ -95,12 +96,12 @@ function PriceTable({ pricing }: { pricing: PricingConfig }) {
             ))}
             <tr>
               <td>Custom</td>
-              <td className="num tabular">More than {basis.reels}</td>
+              <td className="num tabular">More than {top}</td>
               <td className="num tabular muted">reels × rate</td>
-              <td className="num tabular">{perReel(basis.edit, basis.reels)}</td>
+              <td className="num tabular">{formatRs(t1.edit)} / {formatRs(t2.edit)}</td>
               <td className="num tabular muted">reels × rate</td>
-              <td className="num tabular">{perReel(basis.full, basis.reels)}</td>
-              <td className="small">Same as {capitalizeWord(pricing.custom.basis)}</td>
+              <td className="num tabular">{formatRs(t1.full)} / {formatRs(t2.full)}</td>
+              <td className="small">{t1.upTo! + 1}+ reels cheaper; Full adds {formatRs(pricing.custom.graphicPost)} per graphic post</td>
             </tr>
           </tbody>
         </table>
@@ -117,8 +118,9 @@ function PriceTable({ pricing }: { pricing: PricingConfig }) {
         <dd>+{pricing.priorityPct}% of the per-reel price, per priority reel</dd>
         <dt>Custom</dt>
         <dd>
-          Every reel at the {capitalizeWord(pricing.custom.basis)} per-reel rate, total rounded up to the
-          next {formatRs(pricing.roundTo)}
+          {formatRs(t1.edit)} (Pro) / {formatRs(t1.full)} (Full) per reel up to {t1.upTo}, then {formatRs(t2.edit)} /{' '}
+          {formatRs(t2.full)}; Full Service adds 1 graphic post per 2 reels at {formatRs(pricing.custom.graphicPost)}; total
+          rounded up to the next {formatRs(pricing.roundTo)}
         </dd>
         <dt>Payment</dt>
         <dd>
@@ -292,7 +294,7 @@ export function CalculatorPage() {
                       Full service
                     </button>
                     <button type="button" aria-pressed={track === 'edit'} onClick={() => setTrack('edit')}>
-                      Edit only
+                      Pro Edit
                     </button>
                   </div>
                   <span className="small muted">

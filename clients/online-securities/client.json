@@ -2,8 +2,8 @@
   "id": "online-securities",
   "name": "Online Securities",
   "createdAt": "2026-12-04T06:30:28.235Z",
-  "updatedAt": "2026-12-04T06:30:28.235Z",
-  "stage": "lead",
+  "updatedAt": "2026-12-06T02:47:28.000Z",
+  "stage": "proposal",
   "plan": {
     "track": null,
     "tier": null,
@@ -12,12 +12,12 @@
     "payment": "half",
     "startedAt": null
   },
-  "industry": null,
-  "language": null,
+  "industry": "Stock broker (finance)",
+  "language": "Nepali",
   "platforms": [],
   "presenter": null,
   "approver": null,
   "approverContact": null,
   "driveFolder": null,
-  "notes": ""
+  "notes": "Prospect, not a client. Proposal sent 2026-12-06 (Rs 40,000/month custom bundle); no response yet."
 }

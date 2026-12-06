@@ -191,6 +191,16 @@ export function openCounts() {
   const v = [...live.values()];
   return { openChats: v.filter((x) => x.child).length, busyChats: v.filter((x) => x.busy).length, maxChats: MAX_OPEN };
 }
+/** Stop every live chat of a client and forget its chats (before the client folder is moved away). */
+export function closeClient(clientId) {
+  for (const [chatId, c] of Object.entries(chatIndex)) {
+    if (c !== clientId) continue;
+    const l = live.get(chatId);
+    if (l) { kill(chatId, "client deleted"); for (const res of l.subs) { try { res.end(); } catch {} } live.delete(chatId); }
+    delete chatIndex[chatId];
+  }
+  writeJSON(chatIndexFile, chatIndex);
+}
 export function shutdown() { for (const id of live.keys()) kill(id, "server stopped"); }
 
 // ---------- process handling ----------

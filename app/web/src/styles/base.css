@@ -1,13 +1,14 @@
 /* Studio v3 — grading suite. Tokens + shared primitives. See app/web/DESIGN.md */
 
 :root {
-  --surround: #e3e4e6;
-  --sheet: #f8f8f9;
-  --ink: #1b1c1f;
-  --muted: #5e626a;
-  --rule: #cdd0d4;
-  --rule-soft: #dfe1e4;
-  --hover: #d8dadd;
+  --canvas: #ffffff;
+  --surround: #f6f6f7;
+  --sheet: #ffffff;
+  --ink: #17181b;
+  --muted: #6b6f77;
+  --rule: #e5e6e9;
+  --rule-soft: #eff0f2;
+  --hover: #efeff1;
   --accent: #3b4cca;
   --accent-fg: #ffffff;
   --client: var(--accent);
@@ -19,7 +20,17 @@
   --amber-soft: #f6ecd6;
   --green-soft: #dcefe3;
 
-  --font: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif;
+  --tone-blue: #3b5bdb;
+  --tone-green: #2b8a3e;
+  --tone-amber: #e8890c;
+  --tone-violet: #7048e8;
+  --tone-teal: #0c8599;
+  --tone-rose: #d6336c;
+  --blue-soft: #e7edff;
+  --violet-soft: #efeafe;
+  --grey-soft: #eef0f2;
+
+  --font: 'Inter Variable', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --r-control: 6px;
   --r-sheet: 10px;
@@ -46,11 +57,13 @@ html {
 
 body {
   margin: 0;
-  background: var(--surround);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -128,7 +141,7 @@ button {
   color: var(--muted);
 }
 .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .tabular,
 .num {
@@ -159,24 +172,24 @@ button {
 }
 
 .page-title {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .page-subtitle {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 .section-heading {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
 }
 .subsection-heading {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .figure {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -187,10 +200,10 @@ button {
 .page {
   width: 100%;
   max-width: 1160px;
-  padding: 28px 36px 72px;
+  padding: 36px 48px 80px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 36px;
 }
 .page-header {
   display: flex;
@@ -238,7 +251,7 @@ button {
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 28px 40px;
 }
 @media (max-width: 860px) {
   .grid-2,
@@ -250,11 +263,41 @@ button {
 /* ---------- Surfaces ---------- */
 .sheet,
 .panel {
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-sheet);
-  padding: 20px 22px;
+  --tone: var(--client);
+  background: linear-gradient(var(--tone), var(--tone)) top left / 36px 2px no-repeat;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 20px 0 0;
   min-width: 0;
+}
+.sheet .sheet,
+.sheet .panel {
+  background: none;
+}
+/* Colour a section by topic: <section class="sheet tone-green"> */
+.tone-blue { --tone: var(--tone-blue); }
+.tone-green { --tone: var(--tone-green); }
+.tone-amber { --tone: var(--tone-amber); }
+.tone-violet { --tone: var(--tone-violet); }
+.tone-teal { --tone: var(--tone-teal); }
+.tone-rose { --tone: var(--tone-rose); }
+.sheet > .section-heading::before,
+.sheet > .section-bar .section-heading::before,
+.panel > .section-heading::before,
+.panel > .section-bar .section-heading::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 2px;
+  background: var(--tone);
+  vertical-align: 0.12em;
+}
+.sheet .sheet,
+.sheet .panel {
+  border-top-color: var(--rule-soft);
 }
 .sheet-flush {
   background: var(--sheet);
@@ -288,7 +331,7 @@ button {
   border-radius: var(--r-control);
   background: var(--sheet);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
@@ -301,7 +344,7 @@ button {
 }
 .btn:hover {
   background: #fff;
-  border-color: #b6b9bf;
+  border-color: #c9ccd1;
 }
 .btn:disabled,
 .btn[aria-disabled='true'] {
@@ -331,10 +374,27 @@ button {
 .btn-danger:hover {
   border-color: var(--tally-red);
 }
+.btn-danger-solid {
+  background: var(--tally-red);
+  border-color: var(--tally-red);
+  color: #fff;
+}
+.btn-danger-solid:hover {
+  background: color-mix(in srgb, var(--tally-red) 88%, #000);
+  border-color: color-mix(in srgb, var(--tally-red) 88%, #000);
+}
+.delete-client {
+  margin-top: 24px;
+}
+.delete-client-form .input {
+  flex: 1;
+  min-width: 200px;
+  max-width: 340px;
+}
 .btn-sm {
   min-height: 28px;
   padding: 3px 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .text-btn {
   padding: 0;
@@ -363,13 +423,13 @@ button {
   border-radius: var(--r-control);
   background: #fff;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   transition: border-color 120ms ease;
 }
 .input:hover,
 .select:hover,
 .textarea:hover {
-  border-color: #b6b9bf;
+  border-color: #c9ccd1;
 }
 .input:focus-visible,
 .select:focus-visible,
@@ -387,7 +447,7 @@ button {
 .select-sm {
   min-height: 30px;
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .select {
   appearance: none;
@@ -402,7 +462,7 @@ button {
 }
 .label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -433,7 +493,7 @@ input[type='radio'] {
   background: transparent;
   padding: 4px 12px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
   cursor: pointer;
@@ -455,7 +515,7 @@ input[type='radio'] {
 .subtab {
   position: relative;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
@@ -516,11 +576,11 @@ a.ruled-row:hover {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 .table th {
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
   padding: 8px 10px;
@@ -543,7 +603,7 @@ a.ruled-row:hover {
   display: grid;
   grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
   gap: 8px 20px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .kv > dt {
   color: var(--muted);
@@ -561,7 +621,7 @@ a.ruled-row:hover {
   border-radius: 999px;
   border: 1px solid var(--rule);
   background: var(--sheet);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
@@ -647,7 +707,7 @@ a.ruled-row:hover {
 .success-banner {
   padding: 10px 14px;
   border-radius: var(--r-control);
-  font-size: 14px;
+  font-size: 15px;
   border-left: 3px solid;
 }
 .error-banner {
@@ -676,7 +736,7 @@ a.ruled-row:hover {
 
 /* ---------- Content ---------- */
 .markdown-body {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   max-width: 72ch;
   overflow-wrap: anywhere;
@@ -690,13 +750,13 @@ a.ruled-row:hover {
   margin-top: 1.4em;
 }
 .markdown-body h1 {
-  font-size: 22px;
+  font-size: 25px;
 }
 .markdown-body h2 {
-  font-size: 18px;
+  font-size: 20px;
 }
 .markdown-body h3 {
-  font-size: 16px;
+  font-size: 17px;
 }
 .markdown-body ul,
 .markdown-body ol {
@@ -721,7 +781,7 @@ a.ruled-row:hover {
 }
 .markdown-body table {
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
   display: block;
   overflow-x: auto;
 }
@@ -740,7 +800,7 @@ a.ruled-row:hover {
 
 .log-viewer {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.55;
   background: var(--ink);
   color: #e7e8ea;

@@ -1,5 +1,20 @@
 {
   "entries": [
-    { "at": "2026-12-04T09:00:00.000Z", "type": "note", "id": "notes", "jobId": null, "title": "Meeting prep, questions and running notes", "path": "notes.md" }
+    {
+      "at": "2026-12-04T09:00:00.000Z",
+      "type": "note",
+      "id": "notes",
+      "jobId": null,
+      "title": "Deal notes: proposal sent, awaiting response",
+      "path": "notes.md"
+    },
+    {
+      "at": "2026-12-06T02:47:28.000Z",
+      "type": "note",
+      "id": "proposal-sent",
+      "jobId": null,
+      "title": "Proposal sent 2026-12-06 (Rs 40,000/month), no response yet",
+      "path": "notes.md"
+    }
   ]
 }

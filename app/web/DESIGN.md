@@ -8,18 +8,20 @@ Colourists judge colour against a neutral grey surround so it reads true. In thi
 ## Tokens (`src/styles/base.css`)
 | Token | Hex | Use |
 |---|---|---|
-| `--surround` | `#E3E4E6` | app background, sidebar |
-| `--sheet` | `#F8F8F9` | work surfaces (`.sheet`, tables, inputs) |
-| `--ink` | `#1B1C1F` | text |
-| `--muted` | `#5E626A` | secondary text |
-| `--rule` | `#CDD0D4` | borders, dividers |
+| `--canvas` | `#FFFFFF` | main page background |
+| `--surround` | `#F6F6F7` | sidebar, subtle fills (segmented track, code) |
+| `--sheet` | `#FFFFFF` | inputs, buttons, bordered tables (`.sheet-flush`) |
+| `--ink` | `#17181B` | text |
+| `--muted` | `#6B6F77` | secondary text |
+| `--rule` | `#E5E6E9` | hairline borders, dividers |
 | `--accent` | `#3B4CCA` | studio accent; inside a client it becomes `--client` |
 | `--tally-red` | `#D6342C` | working now, overdue, errors |
 | `--tally-amber` | `#D99A1E` | waiting on the client: approval, revision, payment due |
 | `--tally-green` | `#22894F` | done, paid, delivered |
 
-Type: IBM Plex Sans + IBM Plex Sans Devanagari (one family for English and Nepali). Plex Mono only in log viewers. Scale 13 / 15 (body) / 18 / 24 / 32. `.tabular` on money, counts, minutes, dates.
-Radius: 6px controls, 10px sheets. No shadows (except the palette overlay), no gradients.
+Topic colours: add `tone-blue|green|amber|violet|teal|rose` to a `.sheet` to colour its heading marker and top accent (default: the client colour). Money = green, payments = amber, production = blue, activity = violet, stages = teal, danger = rose. Sidebar and client status line are tinted with the client colour.
+Type: Inter Variable for Latin, Noto Sans Devanagari for Nepali. Plex Mono only in log viewers. Scale 14 / 16 (body) / 20 / 28 / 36. `.tabular` on money, counts, minutes, dates.
+Clean-white update (Dec 2026): white canvas, light sidebar, `.sheet` is no longer a box, just a section with a top hairline. Radius: 6px controls, 10px for `.sheet-flush`. No shadows (except the palette overlay), no gradients.
 Copy: sentence case, plain verbs, no ALL-CAPS, no `A · B · C`, no arrows on buttons.
 
 ## Structure

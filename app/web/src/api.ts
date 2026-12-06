@@ -113,6 +113,13 @@ export const api = {
     });
   },
 
+  deleteClient(id: string, confirmName: string): Promise<{ ok: boolean; trashedTo: string }> {
+    return requestJson<{ ok: boolean; trashedTo: string }>(`/api/clients/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ confirmName }),
+    });
+  },
+
   getClient(id: string): Promise<ClientDetail> {
     return requestJson<ClientDetail>(`/api/clients/${encodeURIComponent(id)}`);
   },

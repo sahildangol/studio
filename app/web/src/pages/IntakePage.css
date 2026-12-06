@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -92,7 +92,7 @@
   border: 0;
   background: transparent;
   padding: 3px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--client);
   cursor: pointer;
 }
@@ -125,13 +125,13 @@
 }
 
 .intake-ask-big {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .intake-label-small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -150,7 +150,7 @@
   border: 1px solid var(--rule);
   border-radius: var(--r-control);
   background: #fff;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -224,7 +224,7 @@
 
 .intake-studio-summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
 }

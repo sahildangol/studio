@@ -8,12 +8,12 @@ All dates ISO-8601. Money in NPR (integers). Months as `YYYY-MM`.
 { "id": "online-securities", "name": "Online Securities", "createdAt": "...", "updatedAt": "...",
   "stage": "lead | free-edit | proposal | active | paused | ended",
   "plan": { "track": "edit | full", "tier": "basic | standard | premium | custom | single",
-            "reels": 8, "price": 20000, "payment": "full | half", "startedAt": "2026-12-05" },
+            "reels": 8, "price": 22000, "payment": "full | half", "startedAt": "2026-12-05" },
   "industry": "...", "language": "...", "platforms": [], "presenter": "...",
   "approver": "...", "approverContact": "...", "driveFolder": "...", "notes": "" }
 ```
-`plan.reels/price` are filled from `pricing.json` when tier is set; custom is typed in. Limits count reels: a video up to
-90 s = 1 reel, up to 3 min = 2 (from the client PDF). `payment`: `full` = 100% upfront, `half` = 50% upfront + 50% midway.
+`plan.reels/price` are filled from `pricing.json` when tier is set (track `edit` = Pro Edit, `full` = Full Service); custom is typed in. Limits count reels: a video up to
+90 s = 1 reel, up to 3 min = 2 (from the client PDF). `payment`: `full` = 100% upfront, `half` = 50% at start + 50% mid-month.
 
 ## clients/<id>/intake.json — table `intake_answers`
 `{ "updatedAt": "...", "answers": { "<field id from schema/intake.json>": value } }`. Fields have `source`: ask / find / studio
@@ -32,10 +32,10 @@ Job folder also holds `input/`, `work/`, `output/` (owned by the engine).
 
 ## clients/<id>/billing/<YYYY-MM>.json — table `billing`
 ```json
-{ "month": "2026-12", "package": "Full Standard", "price": 20000,
-  "paymentOption": "50% upfront + 50% midway",
-  "payments": [ { "label": "Upfront 50%", "amount": 10000, "status": "pending | paid", "paidAt": null, "method": "" },
-                { "label": "Midway 50%",  "amount": 10000, "status": "pending", "paidAt": null, "method": "" } ],
+{ "month": "2026-12", "package": "Full Standard", "price": 22000,
+  "paymentOption": "50% at start + 50% mid-month",
+  "payments": [ { "label": "At start 50%", "amount": 11000, "status": "pending | paid", "paidAt": null, "method": "" },
+                { "label": "Mid-month 50%", "amount": 11000, "status": "pending", "paidAt": null, "method": "" } ],
   "notes": "" }
 ```
 

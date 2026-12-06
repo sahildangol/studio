@@ -1,20 +1,107 @@
 {
-  "source": "Client PDF ~/buisness/pitch/pricing-plan.html (the source of truth). Custom per-reel rates are internal (packages.md).",
+  "source": "Client PDF ~/buisness/pitch/pricing-plan.html (source of truth, resynced 2026-12-06). Tracks: edit = Pro Edit, full = Full Service. Custom per-reel rates are internal (packages.md).",
   "currency": "NPR",
-  "reel": { "unitSeconds": 90, "maxSeconds": 180, "longUnits": 2, "note": "Up to 90 sec = 1 reel; up to 3 min = 2 reels" },
+  "reel": {
+    "unitSeconds": 90,
+    "maxSeconds": 180,
+    "longUnits": 2,
+    "note": "Up to 90 sec = 1 reel; up to 3 min = 2 reels"
+  },
   "revisionsIncluded": 2,
   "extraRevision": 500,
   "priorityPct": 30,
-  "roundTo": 2500,
+  "roundTo": 500,
   "payment": {
-    "full": { "label": "100% upfront", "split": [ { "label": "Upfront", "pct": 100 } ] },
-    "half": { "label": "50% upfront + 50% midway", "split": [ { "label": "Upfront", "pct": 50 }, { "label": "Midway", "pct": 50 } ] }
+    "full": {
+      "label": "100% upfront",
+      "split": [
+        {
+          "label": "Upfront",
+          "pct": 100
+        }
+      ]
+    },
+    "half": {
+      "label": "50% at start + 50% mid-month",
+      "split": [
+        {
+          "label": "At start",
+          "pct": 50
+        },
+        {
+          "label": "Mid-month",
+          "pct": 50
+        }
+      ]
+    }
   },
   "packages": {
-    "basic":    { "reels": 4,  "edit": 7500,  "full": 12500, "extras": { "edit": [], "full": [] } },
-    "standard": { "reels": 8,  "edit": 12500, "full": 20000, "extras": { "edit": [], "full": ["Content calendar"] } },
-    "premium":  { "reels": 12, "edit": 17500, "full": 27500, "extras": { "edit": ["Priority queue"], "full": ["Content calendar", "Priority queue"] } }
+    "basic": {
+      "reels": 4,
+      "edit": 7500,
+      "full": 13500,
+      "extras": {
+        "edit": [],
+        "full": [
+          "Content plan & calendar",
+          "2 static graphic posts"
+        ]
+      }
+    },
+    "standard": {
+      "reels": 8,
+      "edit": 12500,
+      "full": 22000,
+      "extras": {
+        "edit": [],
+        "full": [
+          "Content plan & calendar",
+          "4 static graphic posts",
+          "Monthly topic call"
+        ]
+      }
+    },
+    "premium": {
+      "reels": 12,
+      "edit": 17500,
+      "full": 30500,
+      "extras": {
+        "edit": [
+          "Priority queue"
+        ],
+        "full": [
+          "Content plan & calendar",
+          "6 static graphic posts",
+          "Monthly topic call",
+          "Priority queue"
+        ]
+      }
+    }
   },
-  "single": { "edit": 2200, "full": 3500 },
-  "custom": { "basis": "premium", "note": "More than 12 reels a month: every reel at the Premium per-reel rate (Premium price / 12 reels), total rounded up to the roundTo step." }
+  "single": {
+    "edit": 2200,
+    "full": 3500
+  },
+  "custom": {
+    "tiers": [
+      {
+        "upTo": 24,
+        "edit": 1400,
+        "full": 2200
+      },
+      {
+        "upTo": null,
+        "edit": 1350,
+        "full": 2100
+      }
+    ],
+    "graphicPost": 500,
+    "graphicsPerReel": 0.5,
+    "note": "More than 12 reels a month (internal, packages.md): Pro Rs 1,400/reel for 13–24, 1,350 for 25+; Full Rs 2,200 / 2,100 plus Rs 500 per static graphic post (1 post per 2 reels, as in the packages). Total rounded up to roundTo. PDF shows only \"Let's talk\"."
+  },
+  "brandSetup": {
+    "price": 0,
+    "note": "Free for founding clients; Rs 2,500 only in custom deals"
+  },
+  "noticeDays": 7
 }

@@ -1,36 +1,23 @@
 # Online Securities: notes
 
-Broker no. 49 · contact: **Milan Rai, COO** · first meeting Thu 4 Dec 2026, 4 PM, in person.
-Full prep: `~/business/outreach/2026-12-04-online-securities-meeting.md`.
+**Stage: proposal sent, not a client.** Sent Sat 6 Dec 2026, no response yet. Follow up Thu 11 Dec (decision + kickoff date).
+Broker no. 49 · contact: **Milan Rai, COO** · met in person Thu 4 Dec 2026.
+Meeting notes and timeline: `~/buisness/outreach/2026-12-04-online-securities-meeting.md`.
+Proposal: `~/buisness/pitch/online-securities/proposal.md` (source) → `online_securities_proposal.pdf`.
 
-## Background
-- Came in via the free-reel email (pricing PDF attached); Milan phoned himself and asked to meet.
-- He said a dedicated branding hire "may be a tough choice", so we're competing with a salaried hire and he's seen the prices.
-- Brokers earn commission per trade → goals are new accounts, TMS sign-ups, active traders.
-- Content (2 Dec): "NEPSE for Beginners" Ep 1 38.6K → Ep 2 12.3K views; margin explainer 20.3K; greetings/memes 150–800.
-- Social Media Manager shows as *past* on LinkedIn (don't mention it).
-- SEBON-regulated: facts and claims need an approver.
+## What we proposed (custom bundle, not a standard plan)
+- Rs 40,000/month: ~22 daily market summaries (Mon–Fri, recording by 5 PM → delivered by 8 PM → they post 9 PM)
+  + 8 educational videos (research + script + edit) + 4 graphic posts. Founding price, first 5 clients.
+- Monthly plan (brand setup Rs 2,500) or 3-month plan (setup free, price fixed). Prices net, exclusive of taxes.
+- Negotiation-only fallbacks are listed in proposal.md (not in the PDF).
 
-## Questions to ask (SPIN)
-1. Who made the content before, and who's on camera now?
-2. Main goal: new accounts, TMS sign-ups, app downloads, or trust?
-3. Why did the beginner series slow down after Ep 2?
-4. What would 8–12 good explainers a month be worth to you in new accounts?
-5. Who approves facts and claims before a video goes out?
-6. How many videos a month? What budget was set aside for the hire?
+## What they said (4 Dec)
+- Content hire leaving; agencies too expensive. Main fear: consistency; wants hands-off.
+- SEBON-regulated: they give final approval on every script and number.
+- Their "NEPSE for Beginners" Ep 1 (38.6K) was made by them: never present it as our work.
 
-## Collect before leaving
-- [ ] Who sends footage
-- [ ] Logo + brand colours
-- [ ] WhatsApp contact
-- [ ] Decision date
-- [ ] Free test edit: topic + when footage arrives
-
-## Offer
-- Recommend Full Service Standard, Rs 20,000/month, 8 reels, as a 1-month pilot. Up: Premium Rs 27,500 (12). Down: Basic Rs 12,500 (4). Cut scope, never price.
-- Payment as in the PDF: 100% upfront, or 50% upfront + 50% midway.
-- Extra scope (posting, statics, ads, logo) → custom proposal by Saturday, no number in the room.
+## If they say yes
+Set stage to `active`, plan to custom (Rs 40,000), collect logo/colours/fonts at the brand call, then the free demo summary.
 
 ## Notes
-<!-- Add anything extra here, newest first: date — what was said / decided / to do. -->
-
+<!-- Newest first: date — what was said / decided / to do. -->

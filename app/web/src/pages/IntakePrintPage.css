@@ -30,14 +30,105 @@
   color: var(--muted);
 }
 
-.guide-sections {
+.guide-sections,
+.guide-prelude,
+.guide-coda {
   display: flex;
   flex-direction: column;
+  gap: 32px;
+}
+.guide-prelude {
+  padding-bottom: 32px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--rule);
+}
+.guide-coda {
+  padding-top: 32px;
+  margin-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.guide-bridge {
+  margin: 4px 0 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--tone);
+  font-size: 17px;
+  font-style: italic;
+}
+.guide-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--tone) 80%, var(--ink));
+  margin-bottom: 6px;
+}
+.guide-deeper {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-sheet);
+  background: color-mix(in srgb, var(--tone) 6%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--tone) 14%, #ffffff);
+}
+.guide-notes {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.guide-deeper .guide-notes {
+  margin-top: 0;
+}
+.guide-notes li::marker {
+  color: var(--tone);
+}
+.guide-listen {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.guide-tricky {
+  display: grid;
   gap: 18px;
+  margin-top: 10px;
 }
 
 .guide-section {
   break-inside: avoid;
+}
+.guide-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guide-num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--tone);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.guide-tag-heading::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 2px;
+  background: var(--tone);
+  vertical-align: 0.12em;
+}
+.guide-muted {
+  --tone: var(--muted);
+}
+.guide-muted .guide-notes {
+  color: var(--muted);
+}
+.guide-boxed {
+  padding: 18px 20px;
+  border-radius: var(--r-sheet);
+  background: color-mix(in srgb, var(--tone) 7%, #ffffff);
 }
 
 .guide-section-why {
@@ -55,7 +146,9 @@
 }
 
 .guide-question-item {
-  line-height: 1.45;
+  line-height: 1.5;
+  font-size: 17px;
+  font-weight: 500;
 }
 
 .guide-known-note {
@@ -76,7 +169,19 @@
     background: #fff;
   }
 
-  .guide-sections {
-    gap: 14px;
+  .guide-sections,
+  .guide-prelude,
+  .guide-coda {
+    gap: 18px;
+  }
+  .guide-deeper,
+  .guide-boxed {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .guide-num {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

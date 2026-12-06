@@ -1,5 +1,5 @@
 // Price calculator. Rules from pricing.json, taken from the client PDF:
-// limits count reels (up to 90 s = 1, up to 3 min = 2); payment is 100% upfront or 50% upfront + 50% midway.
+// limits count reels (up to 90 s = 1, up to 3 min = 2); payment is 100% upfront or 50% at start + 50% mid-month.
 import { PRICING, HttpError } from "./store.js";
 
 const roundUp = (x, step) => Math.ceil(x / step) * step;
@@ -23,10 +23,10 @@ export function reelUnits(minutes, p = PRICING()) {
   return sec > p.reel.unitSeconds ? p.reel.longUnits : 1;
 }
 
-/** Custom per-reel rate: the Premium package price divided by its reels (pricing.json custom.basis). */
-export function customRate(track, p = PRICING()) {
-  const base = p.packages[p.custom.basis];
-  return { base, rate: base[track] / base.reels };
+/** Custom per-reel rate for `units` reels: the first pricing.json custom tier that fits (internal rates, packages.md). */
+export function customRate(track, units, p = PRICING()) {
+  const tier = p.custom.tiers.find((t) => t.upTo == null || units <= t.upTo);
+  return { tier, rate: tier[track] };
 }
 
 export function quote({ track, shortReels = 0, longReels = 0, priorityReels = 0, extraRevisions = 0 } = {}) {
@@ -37,7 +37,7 @@ export function quote({ track, shortReels = 0, longReels = 0, priorityReels = 0,
   if (videos < 1) throw new HttpError(400, "add at least one reel");
   const warnings = [], options = [];
   if (pr > videos) warnings.push("More priority reels than reels.");
-  const trackName = track === "full" ? "Full service" : "Edit only";
+  const trackName = track === "full" ? "Full Service" : "Pro Edit";
   const rs = (n) => `Rs ${Math.round(n).toLocaleString("en-US")}`;
 
   // Add-ons from pricing.json: priority (+priorityPct of the per-reel price, per priority reel) and extra revisions.
@@ -70,14 +70,19 @@ export function quote({ track, shortReels = 0, longReels = 0, priorityReels = 0,
       notes: units < t.reels ? [`Uses ${units} of the ${t.reels} reels.`] : [] });
   }
 
-  // Custom: more reels than the Premium package holds, every reel at the Premium per-reel rate.
-  const { base, rate } = customRate(track, p);
-  if (units > base.reels) {
-    const raw = Math.round(units * rate), rounded = roundUp(raw, p.roundTo);
-    const lines = [{ label: `${units} reels × ${rs(rate)} (${cap(p.custom.basis)} rate: ${rs(base[track])} ÷ ${base.reels})`, amount: raw }];
+  // Custom: more reels than the biggest package, at the tiered custom rate (+ graphic posts for Full Service).
+  const top = Object.values(p.packages).reduce((a, t) => (t.reels > a.reels ? a = t : a), { reels: 0 });
+  if (units > top.reels) {
+    const { tier, rate } = customRate(track, units, p);
+    const range = tier.upTo == null ? `${p.custom.tiers.at(-2).upTo + 1}+ reels` : `up to ${tier.upTo} reels`;
+    const lines = [{ label: `${units} reels × ${rs(rate)} (custom rate, ${range})`, amount: units * rate }];
+    const posts = track === "full" ? Math.ceil(units * p.custom.graphicsPerReel) : 0;
+    if (posts) lines.push({ label: `${posts} static graphic posts × ${rs(p.custom.graphicPost)}`, amount: posts * p.custom.graphicPost });
+    const raw = lines.reduce((t, x) => t + x.amount, 0), rounded = roundUp(raw, p.roundTo);
     if (rounded !== raw) lines.push({ label: `Rounded up to the next ${rs(p.roundTo)}`, amount: rounded - raw });
-    finish({ label: `Custom ${units} reels, ${trackName.toLowerCase()}`, kind: "custom", reels: units, rate: Math.round(rate),
-      lines: addOns(rate, lines), includes: [revisions, ...base.extras[track]], notes: [] });
+    const extras = track === "full" ? top.extras.full.map((x) => (/static graphic posts/.test(x) ? `${posts} static graphic posts` : x)) : top.extras.edit;
+    finish({ label: `Custom ${units} reels, ${trackName.toLowerCase()}`, kind: "custom", reels: units, rate,
+      lines: addOns(rate, lines), includes: [revisions, ...extras], notes: [] });
   }
 
   options.sort((a, b) => a.price - b.price);

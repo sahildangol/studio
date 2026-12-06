@@ -5,8 +5,23 @@ import type {
   IntakeValue,
   JobStatus,
   PaymentOption,
+  PlanTrack,
+  PricingConfig,
   QuoteOption,
 } from './types';
+
+/** Custom plan price (mirrors server quote()): tiered per-reel rate + graphic posts for Full Service, rounded up. */
+export function customPlanPrice(pricing: PricingConfig, track: PlanTrack, reels: number): number {
+  const tier = pricing.custom.tiers.find((t) => t.upTo == null || reels <= t.upTo) ?? pricing.custom.tiers[pricing.custom.tiers.length - 1];
+  const posts = track === 'full' ? Math.ceil(reels * pricing.custom.graphicsPerReel) : 0;
+  const raw = reels * tier[track] + posts * pricing.custom.graphicPost;
+  return Math.ceil(raw / pricing.roundTo) * pricing.roundTo;
+}
+
+/** Reels in the biggest monthly package; custom starts above it. */
+export function topPackageReels(pricing: PricingConfig): number {
+  return Math.max(...Object.values(pricing.packages).map((p) => p.reels));
+}
 
 export function formatRs(amount?: number | null): string {
   if (amount == null || Number.isNaN(amount)) return '—';
@@ -19,7 +34,7 @@ export function formatPaymentOption(
   payment?: PaymentOption | string | null,
 ): string {
   if (payment === 'full') return '100% upfront';
-  if (payment === 'half') return '50% upfront + 50% midway';
+  if (payment === 'half') return '50% at start + 50% mid-month';
   return payment ? String(payment) : '';
 }
 
@@ -390,7 +405,7 @@ export function buildWhatsappQuoteText(params: {
   if (longReels > 0) reelMix.push(`${longReels} up to 3 min (2 reels each)`);
   const mixSuffix = reelMix.length > 0 ? `, ${reelMix.join(' + ')}` : '';
   lines.push(
-    `Scope: ${option.reels} reels (${track === 'edit' ? 'Edit Only' : 'Full Service'}${mixSuffix})`,
+    `Scope: ${option.reels} reels (${track === 'edit' ? 'Pro Edit' : 'Full Service'}${mixSuffix})`,
   );
 
   if (priorityReels && priorityReels > 0) {

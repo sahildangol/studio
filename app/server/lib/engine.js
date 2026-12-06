@@ -16,6 +16,10 @@ function jobDir(clientId, jobId) {
 const runsDir = (d) => path.join(d, "work", "runs");
 const list = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => !f.startsWith(".")).map((name) => ({ name, size: fs.statSync(path.join(d, name)).size })) : []);
 
+export function busyJobs(clientId) {
+  return [...active.keys()].filter((k) => k.startsWith(`${clientId}/`)).map((k) => k.slice(clientId.length + 1));
+}
+
 export function media(clientId, jobId) {
   const d = jobDir(clientId, jobId);
   const rd = runsDir(d);

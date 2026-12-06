@@ -207,3 +207,10 @@
 .today-first-field {
   flex: 1 1 240px;
 }
+
+.today-paid {
+  color: var(--tally-green);
+}
+.today-pending {
+  color: #b86e00;
+}

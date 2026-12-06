@@ -55,6 +55,13 @@ on("GET", "/api/clients", () => S.listClients());
 on("POST", "/api/clients", async ({ req }) => S.createClient((await body(req)).name));
 on("GET", "/api/clients/:id", ({ p }) => S.clientDetail(p.id));
 on("PATCH", "/api/clients/:id", async ({ req, p }) => S.patchClient(p.id, await body(req)));
+on("DELETE", "/api/clients/:id", async ({ req, p }) => {
+  S.clientDir(p.id);
+  const busy = E.busyJobs(p.id);
+  if (busy.length) throw new S.HttpError(409, `the engine is still running for ${busy.join(", ")}; wait for it to finish`);
+  const { confirmName } = await body(req);
+  return S.deleteClient(p.id, confirmName, () => C.closeClient(p.id));
+});
 on("PUT", "/api/clients/:id/intake", async ({ req, p }) => S.saveIntake(p.id, (await body(req)).answers));
 on("PUT", "/api/clients/:id/files", async ({ req, p, q }) => {
   const { abs, rel } = S.clientPath(p.id, q.get("path"));

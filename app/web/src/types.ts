@@ -414,8 +414,13 @@ export interface PricingConfig {
   };
   packages: Record<string, PricingPackage>;
   single: { edit: number; full: number };
-  /** More than the basis package's reels: every reel at that package's per-reel rate. */
-  custom: { basis: string; note: string };
+  /** More than the biggest package: tiered per-reel rates, plus graphic posts for Full Service (internal, packages.md). */
+  custom: {
+    tiers: { upTo: number | null; edit: number; full: number }[];
+    graphicPost: number;
+    graphicsPerReel: number;
+    note: string;
+  };
 }
 
 export interface QuoteRequest {
