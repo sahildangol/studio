@@ -1,19 +1,9 @@
-# Finshark: summary
+# FinShark: summary
 
-**Profile 94% complete.** Missing: Logo
+**Profile 6% complete.** Missing: Website and social pages; Product or service to push first; Industry; What they do, in two sentences; Ideal viewer; Spoken language; How to address viewers; Never say, show or joke about; …
 
-- Industry: Creator / educator
-- What they do: Create Educational fintech,finance,global and local macro and micro economics content.
-- Products: I want to focus on my providing education and also promote myself as an brand associated with trust and authority.
-- Audience: Normal Average People, Who want to do something in their life.
-- Audience level: Some basics
-- Language: Romanized Nepali
 - Captions: Same as spoken
-- Address: Tapai
 - Tone: Friendly expert
-- Never say/show: Nothing in Particular
-- Brand: light, #00F900, #FF2600, balanced
-- CTA: Follow,Like and Share my videos.
-- Compliance: Nothing special
+- Brand: light, balanced
 
 Full details: voice.md, brand.md, system.md, brand/tokens.json.
