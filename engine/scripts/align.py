@@ -22,6 +22,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 from _job import ENGINE_ROOT, job_dir

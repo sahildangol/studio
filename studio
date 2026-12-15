@@ -131,6 +131,7 @@ const cmds = {
     need(2, "intake <client> <answers.json>");
     const raw = S.readJSON(path.resolve(a[1]));
     S.saveIntake(a[0], raw.answers || raw);
+    if (path.basename(a[1]) === ".answers.json") fs.unlinkSync(path.resolve(a[1])); // agent scratch file, merged now
     console.log(`intake saved; ${S.completeness(a[0]).pct}% complete`);
   },
   sync: () => {

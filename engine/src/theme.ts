@@ -299,7 +299,7 @@ const collectInputFaces = (
 };
 
 export const resolveBrand = (raw: ClientTokens = {}): ResolvedBrand => {
-  const name = cleanStr(raw.name) ?? "Gold Files";
+  const name = cleanStr(raw.name) ?? ""; // never show another brand's name when a client's tokens lack one
   const bg = cleanStr(raw.colors?.background);
   const text = cleanStr(raw.colors?.text);
   const explicitTheme = cleanStr(raw.theme)?.toLowerCase();

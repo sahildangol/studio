@@ -3,6 +3,7 @@
 ## Commands (run from `engine/` in the studio root)
 Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/python`:
 - `python3 scripts/reel.py new --client <id> --job <job> [--series NAME]` — scaffold `input/`, `work/remotion/`, `output/`, asset symlinks (`job.json` untouched). Template: `clients/<id>/template/remotion/` if the client has one, else `templates/remotion/`; `--series` adds `clients/<id>/series/NAME/template/`.
+- `python3 scripts/reel.py takes --client <id> --job <job>` — raw memo → one line per phrase with raw start–end (large-v3, cached `work/takes.json`) to pick retakes for `work/vo_keep.json`.
 - `python3 scripts/reel.py vo --client <id> --job <job>` — voice memo (`input/voice.*`): retakes (`work/vo_keep.json`), lead-in + pause trim, denoise (DeepFilterNet in `.venv-df`, else RNNoise) + EQ (to the client's `brand/voice_profile.json`), `work/voice.json` head/tail clips → `work/assembled.mov`.
 - `python3 scripts/reel.py assemble --client <id> --job <job>` — merge `work/assemble.json` clips (video or audio-only) into `work/assembled.mov`.
 - `python3 scripts/reel.py voice --client <id> --job <job>` — no recording: AI voiceover (Kokoro locally, ElevenLabs with `ELEVENLABS_API_KEY` in `engine/.env`) → black plate.
@@ -38,4 +39,4 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 ## Brand Token Resolution
 1. `clients/<client-id>/brand/tokens.json` (shape: `schema/tokens.example.json`; any field may be missing or empty).
 2. `reel.py render` (and `remotion.config.ts` for direct `npx remotion` CLI calls) reads `tokens.json`, validates logo/font files against `work/public/client/`, and passes per-process `REMOTION_BRAND_TOKENS` (no shared mutable active-brand file, safe for concurrent multi-client renders).
-3. `src/theme.ts` merges input props (`--props` `tokens`/`brand`) over `REMOTION_BRAND_TOKENS` over Gold Files defaults (`brand/DESIGN_TOKENS.json` + default `theme.ts`), deriving light/dark surfaces, keyword/caption colors, font stacks (`FontGate`), logo variants/placement (`BrandLogo`), and motion presets.
+3. `src/theme.ts` merges input props (`--props` `tokens`/`brand`) over `REMOTION_BRAND_TOKENS` over the engine defaults (`brand/DESIGN_TOKENS.json` + default `theme.ts`), deriving light/dark surfaces, keyword/caption colors, font stacks (`FontGate`), logo variants/placement (`BrandLogo`), and motion presets.

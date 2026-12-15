@@ -41,6 +41,20 @@ Engine for edits: `engine/` (`engine/ENGINE.md`). Data model: `schema/README.md`
 | Post | `post` | live posts + links on the job |
 | Analytics | `analytics` | `stats.jsonl` (via `./studio stat`), `research/<YYYY-MM>-review.md` |
 
+## Models (set in the skills, so they apply on any machine)
+Opus only for important planning: `plan-month` runs on Opus. Other big calls with no skill (a new series or template look,
+a custom proposal, a rework after a rejected cut): if the session isn't on Opus, say once that `/model opus` would
+help, then go on. Every other skill (script, edit, post, analytics, onboard) runs on Sonnet. Doc sweeps across several
+files go to the `docs` agent (Haiku) with the exact change; one-line fixes you make yourself.
+
+## Reuse: look up, never browse
+Grep the index, open only the match: components `engine/src/reusable/registry.json` + `clients/<id>/series/registry.json`;
+music and SFX `engine/assets/audio/{music,sfx}/README.md`; photos `engine/assets/licenses/README.md` (fetch only if
+missing); earlier research `clients/<id>/research/` + `clients/<id>/jobs/*/research.md`. New reusable work gets its
+index row in the same task (shared if any client could use it, else the client's folder).
+When the team corrects a client's look, tone or rule, write it in that client's `skills/` file so nobody repeats it;
+a lesson for every client goes in the shared skill.
+
 ## Working style
 - Keep context small: open files only when the task needs them. Keep replies short: say what was saved and where.
   Don't paste files back.

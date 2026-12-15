@@ -7,6 +7,7 @@
   assemble  multi-clip input -> work/assembled.mov from work/assemble.json
             {"clips": [{"file": "input name", "in": s, "out": s}, ...]}; every later step treats it as the original.
             Audio-only files (voice notes, VO takes) are welcome: they become black plates the graphics cover.
+  takes     raw voice memo → one line per phrase with raw start–end (large-v3, cached work/takes.json) to pick retakes
   vo        voice memo (input/voice.*): retakes (work/vo_keep.json {"keep": [[in, out], …]}), lead-in to 0.08 s, pauses
             > 0.8 s → 0.55 s ({"pauses": "keep"} in work/voice.json opts out), denoise (DeepFilterNet in .venv-df, else RNNoise)
             + EQ (matched to clients/<id>/brand/voice_profile.json when the client has one) → work/voice_clean.wav + plate.
@@ -315,6 +316,34 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
     return 0
 
 
+def cmd_takes(p: Path) -> int:
+    """Raw memo → phrase lines on the raw timeline (cached in work/takes.json), so retakes can be picked for vo_keep.json."""
+    src = next((f for f in sorted((p / "input").glob("voice.*")) if f.suffix.lower() in AUDIO_EXT | {".mp4", ".mov"}), None)
+    if not src:
+        raise SystemExit(f"missing {rel_display(p)}/input/voice.m4a (or .mp3/.wav)")
+    cache = p / "work/takes.json"
+    if not cache.exists() or cache.stat().st_mtime < src.stat().st_mtime:
+        tmp = p / "work/takes"
+        tmp.mkdir(parents=True, exist_ok=True)
+        # shortcut: fixed 30 s chunks (stops Whisper looping on long memos); a word split at a boundary may drop, fine for picking takes
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "16000", "-f", "segment",
+            "-segment_time", "30", str(tmp / "c%03d.wav")])
+        code = ("import sys,json,pathlib; sys.path.insert(0, sys.argv[1]); import align; "
+                "print(json.dumps([w for i, f in enumerate(sorted(pathlib.Path(sys.argv[2]).glob('c*.wav'))) for w in align.transcribe(f, i * 30.0)]))")
+        out = sh([PY, "-c", code, str(ROOT / "scripts"), str(tmp)], capture_output=True, text=True).stdout
+        cache.write_text(out.strip().splitlines()[-1] + "\n")
+        shutil.rmtree(tmp)
+    line: list[dict] = []
+    for w in json.loads(cache.read_text()) + [None]:  # a gap > 0.6 s ends a phrase
+        if line and (w is None or w["start"] - line[-1]["end"] > 0.6):
+            print(f"{line[0]['start']:7.2f}–{line[-1]['end']:7.2f}  {' '.join(x['text'] for x in line)}")
+            line = []
+        if w:
+            line.append(w)
+    print('next: keep the later complete take of each repeated line → work/vo_keep.json {"keep": [[in, out], …]} → reel.py vo')
+    return 0
+
+
 def cmd_voice(p: Path, cid: str, jid: str) -> int:
     """AI voiceover → black plate (work/assembled.mov) so prep/align/mix run unchanged."""
     tts_py = ROOT / ".venv-tts/bin/python"
@@ -589,7 +618,7 @@ def cmd_status(p: Path, cid: str, jid: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["new", "vo", "assemble", "voice", "tighten", "prep", "align", "words", "mix", "render", "stills", "check", "clean", "status"])
+    ap.add_argument("command", choices=["new", "takes", "vo", "assemble", "voice", "tighten", "prep", "align", "words", "mix", "render", "stills", "check", "clean", "status"])
     ap.add_argument("--client", required=True, help="Client ID under clients/<client-id>")
     ap.add_argument("--job", required=True, help="Job ID under clients/<client-id>/jobs/<job-id>")
     ap.add_argument("pattern", nargs="*")
@@ -608,6 +637,7 @@ def main() -> int:
         raise SystemExit(f"{rel_display(p)} does not exist — run: python3 scripts/reel.py new --client {a.client} --job {a.job}")
     return {
         "new": lambda: cmd_new(p, cdir, a.client, a.job, a.series),
+        "takes": lambda: cmd_takes(p),
         "vo": lambda: cmd_vo(p, cdir, a.client, a.job),
         "assemble": lambda: cmd_assemble(p, a.client, a.job),
         "voice": lambda: cmd_voice(p, a.client, a.job),

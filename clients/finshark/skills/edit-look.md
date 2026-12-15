@@ -41,5 +41,4 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
 - Lav voice reference for `vo` and QC: `../brand/voice_profile.json` (rebuild: `.venv/bin/python scripts/voice_match.py
   profile <lav audio> ../clients/finshark/brand/voice_profile.json`).
 - Raw files: the memo goes to `input/voice.m4a`, the script to `input/script.md`, a phone screen recording (if any) to
-  `input/screen.mp4`, the face hook to `input/hook.mov`. (In video-editor they arrive in `projects/input_headless/`;
-  the studio's Drive inbox is still to be set up.)
+  `input/screen.mp4`, the face hook to `input/hook.mov`. (No Drive inbox yet: the team copies them in.)

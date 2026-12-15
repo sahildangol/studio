@@ -1,5 +1,6 @@
 ---
 name: onboard
+model: sonnet
 description: Set up or update the current client's brand profile — turn meeting notes, a filled questionnaire or pasted answers into intake.json, and draft the 'find' fields (colours, fonts, tone, series, CTA, best posts, disclaimer) from their public pages. Use for a new client, pasted notes or answers, or a profile with empty fields before the first script or edit.
 ---
 
@@ -18,8 +19,8 @@ Field ids, types, options and `source` live in `schema/intake.json`:
 2. Map what you were given onto field ids. Use the exact option strings for select and multiselect fields. Lists are
    arrays of strings and colours are `#RRGGBB`. Leave unknown fields out; don't invent answers.
 3. Show a short table (field → value), then list the recommended fields still missing. Wait for a yes.
-4. Write `clients/$STUDIO_CLIENT/.answers.json` as `{"answers": {...}}`, run `./studio intake $STUDIO_CLIENT clients/$STUDIO_CLIENT/.answers.json`,
-   then delete the file. That merges the answers, copies the core facts to `client.json` and regenerates everything.
+4. Write `clients/$STUDIO_CLIENT/.answers.json` as `{"answers": {...}}`, run `./studio intake $STUDIO_CLIENT clients/$STUDIO_CLIENT/.answers.json`
+   (it removes the file). That merges the answers, copies the core facts to `client.json` and regenerates everything.
 5. Files the client sent (logo, fonts, intro) go in `brand/` or `assets/`. Set the field to the relative path.
 
 ## B. Draft the `find` fields ourselves

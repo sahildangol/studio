@@ -8,8 +8,8 @@ the workflow, hook, visual, caption and audio rules.
 
 - The recording wins: captions and on-screen words follow what was spoken, at real word
   onsets (`scripts/reel.py prep/align/words --client <id> --job <job>`). Never time from guesses.
-- Brand comes from the client's `brand/tokens.json`, `brand.md` and `voice.md`; Gold Files is
-  only the default for missing values. Don't invent brand values.
+- Brand comes from the client's `brand/tokens.json`, `brand.md` and `voice.md`; the engine defaults
+  (`brand/`) only fill missing values. Don't invent brand values.
 - Reuse before writing: grep `src/reusable/registry.json`; extend a match, never copy.
   After an edit, extract anything reusable automatically (props, registry line) — don't ask.
 - Get what's missing (fonts, music, SFX, licensed visuals) without asking; log the licence
@@ -23,16 +23,16 @@ the workflow, hook, visual, caption and audio rules.
 
 | Path | What |
 |---|---|
-| `scripts/reel.py` | `new · vo · voice · assemble · tighten · prep · align · words · mix · stills · render · check · clean · status` (`--client <id> --job <job>`) |
+| `scripts/reel.py` | `new · takes · vo · voice · assemble · tighten · prep · align · words · mix · stills · render · check · clean · status` (`--client <id> --job <job>`) |
 | `scripts/qc.py` | QC + auto-repair after render; prints TODOs to fix |
 | `scripts/media.py` | licensed photo fetch + cutouts → `assets/media/` |
 | `assets/media/` | licensed photos + cutouts (credits.json; licence rows in `assets/licenses/README.md`) |
 | `scripts/check_registry.py` | registry + duplicate-code guard (fails on copies) |
-| `src/theme.ts` | per-render brand token resolver over Gold Files defaults |
+| `src/theme.ts` | per-render brand token resolver over the engine defaults |
 | `src/reusable/` + `registry.json` | shared Remotion components (import by path) |
 | `../clients/<id>/series/<series>/` + `registry.json` | one client's series components (never shared) |
 | `assets/audio/{music,sfx}/README.md` | libraries (lookup tables) |
-| `brand/` | default Gold Files tokens + Poppins fonts |
+| `brand/` | engine default tokens + Poppins fonts |
 | `templates/` | brief template, job Remotion scaffold |
 | `../clients/<id>/brand/` | `tokens.json`, `brand.md`, `voice.md`, client fonts/logos |
 | `../clients/<id>/jobs/<job>/` | `input/` (never edited), `work/` (job code + derived files), `job.json` (external), `output/final.mp4` |

@@ -1,5 +1,6 @@
 ---
 name: plan-month
+model: opus
 description: Plan the current client's content for a month or a batch — goals and checkpoints, content pillars, competitor scan, topic list with hooks, the calendar with due and publish dates — and create the jobs. Use for "plan next month", "content calendar", "what should we post", "next batch of topics".
 ---
 

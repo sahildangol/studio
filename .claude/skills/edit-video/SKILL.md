@@ -1,5 +1,6 @@
 ---
 name: edit-video
+model: sonnet
 description: Use when editing or reworking a vertical reel job — turns clients/<client>/jobs/<job>/input (a voice memo, talking-head video, several clips, or no recording) + script.md into a retention-first 1080×1920 reel (output/final.mp4 for TikTok, final_ig.mp4 for Instagram, cover.jpg) with engine/scripts/reel.py and shared Remotion components.
 ---
 
@@ -40,9 +41,8 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
    rules override the generic ones for that series only. Never carry one series' (or client's) look, music, CTA,
    hashtags or story objects into another. Then, from the studio root: `./studio set <id> <job> editing`.
    `input/script.md` (and `brief.md` if there is one) come from the `script` skill. Never edit `input/`.
-2. **Retakes** (voice memo). Transcribe the raw memo in ~30 s chunks with MLX large-v3 (`condition_on_previous_text=False`)
-   + `silencedetect`; keep the later, complete take of a repeated line. Write `work/vo_keep.json` `{"keep": [[in, out], …]}`
-   (raw seconds).
+2. **Retakes** (voice memo). `reel.py takes $J` prints one line per phrase with raw start–end (cached); keep the later,
+   complete take of a repeated line. Write `work/vo_keep.json` `{"keep": [[in, out], …]}` (raw seconds).
 3. `work/voice.json`: `"head": {"file": "hook.mov", "in", "out"}` for an on-camera hook (tight crop added automatically),
    `"tail": "signoff"` for the client's face sign-off (`clients/<id>/assets/outro/`) or `{"file","in","out"}` for any
    input clip → `reel.py vo $J` (denoise + clear-voice EQ, matched to the client's `brand/voice_profile.json` when there is
@@ -109,8 +109,8 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
   number, hook label) and small format/step/source chips. Objects, icons (lucide-react), charts, motion, real UI.
 - **Toolbox:** paper motion graphics · `ScreenshotZoom` (real notice/page, push + marker highlight + blurs) ·
   `ScreenRecording` (`input/screen.mp4`, zooms + tap rings) · `PhotoScene` (licensed photo/b-roll, slow push) ·
-  `TextBehind` · `Parallax25D` · kinetic big numbers · maps · real-data charts. Assets:
-  `.venv/bin/python scripts/media.py fetch "<query>" --slug X` (licensed, logged) and `media.py cutout`; copy into
+  `TextBehind` · `Parallax25D` · kinetic big numbers · maps · real-data charts. Assets: grep
+  `assets/licenses/README.md` for a photo we already have, else `.venv/bin/python scripts/media.py fetch "<query>" --slug X` (licensed, logged) and `media.py cutout`; copy into
   `work/public/`. Mix at least two kinds per reel. Full-bleed photo → captions with `onFootage`.
 - **Proof once per reel:** the real notice, price table or a screen recording. Blur names, account numbers and phone
   numbers; never show PIN/password entry; never fake a screenshot. AI visuals only as illustration, never real people,
@@ -139,7 +139,7 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
   notify; `pop` only as fallback (`assets/audio/sfx/README.md`; new ones in `scripts/generators/make_sfx_pack.py`). Each
   has a visible cause on its frame; `pan` = (x − 540) / 540 × 0.6; repeats −2…−6 dB; no SFX for camera glides, none over a
   key word, no shower in the last 20 s.
-- **Music:** the series bed, else one that fits the topic; ≥ 11 dB under the voice (QC lowers `boost` itself). `vacuums`
+- **Music:** the series bed, else grep `assets/audio/music/README.md` for the mood; ≥ 11 dB under the voice (QC lowers `boost` itself). `vacuums`
   (bed near-silent) before the solution and the verdict.
 
 ## Facts and stops

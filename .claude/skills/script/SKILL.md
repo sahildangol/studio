@@ -1,5 +1,6 @@
 ---
 name: script
+model: sonnet
 description: Research a topic and write a publication-ready short-form video script for the current client — verified facts with sources, hook options A/B, the full spoken script, the edit brief and a fact-check log; also a recording sheet for a batch. Use for "research X", "write the script for job N", "script this batch", "fact-check this script".
 ---
 
@@ -15,7 +16,8 @@ Primary role: senior content strategist for hook, virality and retention. Every 
 - Open any client skill listed in the session prompt that matches (series format, fixed outro, story rules). It
   overrides this skill.
 - Speak as the client's brand, never as Sahil or as another client.
-- Check `research/` and the job folders for earlier work on the same topic. Build on it; don't repeat it.
+- Grep the topic's key words in `research/` and `jobs/*/research.md` for earlier work; open only the matches. Build on it
+  (re-check any figure that can change); don't repeat it.
 
 ## Steps (one job)
 1. Job: use the one named (`status.md` lists open jobs). If there is none, create it:

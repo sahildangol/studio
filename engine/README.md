@@ -13,6 +13,12 @@ python3 scripts/reel.py clean --client acme --job 2026-12-001    # once approved
 ```
 
 Reference: [ENGINE.md](./ENGINE.md) · [AGENTS.md](./AGENTS.md) · `../.claude/skills/edit-video`.
-Needs ffmpeg, Node, `.venv` (`pip install -r requirements.txt`: stable-ts, numpy, scipy, mlx-whisper; faster-whisper is the
-CPU/CUDA fallback) and, for the best voice clean-up, `.venv-df` (DeepFilterNet; setup line in `scripts/enhance_voice.py`).
-Face tracking and person cutouts use Apple Vision (macOS). AI voiceover needs `.venv-tts` (setup line in `reel.py voice`).
+
+Setup (macOS, Apple Silicon; needs ffmpeg, Node 22+ and `uv`), from `engine/`:
+```bash
+npm ci
+uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip install -r requirements.txt     # align, mix, QC, face, media
+uv venv --python 3.11 .venv-df && VIRTUAL_ENV=.venv-df uv pip install "torch==2.2.2" "torchaudio==2.2.2" "numpy<2" deepfilternet soundfile   # best voice clean-up (else RNNoise)
+uv venv --python 3.12 .venv-tts && VIRTUAL_ENV=.venv-tts uv pip install mlx-audio 'misaki[en]' soundfile                                    # only for AI voiceover
+```
+mlx-whisper runs on the Apple GPU (faster-whisper is the CPU fallback); face tracking and cutouts use Apple Vision.

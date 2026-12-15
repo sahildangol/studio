@@ -201,7 +201,7 @@ export function regenerate(id) {
   writeText(path.join(dir, "brand.md"), head("brand rules") + (section(schema, a, "brand") + "\n" + section(schema, a, "tokens")).trim() + "\n");
   writeText(path.join(dir, "voice.md"), head("voice") + section(schema, a, "voice").trim() + "\n");
   writeText(path.join(dir, "system.md"), head("standing instructions") +
-    `You produce short-form video content for **${name}**, speaking as their brand (never as Sahil or The Gold Files).\n` +
+    `You produce short-form video content for **${name}**, speaking as their brand (never as the studio or another client).\n` +
     `Follow voice.md for language and tone and brand.md for visuals. Never invent figures, sources, logos or licence details.\n` +
     `Respect every compliance rule and off-limits topic below; list claims that need the client's sign-off.\n\n` +
     section(schema, a, "system").trim() + "\n");

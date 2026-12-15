@@ -1,5 +1,6 @@
 ---
 name: post
+model: sonnet
 description: Post a finished vertical reel for the current client to Instagram, Facebook and TikTok through Claude in Chrome, at 9:16 and the highest quality, each with its own caption and hashtags, then record the live links. Use when the user says "post this", "upload job N", "publish to socials".
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: analytics
+model: sonnet
 description: Log post performance for the current client (views, average watch %, 2-second hold, For You share, follows, saves) and run the weekly or monthly review against their goals — which pillars and hooks work, what to drop, what to make next. Use for "log stats", "how did the last posts do", "weekly review", "monthly review".
 ---
 
