@@ -1,7 +1,7 @@
 # Studio
 
 Internal content system for client reels: research, scripts, editing, posting and analytics, one folder per client,
-plus a read-only dashboard of clients, deadlines, the calendar and payments.
+plus a local dashboard of clients, deadlines, the calendar and payments, where you can also edit scripts, job status and dates, and the client profile.
 
 **How to use it:** open Claude Code (or another coding agent) in this folder and ask in plain words, e.g.
 "plan FinShark's January", "write the script for the demat video", "client approved, they record tomorrow",

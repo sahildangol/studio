@@ -5,196 +5,267 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio</title>
 <style>
-  :root { --bg:#f3f4f1; --card:#fff; --ink:#17211c; --mute:#5d6560; --line:#e2e5df; --head:#eef1ec; --hover:#f7f9f5;
-          --accent:#2f6f4f; --bad:#c62828; --ok:#1e7d45; --shadow:0 1px 2px rgba(23,33,28,.06), 0 4px 14px rgba(23,33,28,.05); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#111412; --card:#1b1f1c; --ink:#eef1ec; --mute:#a3aba5; --line:#2d332f;
-          --head:#222824; --hover:#232a25; --accent:#7df527; --bad:#ff6b5e; --ok:#5fd38d; --shadow:none; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
-  main { max-width:1280px; margin:0 auto; padding:28px 24px 56px; }
-  header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:22px; }
-  h1 { font-size:28px; margin:0; letter-spacing:-.01em; }
-  h2 { font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin:0 0 14px;
-       padding-bottom:10px; border-bottom:2px solid var(--line); }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
-  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow); }
-  .kpi { border-left:6px solid var(--k, var(--accent)); }
-  .kpi:nth-child(1) { --k:#2e7d32; } .kpi:nth-child(2) { --k:#1565c0; } .kpi:nth-child(3) { --k:#ef6c00; }
-  .kpi:nth-child(4) { --k:#6a1b9a; } .kpi:nth-child(5) { --k:#c62828; }
-  .kpi b { display:block; font-size:34px; line-height:1.15; font-variant-numeric:tabular-nums; color:var(--k, var(--ink)); }
-  .kpi span { color:var(--mute); font-size:14px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:16px; }
-  .wide { grid-column:1/-1; }
-  table { width:100%; border-collapse:collapse; font-size:15px; }
-  td, th { text-align:left; padding:10px 12px; border-top:1px solid var(--line); vertical-align:top; }
-  th { color:var(--mute); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.04em; background:var(--head); border-top:0; }
-  th:first-child { border-radius:8px 0 0 8px; } th:last-child { border-radius:0 8px 8px 0; }
-  tr:hover td { background:var(--hover); }
-  td:has(> .dot) { white-space:nowrap; }
-  td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .tag { display:inline-block; padding:3px 11px; border-radius:99px; font-size:13px; font-weight:600; white-space:nowrap;
-         background:var(--tb, #e8ebe6); color:var(--tc, #3c4540); }
-  /* client stages */
-  .t-lead { --tb:#eceff1; --tc:#455a64; } .t-free-edit { --tb:#e3f2fd; --tc:#1565c0; } .t-proposal { --tb:#fff3e0; --tc:#e65100; }
-  .t-active { --tb:#e8f5e9; --tc:#1b5e20; } .t-paused { --tb:#fff8e1; --tc:#8d6e00; } .t-ended { --tb:#fbe9e7; --tc:#b71c1c; }
-  /* job statuses, in pipeline order */
-  .t-idea { --tb:#eceff1; --tc:#455a64; } .t-research { --tb:#ede7f6; --tc:#4527a0; } .t-script { --tb:#e3f2fd; --tc:#1565c0; }
-  .t-client-approval { --tb:#fff3e0; --tc:#e65100; } .t-footage { --tb:#e0f7fa; --tc:#00695c; } .t-editing { --tb:#f3e5f5; --tc:#7b1fa2; }
-  .t-revision { --tb:#fce4ec; --tc:#ad1457; } .t-delivered { --tb:#e8f5e9; --tc:#1b5e20; } .t-posted { --tb:#1b5e20; --tc:#fff; }
-  .t-post { --tb:#e8f5e9; --tc:#1b5e20; } .t-due { --tb:#fff3e0; --tc:#e65100; }
-  @media (prefers-color-scheme: dark) { .tag { filter:saturate(1.1); background:color-mix(in srgb, var(--tc, #888) 22%, transparent); color:color-mix(in srgb, var(--tc, #ccc) 35%, #fff); } }
-  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); font-weight:600; } .mute { color:var(--mute); }
-  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; vertical-align:middle; background:var(--mute); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--line); }
-  .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:8px 0; font-style:italic; }
-  a { color:inherit; } td a { color:var(--accent); font-weight:600; text-decoration:none; } td a:hover { text-decoration:underline; }
-  .back { text-decoration:none; color:var(--mute); font-size:15px; } .back:hover { color:var(--ink); }
-  h1 .back { color:var(--ink); font-size:28px; }
-  .sw { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px; } .sw div { text-align:center; font-size:13px; color:var(--mute); }
-  .sw i { display:block; width:84px; height:58px; border-radius:10px; border:1px solid var(--line); margin-bottom:6px; box-shadow:var(--shadow); }
-  .sw b { display:block; color:var(--ink); font-size:14px; }
-  dl { display:grid; grid-template-columns:max-content 1fr; gap:8px 18px; margin:0; font-size:15px; }
-  dt { color:var(--mute); font-weight:600; } dd { margin:0; }
-  ul.l { margin:0; padding-left:20px; } ul.l li { margin:2px 0; }
-  .logo { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid var(--brand, var(--line)); }
-  .head { display:flex; align-items:center; gap:18px; margin-bottom:20px; padding:20px 22px; background:var(--card);
-          border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); border-top:6px solid var(--brand, var(--accent)); }
-  .head h1 { margin:0 0 6px; } .head .mute { font-size:15px; }
+  :root { --bg:#f7f7f8; --card:#fff; --ink:#18181b; --mute:#71717a; --line:#e4e4e7; --soft:#f4f4f5; --accent:#4f46e5;
+          --accent-soft:#eef2ff; --bad:#dc2626; --ok:#16a34a; color-scheme:light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0c0c0e; --card:#17171a; --ink:#f4f4f5; --mute:#a1a1aa; --line:#27272a;
+          --soft:#1f1f23; --accent:#818cf8; --accent-soft:#1e1b4b; --bad:#f87171; --ok:#4ade80; color-scheme:dark; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:1180px; margin:0 auto; padding:32px 24px 64px; }
+  a { color:inherit; text-decoration:none; }
+  header.top { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .crumbs { font-size:15px; color:var(--mute); } .crumbs a:hover { color:var(--ink); } .crumbs b { color:var(--ink); font-weight:600; }
+  .brand { font-weight:700; font-size:18px; letter-spacing:-.01em; color:var(--ink); }
+  h1 { font-size:26px; line-height:1.25; margin:0; letter-spacing:-.015em; }
+  h2 { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--mute); margin:0 0 12px; }
+  section { margin-bottom:32px; }
+  .stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:32px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .stat b { display:block; font-size:30px; font-weight:650; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--mute); font-size:14px; } .stat.alert b { color:var(--bad); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); padding:12px 18px; border-bottom:1px solid var(--line); }
+  td { padding:14px 18px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr:last-child td { border-bottom:0; }
+  tr.go { cursor:pointer; } tr.go:hover td { background:var(--soft); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .sub { color:var(--mute); font-size:14px; } .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:13px; font-weight:550; white-space:nowrap; background:var(--soft); color:var(--mute); border:1px solid var(--line); }
+  .pill.s-active, .pill.s-delivered, .pill.s-posted { color:var(--ok); }
+  .pill.s-client-approval, .pill.s-proposal, .pill.s-revision { color:#d97706; }
+  .pill.s-editing, .pill.s-footage, .pill.s-script, .pill.s-research { color:var(--accent); }
+  .pill.s-ended, .pill.s-paused { color:var(--bad); }
+  .empty { padding:18px; color:var(--mute); }
+  /* client + job pages */
+  .head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
+  .head .meta { display:flex; gap:10px; align-items:center; margin-top:6px; color:var(--mute); font-size:15px; flex-wrap:wrap; }
+  .avatar { width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:20px; }
+  .tabs button { background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:10px 14px; font:inherit; font-size:15px; color:var(--mute); cursor:pointer; }
+  .tabs button.on { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  .tabs button .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-left:6px; vertical-align:middle; }
+  input, select, textarea { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
+  .fields { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:20px; }
+  .fields label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--mute); }
+  .title-in { font-size:24px; font-weight:650; border-color:transparent; background:transparent; padding:4px 8px; margin-left:-8px; width:100%; }
+  .title-in:hover { border-color:var(--line); }
+  .editor { width:100%; min-height:62vh; resize:vertical; padding:20px 22px; font:16px/1.75 ui-sans-serif, -apple-system, system-ui, sans-serif; border-radius:12px; tab-size:2; }
+  .bar { display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px; }
+  .btn { font:inherit; font-size:15px; font-weight:600; padding:8px 16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; } .btn:disabled { opacity:.45; cursor:default; }
+  .btn.small { font-size:13px; padding:4px 10px; font-weight:550; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:10px; font-size:15px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  /* profile */
+  .group { margin-bottom:28px; }
+  .row { display:grid; grid-template-columns:220px 1fr auto; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); align-items:start; }
+  .row:last-child { border-bottom:0; } .row .k { color:var(--mute); font-size:15px; } .row .v { white-space:pre-wrap; word-break:break-word; }
+  .row .v ul { margin:0; padding-left:18px; } .row .edit { display:flex; flex-direction:column; gap:8px; }
+  .row .edit textarea { min-height:96px; width:100%; } .row .edit input[type=text] { width:100%; }
+  .row .acts { display:flex; gap:6px; }
+  .sw { display:inline-block; width:18px; height:18px; border-radius:5px; border:1px solid var(--line); vertical-align:-3px; margin-right:8px; }
+  .checks { display:flex; flex-wrap:wrap; gap:6px 14px; } .checks label { display:flex; gap:6px; align-items:center; }
+  .toggle { font-size:14px; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; font:inherit; }
+  @media (max-width: 760px) { .stats { grid-template-columns:1fr 1fr; } .cols { grid-template-columns:1fr; } .row { grid-template-columns:1fr; gap:6px; } }
 </style>
 </head>
 <body>
 <main>
-  <header><h1><a class="back" href="#/">Studio</a></h1><span class="mute" id="stamp"></span></header>
-  <div id="overview">
-  <section class="kpis" id="kpis"></section>
-  <section class="grid">
-    <div class="card wide"><h2>Clients</h2><div class="scroll" id="clients"></div></div>
-    <div class="card wide"><h2>Pipeline · by due date</h2><div class="scroll" id="pipeline"></div></div>
-    <div class="card"><h2>Calendar · all clients</h2><div class="scroll" id="calendar"></div></div>
-    <div class="card"><h2>Payments due this month</h2><div class="scroll" id="due"></div></div>
-    <div class="card wide"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
-  </section>
-  </div>
-  <div id="detail" hidden></div>
+  <header class="top"><nav class="crumbs" id="crumbs"></nav><span class="sub" id="stamp"></span></header>
+  <div id="view"></div>
 </main>
+<div class="toast" id="toast"></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const rs = (n) => "Rs " + Number(n || 0).toLocaleString("en-US");
-const tag = (v, label) => `<span class="tag t-${esc(String(v).toLowerCase().replace(/[^a-z-]/g, ""))}">${esc(label ?? v)}</span>`;
-const dot = (c) => `<span class="dot" style="background:${/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "var(--mute)"}"></span>`;
-const table = (head, rows) => rows.length
-  ? `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table>` : `<div class="empty">Nothing here.</div>`;
-const when = (iso) => { const d = new Date(iso); return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" }) + " " + d.toTimeString().slice(0,5); };
+const pill = (s, label) => s ? `<span class="pill s-${esc(String(s).replace(/[^a-z-]/gi, ""))}">${esc(label ?? s)}</span>` : "";
+const day = (d) => d ? new Date(d + "T00:00").toLocaleDateString("en-GB", { day:"numeric", month:"short" }) : "–";
+const when = (iso) => { const d = new Date(iso); return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" }) + ", " + d.toTimeString().slice(0,5); };
+const table = (head, rows) => `<div class="card"><table><tr>${head.map((h) => `<th class="${h.endsWith(" ") ? "n" : ""}">${h.trim()}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+const link = (href) => `class="go" data-href="${esc(href)}"`;
+const cHref = (id) => `#/c/${encodeURIComponent(id)}`;
+const jHref = (id, job) => `#/c/${encodeURIComponent(id)}/j/${encodeURIComponent(job)}`;
+const DONE = new Set(["delivered", "posted"]);
 
-async function load() {
-  let d;
-  try { d = await (await fetch("/api/overview")).json(); } catch { $("stamp").textContent = "server not reachable"; return; }
-  if (d.error) { $("stamp").textContent = d.error; return; }
-  $("stamp").textContent = `${d.month} · updated ${new Date().toTimeString().slice(0,5)}`;
-  const active = d.clients.byStage.active || 0;
-  $("kpis").innerHTML = [
-    [`${active} / ${d.clients.total}`, "active clients / all"],
-    [`${d.reels.delivered}`, `reels delivered this month${d.reels.cap ? ` · ${d.reels.used} of ${d.reels.cap} plan reels` : ""}`],
-    [`${d.pipeline.length}`, `open jobs${d.pipeline.filter((j) => j.overdue).length ? ` · <span class="bad">${d.pipeline.filter((j) => j.overdue).length} overdue</span>` : ""}`],
-    [rs(d.money.paid), `paid of ${rs(d.money.billed)} billed`],
-    [rs(d.money.pending), "pending this month"],
-  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
-
-  $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Median views", "Profile"], d.list.map((c) =>
-    `<tr><td><a href="#/c/${encodeURIComponent(c.id)}">${esc(c.name)}</a></td><td>${tag(c.stage)}</td>
-     <td>${esc(c.plan)}${c.proposal ? ` · <span class="mute" title="${esc(c.proposal)}">proposal</span>` : ""}</td>
-     <td class="n">${c.price ? rs(c.price) : "–"}</td><td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td>
-     <td class="n">${c.openJobs}</td><td class="n ${c.total && c.paid >= c.total ? "ok" : ""}">${c.total ? `${rs(c.paid)} / ${rs(c.total)}` : "–"}</td>
-     <td class="n">${c.medianViews === null ? "–" : Number(c.medianViews).toLocaleString("en-US")}</td>
-     <td class="n ${c.completeness < 100 ? "mute" : ""}">${c.completeness}%</td></tr>`));
-
-  $("pipeline").innerHTML = table(["Client", "Job", "Status", "Due"], d.pipeline.map((j) =>
-    `<tr><td>${dot(j.color)}${esc(j.clientName)}</td><td>${esc(j.title)} <span class="mute">${esc(j.jobId)}</span></td>
-     <td>${tag(j.status)}</td><td class="n ${j.overdue ? "bad" : ""}">${esc(j.due || "–")}</td></tr>`));
-
-  const upcoming = d.calendar.filter((x) => x.date >= d.today);
-  $("calendar").innerHTML = table(["Date", "Client", "Job", ""], upcoming.slice(0, 40).map((x) =>
-    `<tr><td class="n">${esc(x.date)}</td><td>${dot(x.color)}${esc(x.clientName)}</td><td>${esc(x.title)}</td>
-     <td>${tag(x.kind === "publish" ? "post" : "due")} ${tag(x.status)}</td></tr>`));
-
-  $("due").innerHTML = table(["Client", "Payment", "Amount"], d.due.map((p) =>
-    `<tr><td>${dot(p.color)}${esc(p.clientName)}</td><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td></tr>`));
-
-  $("recent").innerHTML = table(["When", "Who", "Client", "What"], d.recent.map((e) =>
-    `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${dot(e.color)}${esc(e.clientName)}</td>
-     <td>${esc(e.title)}${e.status ? ` ${tag(e.status)}` : ""}</td></tr>`));
+function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.style.background = bad ? "var(--bad)" : ""; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: opts.body ? { "content-type": "application/json", "x-studio": "1" } : {} });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
 }
-// ---------- one client: #/c/<id> ----------
-const list = (v) => Array.isArray(v) ? (v.length ? `<ul class="l">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") : esc(v);
-const dl = (rows) => { const r = rows.filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length));
-  return r.length ? `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${list(v)}</dd>`).join("")}</dl>` : `<div class="empty">Nothing yet.</div>`; };
-const card = (title, body, wide) => `<div class="card${wide ? " wide" : ""}"><h2>${title}</h2><div class="scroll">${body}</div></div>`;
-const hex = (c) => /^#[0-9a-f]{3,8}$/i.test(c || "");
+const send = (method, path, body) => api(path, { method, body: JSON.stringify(body) });
+function crumbs(parts) { $("crumbs").innerHTML = [`<a class="brand" href="#/">Studio</a>`, ...parts].join(` <span>/</span> `); }
+document.addEventListener("click", (e) => { const r = e.target.closest("[data-href]"); if (r && !e.target.closest("a,button,input,select")) location.hash = r.dataset.href; });
 
-async function loadClient(id) {
-  let d;
-  try { d = await (await fetch(`/api/client/${encodeURIComponent(id)}`)).json(); } catch { $("stamp").textContent = "server not reachable"; return; }
-  if (d.error) { $("detail").innerHTML = `<p><a class="back" href="#/">← All clients</a></p><div class="empty">${esc(d.error)}</div>`; return; }
-  const a = d.intakeResolved || {}, c = d.client, t = d.tokens || {}, st = d.status;
-  $("stamp").textContent = `${d.month} · updated ${new Date().toTimeString().slice(0,5)}`;
-  const dark = (a.theme || t.theme) === "dark";
-  const colors = [["Primary", a.color_primary], ["Accent", a.color_accent],
-    ["Background", dark ? "#0E1210" : "#F7F8F4", "theme"], ["Text", dark ? "#F7F8F4" : "#17211C", "theme"]].filter(([, v]) => hex(v));
-  const img = (p) => p && /^(assets|brand)\/.+\.(png|jpe?g|webp|svg)$/i.test(p) ? `/file/${encodeURIComponent(c.id)}/${p.split("/").map(encodeURIComponent).join("/")}` : null;
-  const logo = img(a.logo_light);
-
-  const latest = new Map();
-  for (const s of d.stats) latest.set(`${s.job}|${s.platform}`, s);
-  const jobTitle = Object.fromEntries(d.jobs.map((j) => [j.id, j.title]));
-  const pays = d.billing?.payments || [];
-
-  $("detail").innerHTML = `
-    <p><a class="back" href="#/">← All clients</a></p>
-    <div class="head" style="${hex(a.color_primary) ? `--brand:${a.color_primary}` : ""}">${logo ? `<img class="logo" src="${logo}" alt="">` : ""}
-      <div><h1>${esc(c.name)}</h1>${tag(c.stage)} <span class="mute">${esc(d.planLabel)} · profile ${d.completeness.pct}%</span></div></div>
-    <section class="kpis">${[
-      [`${st.reelsUsed}${st.reelsCap ? ` / ${st.reelsCap}` : ""}`, "reels delivered this month"],
-      [`${st.openJobs.length}`, `open jobs${d.jobs.some((j) => j.due && j.due < d.today && !["delivered","posted"].includes(j.status)) ? ' · <span class="bad">overdue</span>' : ""}`],
-      [c.plan?.tier === "own" ? "–" : rs(st.payments.paid), c.plan?.tier === "own" ? "own brand, no billing" : `paid of ${rs(st.payments.total)}`],
-      [d.medianViews === null ? "–" : Number(d.medianViews).toLocaleString("en-US"), "median views, last 5 posts"],
-    ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("")}</section>
-    <section class="grid">
-      ${card("Brand", (colors.length ? `<div class="sw">${colors.map(([n, v, src]) => `<div><i style="background:${v}"></i><b>${n}</b>${esc(v)}${src ? ` <span title="from the ${a.theme || "light"} theme">·</span>` : ""}</div>`).join("")}</div>` : "") +
-        dl([["Heading font", a.font_heading], ["Body font", a.font_body], ["Theme", a.theme], ["Logo", a.logo_placement],
-            ["Captions", [a.caption_style, a.caption_case, a.caption_language].filter(Boolean).join(" · ")], ["Motion", a.motion],
-            ["Music / SFX", [a.music_mood, a.sfx].filter(Boolean).join(" · ")], ["Sign-off", a.intro_outro]]))}
-      ${card("Business", dl([["Industry", c.industry || a.industry], ["What they do", a.what_they_do], ["Products", a.products],
-            ["Socials", a.social_links], ["Website", a.website], ["Platforms", a.platforms], ["Who posts", a.who_posts],
-            ["Approver", [a.approver, a.approver_contact].filter(Boolean).join(" · ")]]))}
-      ${card("Audience & voice", dl([["Audience", a.audience_who], ["Region", a.audience_region], ["Level", a.audience_level],
-            ["Language", a.language], ["Address", a.address_form], ["Tone", [a.tone, a.humour].filter(Boolean).join(" · ")],
-            ["Personality", a.personality_words], ["Say", a.words_use], ["Never say", a.words_avoid], ["Sign-off line", a.signature_lines]]))}
-      ${card("Content rules", dl([["CTA", [a.cta, a.cta_details].filter(Boolean).join(" · ")], ["Compliance", a.compliance],
-            ["Disclaimer", a.disclaimer_text], ["Off limits", a.topics_off], ["Formats / series", a.series], ["Best posts", a.best_posts],
-            ["Length", a.video_length], ["Do", a.visual_do], ["Don't", a.visual_dont]]))}
-      ${card("Plan & payments", dl([["Plan", d.planLabel], ["Reels / posts", c.plan?.tier ? `${c.plan.reels} reels · ${c.plan.posts} posts a month` : null],
-            ["Price", c.plan?.price ? `${rs(c.plan.price)}/month excl. TDS · ${st.paymentOption || ""}` : null], ["Started", c.plan?.startedAt],
-            ["Proposal", c.plan?.proposal]]) +
-        (pays.length ? table(["Payment", "Amount", "Status"], pays.map((p) => `<tr><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td><td class="${p.status === "paid" ? "ok" : ""}">${esc(p.status)}${p.paidAt ? ` <span class="mute">${esc(p.paidAt.slice(0,10))}</span>` : ""}</td></tr>`)) : `<div class="empty">No billing this month.</div>`))}
-      ${card("Their own skills", d.skills.length ? table(["Skill", "Use for"], d.skills.map((k) => `<tr><td>${esc(k.title)}</td><td class="mute">${esc(k.about.slice(0, 160))}${k.about.length > 160 ? "…" : ""}</td></tr>`)) : `<div class="empty">Nothing yet.</div>`)}
-      ${card("Jobs", table(["Job", "Status", "Due", "Publish", "Links"], d.jobs.map((j) =>
-        `<tr><td>${esc(j.title)} <span class="mute">${esc(j.id)}</span></td><td>${tag(j.status)}</td>
-         <td class="n ${j.due && j.due < d.today && !["delivered","posted"].includes(j.status) ? "bad" : ""}">${esc(j.due || "–")}</td><td class="n">${esc(j.publish || "–")}</td>
-         <td>${Object.entries(j.links || {}).filter(([, u]) => /^https?:\/\//.test(u)).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join(" · ") || "–"}</td></tr>`)), true)}
-      ${card("Post stats · latest check", table(["Job", "Platform", "Views", "Watch %", "Hold 2 s", "FYP %", "Follows", "Saves"], [...latest.values()].reverse().map((s) =>
-        `<tr><td>${esc(jobTitle[s.job] || s.job)}</td><td>${esc(s.platform)}</td>${["views","watchPct","hold2sPct","fypPct","follows","saves"].map((k) => `<td class="n">${s[k] ?? "–"}</td>`).join("")}</tr>`)), true)}
-      ${card("Recent activity", table(["When", "Who", "What"], d.log.map((e) =>
-        `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${esc(e.title)}${e.status ? ` ${tag(e.status)}` : ""}</td></tr>`)))}
-      ${card("Profile gaps", d.completeness.missing.length ? list(d.completeness.missing.map((m) => `${m.label} (${m.section})`)) : `<div class="empty ok">Profile complete.</div>`)}
-    </section>`;
+// ---------- overview ----------
+async function overview() {
+  const d = await api("/api/overview");
+  crumbs([]);
+  $("stamp").textContent = `Updated ${new Date().toTimeString().slice(0,5)}`;
+  const overdue = d.pipeline.filter((j) => j.overdue).length;
+  const upcoming = d.calendar.filter((x) => x.date >= d.today).slice(0, 10);
+  $("view").innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${d.clients.byStage.active || 0}<span class="sub"> / ${d.clients.total}</span></b><span>active clients</span></div>
+      <div class="stat"><b>${d.pipeline.length}</b><span>open jobs</span></div>
+      <div class="stat ${overdue ? "alert" : ""}"><b>${overdue}</b><span>overdue</span></div>
+      <div class="stat"><b>${rs(d.money.pending)}</b><span>pending this month</span></div>
+    </div>
+    <section><h2>Clients</h2>${table(["Client", "Stage", "Plan", "Reels ", "Open jobs "], d.list.map((c) =>
+      `<tr ${link(cHref(c.id))}><td><b>${esc(c.name)}</b></td><td>${pill(c.stage)}</td><td class="sub">${esc(c.plan)}</td>
+       <td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td><td class="n">${c.openJobs}</td></tr>`))}</section>
+    ${d.pipeline.length ? `<section><h2>Pipeline</h2>${table(["Job", "Client", "Status", "Due "], d.pipeline.map((j) =>
+      `<tr ${link(jHref(j.clientId, j.jobId))}><td>${esc(j.title)}</td><td class="sub">${esc(j.clientName)}</td><td>${pill(j.status)}</td>
+       <td class="n ${j.overdue ? "bad" : ""}">${day(j.due)}</td></tr>`))}</section>` : ""}
+    <div class="cols">
+      ${upcoming.length ? `<section><h2>Upcoming</h2>${table(["Date", "Job", ""], upcoming.map((x) =>
+        `<tr ${link(jHref(x.clientId, x.jobId))}><td class="sub">${day(x.date)}</td><td>${esc(x.title)}<div class="sub">${esc(x.clientName)}</div></td><td class="n">${pill(x.kind === "publish" ? "post" : "due")}</td></tr>`))}</section>` : ""}
+      ${d.due.length ? `<section><h2>Payments due</h2>${table(["Client", "Payment", "Amount "], d.due.map((p) =>
+        `<tr ${link(cHref(p.clientId))}><td>${esc(p.clientName)}</td><td class="sub">${esc(p.label)}</td><td class="n">${rs(p.amount)}</td></tr>`))}</section>` : ""}
+      ${d.recent.length ? `<section><h2>Recent</h2>${table(["What", "When "], d.recent.slice(0, 8).map((e) =>
+        `<tr ${e.job ? link(jHref(e.clientId, e.job)) : link(cHref(e.clientId))}><td>${esc(e.title)}<div class="sub">${esc(e.clientName)}</div></td><td class="n sub">${when(e.at)}</td></tr>`))}</section>` : ""}
+    </div>`;
 }
 
-let timer;
-function route() {
-  const m = location.hash.match(/^#\/c\/([a-z0-9-]+)/);
-  $("overview").hidden = !!m; $("detail").hidden = !m;
-  const run = m ? () => loadClient(m[1]) : load;
-  clearInterval(timer); run(); timer = setInterval(run, 30000);
+// ---------- client ----------
+let schema;
+async function client(id, tab) {
+  const [d, s] = await Promise.all([api(`/api/client/${encodeURIComponent(id)}`), schema || api("/api/schema")]);
+  schema = s;
+  const c = d.client, a = d.intake.answers || {};
+  crumbs([`<b>${esc(c.name)}</b>`]);
+  $("stamp").textContent = "";
+  const logo = /^(assets|brand)\/.+\.(png|jpe?g|webp|svg)$/i.test(a.logo_light || "") ? `/file/${encodeURIComponent(c.id)}/${a.logo_light.split("/").map(encodeURIComponent).join("/")}` : "";
+  const open = d.jobs.filter((j) => !DONE.has(j.status)).length;
+  $("view").innerHTML = `
+    <div class="head"><div style="display:flex;gap:16px;align-items:center">${logo ? `<img class="avatar" src="${logo}" alt="">` : ""}
+      <div><h1>${esc(c.name)}</h1><div class="meta">${pill(c.stage)} <span>${esc(d.planLabel)}</span> · <span>${open} open job${open === 1 ? "" : "s"}</span>${d.completeness.pct < 100 ? ` · <span>profile ${d.completeness.pct}%</span>` : ""}</div></div></div></div>
+    <div class="tabs">${["jobs", "profile", "activity"].map((t) => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
+    <div id="pane"></div>`;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { location.hash = `${cHref(id)}/${b.dataset.tab}`; });
+  if (tab === "jobs") $("pane").innerHTML = d.jobs.length ? table(["Job", "Status", "Due ", "Publish "], d.jobs.map((j) =>
+      `<tr ${link(jHref(id, j.id))}><td>${esc(j.title)}<div class="sub">${esc(j.id)}</div></td><td>${pill(j.status)}</td>
+       <td class="n ${j.due && j.due < d.today && !DONE.has(j.status) ? "bad" : ""}">${day(j.due)}</td><td class="n">${day(j.publish)}</td></tr>`))
+    : `<div class="card empty">No jobs yet. Ask Claude: "new job for ${esc(c.name)}: …"</div>`;
+  if (tab === "activity") $("pane").innerHTML = d.log.length ? table(["What", "Who", "When "], d.log.map((e) =>
+      `<tr ${e.job ? link(jHref(id, e.job)) : ""}><td>${esc(e.title)} ${pill(e.status)}</td><td class="sub">${esc(e.who)}</td><td class="n sub">${when(e.at)}</td></tr>`))
+    : `<div class="card empty">No activity yet.</div>`;
+  if (tab === "profile") profile(id, a, false);
+}
+
+const isEmpty = (v) => v == null || v === "" || (Array.isArray(v) && !v.length);
+function showVal(f, v) {
+  if (isEmpty(v)) return `<span class="sub">–</span>`;
+  if (f.type === "color" && /^#[0-9a-f]{3,8}$/i.test(v)) return `<span class="sw" style="background:${v}"></span>${esc(v)}`;
+  if (Array.isArray(v)) return v.length > 1 ? `<ul>${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(v[0]);
+  return esc(v);
+}
+function editor(f, v) {
+  const opts = f.options || [];
+  if (f.type === "select") return `<select data-in>${["", ...opts].map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  if (f.type === "multiselect") return `<div class="checks" data-in="multi">${opts.map((o) => `<label><input type="checkbox" value="${esc(o)}" ${(v || []).includes(o) ? "checked" : ""}>${esc(o)}</label>`).join("")}</div>`;
+  if (f.type === "list") return `<textarea data-in="list" placeholder="One per line">${esc((v || []).join("\n"))}</textarea>`;
+  if (f.type === "textarea") return `<textarea data-in>${esc(v || "")}</textarea>`;
+  return `<input type="text" data-in value="${esc(Array.isArray(v) ? v.join(", ") : v || "")}" placeholder="${f.type === "color" ? "#RRGGBB" : ""}">`;
+}
+function readEditor(row) {
+  const el = row.querySelector("[data-in]");
+  if (el.dataset.in === "multi") return [...el.querySelectorAll("input:checked")].map((x) => x.value);
+  if (el.dataset.in === "list") return el.value.split("\n").map((x) => x.trim()).filter(Boolean);
+  return el.value.trim();
+}
+function profile(id, a, all) {
+  const groups = schema.sections.map((s) => ({ s, fields: s.fields.filter((f) => all || !isEmpty(a[f.id])) })).filter((g) => g.fields.length);
+  const hidden = schema.sections.reduce((n, s) => n + s.fields.filter((f) => isEmpty(a[f.id])).length, 0);
+  $("pane").innerHTML = groups.map(({ s, fields }) => `<div class="group"><h2>${esc(s.title)}</h2><div class="card">${fields.map((f) =>
+      `<div class="row" data-f="${esc(f.id)}"><div class="k">${esc(f.label)}</div><div class="v">${showVal(f, a[f.id])}</div>
+       <div class="acts"><button class="btn small" data-edit>Edit</button></div></div>`).join("")}</div></div>`).join("") +
+    (hidden ? `<button class="toggle" id="allf">${all ? "Hide empty fields" : `Show ${hidden} empty field${hidden === 1 ? "" : "s"}`}</button>` : "");
+  if ($("allf")) $("allf").onclick = () => profile(id, a, !all);
+  const F = new Map(schema.sections.flatMap((s) => s.fields.map((f) => [f.id, f])));
+  document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => {
+    const row = b.closest(".row"), f = F.get(row.dataset.f);
+    row.querySelector(".v").innerHTML = `<div class="edit">${editor(f, a[f.id])}</div>`;
+    row.querySelector(".acts").innerHTML = `<button class="btn small primary" data-save>Save</button><button class="btn small" data-cancel>Cancel</button>`;
+    row.querySelector("[data-in]").focus?.();
+    row.querySelector("[data-cancel]").onclick = () => profile(id, a, all);
+    row.querySelector("[data-save]").onclick = async () => {
+      const v = readEditor(row);
+      try { const d = await send("PATCH", `/api/client/${encodeURIComponent(id)}/intake`, { answers: { [f.id]: v } });
+        Object.assign(a, d.intake.answers); if (isEmpty(v)) delete a[f.id]; toast("Saved"); profile(id, a, all);
+      } catch (e) { toast(e.message, true); }
+    };
+  });
+}
+
+// ---------- job ----------
+let dirty = {};
+async function job(id, jobId, file) {
+  const d = await api(`/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}`);
+  const j = d.job, files = d.files;
+  crumbs([`<a href="${cHref(id)}">${esc(d.clientName)}</a>`, `<b>${esc(j.id)}</b>`]);
+  $("stamp").textContent = "";
+  dirty = {};
+  $("view").innerHTML = `
+    <input class="title-in" id="title" value="${esc(j.title)}">
+    <div class="fields" style="margin-top:12px">
+      <label>Status<select id="status">${d.statuses.map((s) => `<option ${s === j.status ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label>Due<input type="date" id="due" value="${esc(j.due || "")}"></label>
+      <label>Publish<input type="date" id="publish" value="${esc(j.publish || "")}"></label>
+    </div>
+    <div class="tabs" id="ftabs"></div>
+    <textarea class="editor" id="ed" spellcheck="false"></textarea>
+    <div class="bar"><span class="sub" id="info"></span><button class="btn primary" id="save" disabled>Save</button></div>`;
+  const patch = async (k, v) => { try { await send("PATCH", `/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}`, { [k]: v }); toast("Saved"); } catch (e) { toast(e.message, true); } };
+  $("title").onchange = () => patch("title", $("title").value.trim());
+  $("title").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+  for (const k of ["status", "due", "publish"]) $(k).onchange = () => patch(k, $(k).value);
+
+  const names = { script: "Script", brief: "Brief", research: "Research" };
+  // The front matter (id, version, sources…) stays in the file but out of the editor.
+  const fm = {};
+  for (const k of Object.keys(files)) { const m = files[k].match(/^---\n[\s\S]*?\n---\n+/); fm[k] = m ? m[0] : ""; files[k] = files[k].slice(fm[k].length); }
+  const text = { ...files };
+  const tabs = () => { $("ftabs").innerHTML = Object.keys(names).map((k) => `<button data-file="${k}" class="${k === file ? "on" : ""}">${names[k]}${dirty[k] ? `<span class="dot" title="Unsaved"></span>` : ""}</button>`).join("");
+    document.querySelectorAll("[data-file]").forEach((b) => b.onclick = () => { text[file] = $("ed").value; file = b.dataset.file; show(); }); };
+  const show = () => {
+    $("ed").value = text[file]; tabs();
+    $("save").disabled = !dirty[file];
+    const w = (text[file].match(/\S+/g) || []).length;
+    $("info").textContent = files[file] ? `${w} words · ⌘S to save` : `No ${file} yet. Start typing to create it.`;
+    history.replaceState(null, "", `${jHref(id, jobId)}/${file}`); lastHash = location.hash;
+  };
+  $("ed").oninput = () => { text[file] = $("ed").value; const was = !!dirty[file]; dirty[file] = text[file] !== files[file]; $("save").disabled = !dirty[file]; if (was !== dirty[file]) tabs(); };
+  const save = async () => {
+    if (!dirty[file]) return;
+    try { await send("PUT", `/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}/file/${file}`, { text: fm[file] + text[file] });
+      files[file] = text[file]; dirty[file] = false; show(); toast(`${names[file]} saved`);
+    } catch (e) { toast(e.message, true); }
+  };
+  $("save").onclick = save;
+  $("ed").onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(); } };
+  show();
+}
+
+// ---------- routing ----------
+let timer, lastHash = location.hash;
+const unsaved = () => Object.values(dirty).some(Boolean);
+window.addEventListener("beforeunload", (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ""; } });
+async function route() {
+  if (unsaved() && !confirm("You have unsaved changes. Leave anyway?")) { history.replaceState(null, "", lastHash); return; }
+  dirty = {}; lastHash = location.hash; clearInterval(timer);
+  const h = location.hash.replace(/^#/, "");
+  let m;
+  try {
+    if ((m = h.match(/^\/c\/([a-z0-9-]+)\/j\/([a-z0-9-]+)(?:\/(script|brief|research))?$/))) await job(m[1], m[2], m[3] || "script");
+    else if ((m = h.match(/^\/c\/([a-z0-9-]+)(?:\/(jobs|profile|activity))?$/))) await client(m[1], m[2] || "jobs");
+    else { await overview(); timer = setInterval(() => overview().catch(() => {}), 30000); }
+  } catch (e) { $("view").innerHTML = `<div class="card empty">${esc(e.message)} · <a href="#/" style="color:var(--accent)">back to Studio</a></div>`; }
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
