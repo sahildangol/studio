@@ -66,6 +66,8 @@ not hype, not fear. Numbers are rounded for speech (5 lakh 36 hajar) and exact o
 - Cover: an English "Why/How" question or a number, at most 6 words, in a different colour from the last post. No "EP X".
 - Caption: hook line, 2 lines of value, the comment question, 5 hashtags (#FinShark #PaisaFiles + 3 topic tags).
 - Skills videos end with "Save garnus", news videos with "Follow — har hapta paisa ko update".
+- Bio on TikTok and Instagram: "Making Nepal Financially Literate · Partnerships: dangolsahil100@gmail.com".
+  It's the only contact email: use it for partnership lines and captions, and never any other.
 
 ## Shoot rhythm
 Saturday morning: finalize 4 scripts + 1 backup and check the numbers. Saturday afternoon: all face hooks and the

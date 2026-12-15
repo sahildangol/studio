@@ -13,7 +13,9 @@ verified when it isn't.
 ## Mandatory checks
 - Verify important statistics, dates and claims against the original source. Cross-check them with at least one
   independent credible source.
-- Open and read the sources; never rely on search snippets.
+- Open and read the sources; never rely on search snippets. When WebFetch saves a PDF (NRB, SEBON and IRD reports
+  usually are), open the saved path with the **Read tool** and its `pages` parameter (e.g. `pages: "1-5"`). Don't use
+  shell tools like pdftotext. Always look for the newest report (NRB publishes monthly) before you settle for an older figure.
 - Check data periods, units, currencies and publication dates. For changing topics, use the latest data and write
   the as-of date.
 - Re-run every calculation yourself (python3). Round for speech, exact on screen.

@@ -27,9 +27,9 @@ paths relative to the client folder. Generated from it: `brand/tokens.json`, `br
 ## clients/<id>/jobs/<job-id>/job.json — table `jobs` (one per video)
 ```json
 { "id": "2026-12-001", "clientId": "...", "title": "...", "createdAt": "...", "updatedAt": "...",
-  "status": "idea | research | script | client-approval | footage | editing | revision | delivered",
+  "status": "idea | research | script | client-approval | footage | editing | revision | delivered | posted",
   "revisions": 0, "minutes": 1.2, "priority": false, "due": "2026-12-20", "publish": "2026-12-22", "deliveredAt": null,
-  "research": [], "scripts": [], "output": "Drive link to the final video, or null", "notes": "" }
+  "output": "Drive link to the final video, or null", "links": { "tiktok": "https://…" }, "notes": "" }
 ```
 Create with `./studio job`, move with `./studio set`. `due` = delivery deadline, `publish` = calendar date. Job folder
 also holds `input/`, `work/`, `output/` (owned by the engine, not in git).

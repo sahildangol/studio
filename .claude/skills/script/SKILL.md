@@ -18,8 +18,9 @@ Primary role: senior content strategist for hook, virality and retention. Every 
 - Check `research/` and the job folders for earlier work on the same topic. Build on it; don't repeat it.
 
 ## Steps (one job)
-1. Job: use the one named. If there is none, create it with `./studio job $STUDIO_CLIENT "<title>" --due …`. Then run
-   `./studio set $STUDIO_CLIENT <job> research`.
+1. Job: use the one named (`status.md` lists open jobs). If there is none, create it:
+   `./studio job $STUDIO_CLIENT "<title>" --publish <post date> --due <2 days before>`. If no date was given, ask once or
+   leave both dates out. Then run `./studio set $STUDIO_CLIENT <job> research`.
 2. **Research** → `jobs/<job>/research.md`: central question and angle, key facts table (figure | value | source link |
    as-of date), what's estimated or assumed. Follow `references/research.md`.
 3. **Script** → `jobs/<job>/input/script.md`: hook A (recommended) and hook B, then the full spoken script in sections,

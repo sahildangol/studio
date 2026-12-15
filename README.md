@@ -1,7 +1,8 @@
 # Studio
 
 Internal content system: one folder per client, worked on with Claude Code in the terminal, plus a read-only dashboard.
-Needs Node 22+ and the `claude` CLI.
+Needs Node 22+ and the `claude` CLI. First time on a machine: run `./studio <client>` once and accept the trust prompt.
+Until then Claude ignores the studio's permission list and the logging hook, so it asks about every step.
 
 ```bash
 ./studio finshark        # open Claude for one client, then ask in plain words: "research gold vs FD", "write script for 2026-12-003"

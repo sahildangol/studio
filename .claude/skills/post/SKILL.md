@@ -28,7 +28,9 @@ the caption text, because you wrote it (step 2).
 Write them to `jobs/<job>/captions.md`, show them, and get a yes before posting. Every caption has:
 1. **A hook:** the most surprising number or claim, in the first line.
 2. One or two lines of value, and a "watch till the end" or "save this" prompt.
-3. The client's CTA and contact, exactly as in their profile. Add nothing they didn't give.
+3. The client's CTA and contact, exactly as in their profile. Add nothing they didn't give. For the studio's own
+   posts (our portfolio reels), the promo line is "Want reels like this for your business? DM us "REEL" for a
+   free first reel." and the only contact is `📧 dangolsahil100@gmail.com`: no phone numbers, no other emails.
 4. A disclaimer for money or health topics ("Educational only, not financial/medical advice"), or the client's own wording.
 5. **Hashtags:** about 8 on Instagram, about 7 on TikTok (include `#fyp`), about 5 on Facebook. Mix topic tags, a region
    tag and a format tag, plus the client's fixed tags.

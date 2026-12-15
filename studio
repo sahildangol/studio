@@ -9,7 +9,7 @@ import { quote } from "./app/server/lib/pricing.js";
 
 const HELP = `studio <command>
 
-  <client>                              open Claude for one client (e.g. ./studio finshark)
+  <client> [claude args]                open Claude for one client (e.g. ./studio finshark, or ./studio finshark -p "…")
   status                                every client, one line each
   dash                                  dashboard on http://localhost:4317
   sync                                  commit your work, pull the team's, push (do it when you finish)
@@ -26,6 +26,10 @@ const HELP = `studio <command>
   intake <client> <answers.json>        merge intake answers, regenerate brand/voice/summary
   gen [<client>]                        regenerate generated files (all clients when omitted)`;
 
+// `./studio <client> [claude args…]`: everything after the client goes to claude untouched (e.g. -p "…" for scripts).
+const first = process.argv[2];
+if (first && !first.startsWith("-") && fs.existsSync(path.join(S.CLIENTS, first, "client.json"))) openClaude(first, process.argv.slice(3));
+
 const { values: o, positionals: [cmd, ...a] } = parseArgs({ allowPositionals: true, strict: true, options: {
   due: { type: "string" }, publish: { type: "string" }, priority: { type: "boolean" }, minutes: { type: "string" },
   revisions: { type: "string" }, term: { type: "string" }, payment: { type: "string" }, start: { type: "string" },
@@ -39,7 +43,7 @@ const need = (n, usage) => { if (a.length < n) throw new S.HttpError(400, `usage
 const pick = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 const rs = (n) => `Rs ${Number(n).toLocaleString("en-US")}`;
 
-function openClaude(id) {
+function openClaude(id, extra = []) {
   const dir = S.clientDir(id);
   S.status(id);
   const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : "");
@@ -50,7 +54,7 @@ function openClaude(id) {
     `- clients/${id}/skills/${f}: ${fs.readFileSync(path.join(sk, f), "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"))?.trim() || ""}`).join("\n") : "";
   const prompt = `Studio client for this session: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
     `## Recent activity\n${recent || "- none"}\n` + (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "");
-  const r = spawnSync("claude", ["--append-system-prompt", prompt], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
+  const r = spawnSync("claude", ["--append-system-prompt", prompt, ...extra], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
   process.exit(r.status ?? 1);
 }
 
@@ -137,7 +141,6 @@ const cmds = {
 try {
   if (!cmd) cmds.help();
   else if (cmds[cmd]) cmds[cmd]();
-  else if (fs.existsSync(path.join(S.CLIENTS, cmd, "client.json"))) openClaude(cmd);
   else throw new S.HttpError(400, `unknown command or client "${cmd}". Run ./studio help`);
 } catch (e) {
   console.error(e.status ? e.message : e);
