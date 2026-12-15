@@ -112,8 +112,9 @@ def track(video: Path, out: Path, fps: float = 10) -> Path:
 
 def auto_crop(video: Path, at: float) -> str:
     """Tight 9:16 face crop "w:h:x:y" on the rotated source, framed like the approved video_019 hook
-    (user, 13 Dec: face + chest only, head high, little wall): face height = 33.5 % of the crop height,
-    face centre at 51.5 % width / 43.6 % height. Median of 3 frames from `at`."""
+    (user, 13 Dec: face + chest only, head high, little wall), re-tuned on Sahil's approved 2026-12-002 hook (15 Dec:
+    "too much gap above me and the ceiling"): face height = 35.5 % of the crop height, face centre at 51.5 % width /
+    39.5 % height. Median of 3 frames from `at`."""
     import subprocess
     sw, sh_, _ = probe(video)
     sz = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation",
@@ -131,11 +132,11 @@ def auto_crop(video: Path, at: float) -> str:
         raise SystemExit(f"auto-crop: no face found in {video} near {at:.1f} s; set voice.json head \"crop\" by hand")
     cx, cy, fh = (float(v) for v in np.median(np.array(res), 0))
     cx, cy, fh = cx * W, cy * H, fh * H
-    ch = min(H, max(1400, fh / 0.335))
+    ch = min(H, max(1400, fh / 0.355))
     ch -= ch % 2
     cw = round(ch * 9 / 16 / 2) * 2
     x = int(min(W - cw, max(0, cx - 0.515 * cw)))
-    y = int(min(H - ch, max(0, cy - 0.436 * ch)))
+    y = int(min(H - ch, max(0, cy - 0.395 * ch)))
     return f"{cw}:{int(ch)}:{x}:{y}"
 
 

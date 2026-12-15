@@ -7,7 +7,7 @@
   assemble  multi-clip input -> work/assembled.mov from work/assemble.json
             {"clips": [{"file": "input name", "in": s, "out": s}, ...]}; every later step treats it as the original.
             Audio-only files (voice notes, VO takes) are welcome: they become black plates the graphics cover.
-  takes     raw voice memo → one line per phrase with raw start–end (large-v3, cached work/takes.json) to pick retakes
+  takes     raw voice memo → one line per silence-split chunk (each transcribed alone, large-v3), false starts and\n            earlier takes flagged DROP, suggested work/vo_keep.json (cached work/takes.json)
   vo        voice memo (input/voice.*): retakes (work/vo_keep.json {"keep": [[in, out], …]}), lead-in to 0.08 s, pauses
             > 0.8 s → 0.55 s ({"pauses": "keep"} in work/voice.json opts out), denoise (DeepFilterNet in .venv-df, else RNNoise)
             + EQ (matched to clients/<id>/brand/voice_profile.json when the client has one) → work/voice_clean.wav + plate.
@@ -112,7 +112,8 @@ def cmd_new(p: Path, cdir: Path, cid: str, jid: str, series: str | None = None) 
             raise SystemExit(f"no {rel_display(sdir)} (series with a template: {', '.join(have) or 'none'})")
         srcs.append((sdir, p / "work"))
         (p / "work/series.txt").write_text(series + "\n")
-    srcs += [(cdir / "template/remotion", p / "work/remotion"), (ROOT / "templates/remotion", p / "work/remotion")]
+    # client defaults for work/ (voice.json, audio.json …): the approved look's settings, so the first cut starts there
+    srcs += [(cdir / "template/work", p / "work"), (cdir / "template/remotion", p / "work/remotion"), (ROOT / "templates/remotion", p / "work/remotion")]
     for src, dst_root in srcs:
         for f in src.rglob("*") if src.is_dir() else []:
             dst = dst_root / f.relative_to(src)
@@ -154,7 +155,7 @@ def drop_stale(p: Path) -> None:
 
 
 VO_LEAD = 0.08  # seconds of air kept before the first word (analytics 2026-12-12: voice at frame 1)
-PAUSE_MAX, PAUSE_KEEP = 0.8, 0.55  # pauses longer than PAUSE_MAX shrink to PAUSE_KEEP (tighter sounded unnatural, 2026-12-13)
+PAUSE_MAX, PAUSE_KEEP = 1.6, 0.9  # only dead air (> 1.6 s) shrinks, to 0.9 s; natural sentence pauses stay (Sahil, 15 Dec: "dont remove our natural pauses")
 # Phone-memo voice: cut the boxy 250–500 Hz build-up and rumble, restore 2–5 kHz presence, tame 6–8 kHz hiss, de-ess,
 # compress, limit. Denoise first: DeepFilterNet (scripts/enhance_voice.py, .venv-df) when installed, else RNNoise (arnndn).
 VO_EQ = ("highpass=f=90,lowshelf=f=180:g=-6,equalizer=f=320:t=q:w=1.0:g=-5,equalizer=f=1200:t=q:w=1.0:g=2,"
@@ -337,30 +338,27 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
 
 
 def cmd_takes(p: Path) -> int:
-    """Raw memo → phrase lines on the raw timeline (cached in work/takes.json), so retakes can be picked for vo_keep.json."""
+    """Raw memo → one line per spoken chunk (split at silences, each transcribed alone with large-v3; cached in
+    work/takes.json), false starts and earlier takes flagged DROP, and a suggested work/vo_keep.json (written when none
+    exists). Review the DROP lines against the script, then run vo."""
     src = next((f for f in sorted((p / "input").glob("voice.*")) if f.suffix.lower() in AUDIO_EXT | {".mp4", ".mov"}), None)
     if not src:
         raise SystemExit(f"missing {rel_display(p)}/input/voice.m4a (or .mp3/.wav)")
     cache = p / "work/takes.json"
-    if not cache.exists() or cache.stat().st_mtime < src.stat().st_mtime:
-        tmp = p / "work/takes"
-        tmp.mkdir(parents=True, exist_ok=True)
-        # shortcut: fixed 30 s chunks (stops Whisper looping on long memos); a word split at a boundary may drop, fine for picking takes
-        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "16000", "-f", "segment",
-            "-segment_time", "30", str(tmp / "c%03d.wav")])
-        code = ("import sys,json,pathlib; sys.path.insert(0, sys.argv[1]); import align; "
-                "print(json.dumps([w for i, f in enumerate(sorted(pathlib.Path(sys.argv[2]).glob('c*.wav'))) for w in align.transcribe(f, i * 30.0)]))")
-        out = sh([PY, "-c", code, str(ROOT / "scripts"), str(tmp)], capture_output=True, text=True).stdout
-        cache.write_text(out.strip().splitlines()[-1] + "\n")
-        shutil.rmtree(tmp)
-    line: list[dict] = []
-    for w in json.loads(cache.read_text()) + [None]:  # a gap > 0.6 s ends a phrase
-        if line and (w is None or w["start"] - line[-1]["end"] > 0.6):
-            print(f"{line[0]['start']:7.2f}–{line[-1]['end']:7.2f}  {' '.join(x['text'] for x in line)}")
-            line = []
-        if w:
-            line.append(w)
-    print('next: keep the later complete take of each repeated line → work/vo_keep.json {"keep": [[in, out], …]} → reel.py vo')
+    fresh = cache.exists() and cache.stat().st_mtime >= src.stat().st_mtime and "chunks" in cache.read_text()[:40]
+    if not fresh:
+        sh([PY, str(ROOT / "scripts/takes.py"), str(src), str(cache)])
+    d = json.loads(cache.read_text())
+    for c in d["chunks"]:
+        print(f"{c['start']:7.2f}–{c['end']:7.2f}  {'DROP' if c['drop'] else '    '}  {c['text']}" + (f"   ← {c['why']}" if c["why"] else ""))
+    keep_f = p / "work/vo_keep.json"
+    (p / "work/vo_keep.suggested.json").write_text(json.dumps({"keep": d["keep"]}) + "\n")
+    if not keep_f.exists():
+        keep_f.write_text(json.dumps({"keep": d["keep"]}) + "\n")
+        print(f"wrote work/vo_keep.json (suggested): {d['keep']}")
+    else:
+        print(f"suggested keep (work/vo_keep.suggested.json): {d['keep']}  — work/vo_keep.json already exists, left as is")
+    print("next: check every DROP against the script (a DROP must be a repeat; a kept line must be said once), then reel.py vo")
     return 0
 
 
@@ -616,9 +614,25 @@ def cmd_clean(p: Path, cid: str, jid: str) -> int:
     return 0
 
 
+def doctor() -> list[str]:
+    """Tools the edit silently degrades without (FinShark 2026-12-002 lost rounds to each): fix before editing."""
+    bad = []
+    if not DF_PY.exists():
+        bad.append('.venv-df missing (voice clean-up + lav-profile match skipped): uv venv --python 3.11 .venv-df && VIRTUAL_ENV=.venv-df uv pip install "torch==2.2.2" "torchaudio==2.2.2" "numpy<2" deepfilternet soundfile')
+    if sys.platform == "darwin" and subprocess.run([PY, "-c", "import Quartz, Vision"], capture_output=True).returncode:
+        bad.append('Apple Vision bindings missing (face crop/track fails): .venv/bin/python -m pip install "pyobjc-framework-Quartz==12.0" "pyobjc-framework-Vision==12.0"')
+    for mod in ("remotion", "lucide-react"):
+        if not (ROOT / "node_modules" / mod).exists():
+            bad.append(f"node_modules/{mod} missing (render fails): npm install (in engine/)")
+            break
+    return bad
+
+
 def cmd_status(p: Path, cid: str, jid: str) -> int:
     w = p / "work"
     ser = (w / "series.txt").read_text().strip() if (w / "series.txt").exists() else None
+    for b in doctor():
+        print(f"✗ setup: {b}")
     print(f"series: {ser} — rules: clients/{cid}/series/{ser}/README.md (this series only)" if ser else "series: none (client + generic rules)")
     flag = f"--client {cid} --job {jid}"
     vtsx = w / "remotion/Video.tsx"

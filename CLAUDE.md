@@ -41,6 +41,16 @@ Engine for edits: `engine/` (`engine/ENGINE.md`). Data model: `schema/README.md`
 | Post | `post` | live posts + links on the job |
 | Analytics | `analytics` | `stats.jsonl` (via `./studio stat`), `research/<YYYY-MM>-review.md` |
 
+## Video edits: the first cut is the approved cut
+- Follow `edit-video` + the client's `skills/edit-look.md` (FinShark's is the reference: reel 2026-12-002). Their
+  template and engine defaults already carry the approved look; per episode only the content changes.
+- Order: `reel.py status` shows no `✗ setup` → **audio first** (`reel.py takes`: every duplicate/false start dropped,
+  each script line said once, natural pauses kept, clean voice) → engineered hook (generic vector orbs, no real company logos; a beat every 1.5–2 s,
+  bounce-in, hand-off into the first scene) → body → audible music + SFX → QC clean. Don't show the team a cut
+  that fails any of these.
+- Any correction the team gives goes, in the same task, into the client's `skills/` file and, when it would help every
+  client, into `edit-video` or the engine/template defaults. A correction is never needed twice.
+
 ## Models (set in the skills, so they apply on any machine)
 Opus only for important planning: `plan-month` runs on Opus. Other big calls with no skill (a new series or template look,
 a custom proposal, a rework after a rejected cut): if the session isn't on Opus, say once that `/model opus` would

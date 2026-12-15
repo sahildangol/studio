@@ -74,8 +74,20 @@ def music(p: Path) -> tuple[bool, str]:
     ps = [a[int((x["end"] + 0.25) * 48000):int((y["start"] - 0.1) * 48000)] for x, y in zip(ws, ws[1:]) if y["start"] - x["end"] > 0.45 and x["end"] < end]
     if not ps:
         return True, "no pauses to measure"
-    e = lambda L: 10 * np.log10(np.mean(np.concatenate(L) ** 2) + 1e-12)  # noqa: E731
-    gap = e(sp) - e(ps)
+    pw = lambda L: float(np.mean(np.concatenate(L) ** 2)) + 1e-12  # noqa: E731
+    bed = pw(ps)
+    # Subtract the voice track's own pause noise (room tone, breaths), scaled to the mix's level, so a natural ungated
+    # voice is not read as "music too loud" and the bed is not turned down to nothing (FinShark 2026-12-002).
+    ref = p / "work/assembled.mov"
+    if ref.exists():
+        v = np.frombuffer(run(["ffmpeg", "-v", "error", "-i", str(ref), "-vn", "-ac", "1", "-ar", "48000", "-f", "f32le", "-"]).stdout, np.float32)
+        n = min(len(v), len(a))
+        vs = [v[int(x["start"] * 48000):int(x["end"] * 48000)] for x in ws if x["end"] * 48000 <= n]
+        vp = [v[int((x["end"] + 0.25) * 48000):int((y["start"] - 0.1) * 48000)] for x, y in zip(ws, ws[1:]) if y["start"] - x["end"] > 0.45 and x["end"] < end and y["start"] * 48000 <= n]
+        if vs and vp:
+            scale = pw(sp) / pw(vs)
+            bed = max(bed - pw(vp) * scale, bed * 0.05)
+    gap = 10 * np.log10(pw(sp)) - 10 * np.log10(bed)
     return gap >= 11, f"voice-to-bed gap {gap:.1f} dB (≥ 11)"
 
 

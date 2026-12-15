@@ -18,7 +18,7 @@ import { PLATFORM_SAFE } from "../../../../../../engine/src/reusable/layout";
 import { CAPTIONS } from "../captions";
 import manifest from "../manifest.json";
 import { FormatChip } from "../../../../../../engine/src/reusable/HookCard";
-import { on, HEAD_END, HOOK, HOOK_OUT, Hook, SignOff } from "./Scenes";
+import { on, HEAD_END, HOOK, HOOK_OUT, Hook, HookOrbs, SignOff } from "./Scenes";
 
 const FPS = 30;
 const f = (s: number): number => Math.round(s * FPS);
@@ -33,6 +33,22 @@ const LIST: Scene[] = [
   // { start: on("^Next"), C: Next, cut: "dip" },   // starts = word onsets via on(); dip/whip only between unrelated sections
 ];
 const SCENES = LIST.map((s, i) => ({ ...s, end: LIST[i + 1]?.start ?? FACE }));
+
+/** Body scenes crossfade XF s (FinShark look: soft, no Dip); the scene under the face hook starts fully visible. */
+const XF = 0.35;
+const Fade: React.FC<{ start: number; end: number; children: React.ReactNode }> = ({ start, end, children }) => {
+  const t = start + useCurrentFrame() / FPS;
+  const k = Math.min(1, Math.max(0, (t - start) / XF));
+  const o = 1 - Math.min(1, Math.max(0, (t - end) / XF));
+  return <div style={{ position: "absolute", inset: 0, opacity: Math.min(start < HEAD_END ? 1 : k, o) }}>{children}</div>;
+};
+
+/** Logo orbs (Scenes.tsx ORBS) above the hook AND the first paper scene, so they carry through the wipe; gone by scene 2. */
+const ORB_UNTIL = SCENES[1]?.start ?? HEAD_END + 3;
+const OrbLayer: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return t < ORB_UNTIL + 0.1 ? <HookOrbs t={t} until={ORB_UNTIL} /> : null;
+};
 
 const Overlay: React.FC = () => {
   const t = useCurrentFrame() / FPS;
@@ -52,8 +68,8 @@ export const Video: React.FC = () => (
     <AbsoluteFill style={{ backgroundColor: colors.paper }}>
       <PaperScene>
         {SCENES.map(({ start, end, C }) => (
-          <Sequence key={start} from={f(start)} durationInFrames={Math.max(1, f(end) - f(start))} layout="none">
-            <C start={start} />
+          <Sequence key={start} from={f(start)} durationInFrames={Math.max(1, f(end + (end >= FACE ? 0.9 : XF)) - f(start))} layout="none">
+            <Fade start={start} end={end >= FACE ? end + 0.55 : end}><C start={start} /></Fade>
           </Sequence>
         ))}
       </PaperScene>
@@ -67,6 +83,7 @@ export const Video: React.FC = () => (
           <SignOff start={FACE} />
         </Sequence>
       ) : null}
+      <OrbLayer />
       <Overlay />
     </AbsoluteFill>
   </FontGate>

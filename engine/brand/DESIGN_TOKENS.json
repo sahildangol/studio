@@ -68,7 +68,7 @@
     "musicGain": 0.612,
     "musicLowPassHz": 9500,
     "musicHighPassHz": 80,
-    "duckRatio": 4,
+    "duckRatio": 2,
     "voicePriority": "dominant"
   },
   "editor": {
@@ -77,7 +77,7 @@
     "voiceHighPassHz": 75,
     "musicDuckThreshold": 0.015,
     "musicDuckAttackMs": 12,
-    "musicDuckReleaseMs": 420
+    "musicDuckReleaseMs": 300
   },
   "note": "The bottom 480 px and y greater than 1290 are reserved so TikTok and Instagram UI, including likes, description, and back button, never covers content."
 }

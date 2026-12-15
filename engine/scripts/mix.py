@@ -17,6 +17,7 @@ Inputs (all in clients/<client>/jobs/<job>/work/):
                voice_eq = extra ffmpeg filters after the voice chain (e.g. tame a bright/thin memo).
                gate = dB (e.g. -10) word-keyed pause gate on the voice: pulls room noise down between phrases.
                duck_ratio / duck_release_ms = lighter, smoother ducking under the voice (defaults: tokens 4 / 420).
+               hook_lift = bed level under a face hook (default 1.45 ≈ +6 dB over the 0.72 body level; 0 = off).
                music_in = seconds into the track where the bed starts (line its lift up with the edit).
                vacuums = real times of reveal words; the bed drops to near-silence in the
                measured pause before each one and punches back on the word.
@@ -248,6 +249,12 @@ def main() -> int:
     # keys: [t, gain] or word-anchored ["^regex", gain, dt] (onset + dt), so a re-cut voice re-times the envelope
     ukeys = [(onset(words, k[0]) + (float(k[2]) if len(k) > 2 else 0.0), float(k[1])) if isinstance(k[0], str) else (float(k[0]), float(k[1]))
              for k in cfg.get("keys", [])]
+    # face hook (voice.json "head"): lift the bed ≈ +6 dB under the hook to grab attention, back to normal under the
+    # first memo word (Sahil, 15 Dec). "hook_lift": 0 turns it off; explicit "keys" win.
+    lift = float(cfg.get("hook_lift", 1.45))
+    if vcfg.get("head") and man.get("black") and man["black"][0][0] > 0.5 and lift > 0 and not ukeys:
+        he = float(man["black"][0][0])
+        ukeys = [(0.31, lift), (he - 0.45, lift), (he + 0.35, 0.72)]
     keys = [(0.0, 0.0), (0.3, 0.72)] + ukeys + [(total - fade, 0.5 if fade <= 1.2 else 0.62), (total, 0.0)]
     for v in cfg.get("vacuums", []):
         nxt = min((w for w in words if w["start"] >= v - 0.05), key=lambda w: w["start"], default=None)

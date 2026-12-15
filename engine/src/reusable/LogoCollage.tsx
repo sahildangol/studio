@@ -1,13 +1,16 @@
-// logo-collage — news-reference collage of real company logos (official files, unaltered: each logo sits whole on a white
-// card or circle, never recoloured or cropped). Pops in one after another, floats (slow bob + sway), and can scatter out
-// on `exitAt` (e.g. the face-hook hand-off) so it transitions instead of vanishing. Use behind a face hook
-// (FaceTextBehind `behind`) or on paper. Only for companies the story names; never to imply an endorsement.
+// logo-collage — floating collage of company marks: generic vector icons (default choice when no real brand should be
+// implied) or real logos as strict news reference (official files, whole on a white card or circle, never recoloured or
+// cropped; only for companies the story names, never implying an endorsement). Pops in one after another, floats
+// (slow bob + sway), and can scatter out on `exitAt` (e.g. the face-hook hand-off) so it transitions instead of
+// vanishing. Use behind a face hook (FaceTextBehind `behind`) or on paper.
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { colors } from "../theme";
 import { ramp, springIn } from "./motion";
 
-export type LogoCard = { src: string; x: number; y: number; w?: number; h?: number; rot?: number };
+/** `src` = a real logo file (news reference, unaltered) or `Icon` = a generic vector mark (no real brand implied). */
+export type LogoCard = { src?: string; Icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; color?: string; fill?: string;
+  x: number; y: number; w?: number; h?: number; rot?: number };
 
 export const LogoCollage: React.FC<{
   t: number;
@@ -46,12 +49,13 @@ export const LogoCollage: React.FC<{
         const y = l.y + bob + (dy / d) * fly;
         const scale = (0.5 + 0.5 * k) * (1 - 0.5 * e);
         return (
-          <div key={l.src} style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: Math.min(1, k * 1.6) * o * (1 - e),
-            transform: `rotate(${(l.rot ?? 0) + sway * 0.3}deg) scale(${scale})`, background: colors.white, borderRadius: circle ? "50%" : 26,
+          <div key={l.src ?? i} style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: Math.min(1, k * 1.6) * o * (1 - e),
+            transform: `rotate(${(l.rot ?? 0) + sway * 0.3}deg) scale(${scale})`, background: l.fill ?? colors.white, borderRadius: circle ? "50%" : 26,
             border: circle ? `7px solid ${ring}` : `4px solid ${colors.ink}`, outline: circle ? `3px solid ${colors.ink}` : undefined,
             boxShadow: "0 18px 40px rgba(11,15,13,0.30)", display: "flex", alignItems: "center", justifyContent: "center",
             padding: circle ? w * 0.17 : 18, boxSizing: "border-box", overflow: "hidden" }}>
-            <Img src={staticFile(l.src)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+            {l.src ? <Img src={staticFile(l.src)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+              : l.Icon ? <l.Icon size={w * 0.56} color={l.color ?? colors.ink} strokeWidth={2.2} /> : null}
           </div>
         );
       })}
