@@ -1,6 +1,8 @@
 node_modules/
 .DS_Store
 .venv/
+.venv-df/
+.venv-tts/
 __pycache__/
 *.pyc
 dist/
@@ -20,5 +22,7 @@ clients/**/*.m4a
 clients/**/*.wav
 clients/**/*.mp3
 clients/**/*.aac
+# ...except a client's reusable brand assets (e.g. the face sign-off clip every reel ends on)
+!clients/*/assets/**
 # API keys (ElevenLabs etc.)
 .env

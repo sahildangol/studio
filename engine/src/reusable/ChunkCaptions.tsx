@@ -1,6 +1,6 @@
 // chunk-captions — short word-chunk captions (AGENTS rule 7).
 // ≤maxWords / ≤maxChars per chunk, split at punctuation and pauses; 2-frame fades,
-// ≤0.30 s gap bridging, 1.06x spring on the active word, keyword gold + dark stroke.
+// ≤0.30 s gap bridging, 1.06x spring on the active word; default palette = brand tokens (gold); inkGreen / ink optional.
 // Feed it forced-aligned word times (real onsets), not interpolated ASR times.
 import React, { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
@@ -11,7 +11,7 @@ import { SAFE } from "./layout";
 const KEYWORD_GOLD = colors.keyword;
 type Chunk = { start: number; end: number; words: CaptionWord[] };
 
-export const chunkCaptions = (captions: Caption[], maxWords = 3, maxChars = 18, pauseSplit = 0.45): Chunk[] => {
+export const chunkCaptions = (captions: Caption[], maxWords = 4, maxChars = 26, pauseSplit = 0.45): Chunk[] => {
   const words = captions.flatMap((c) => c.words);
   const out: Chunk[] = [];
   let cur: CaptionWord[] = [];
@@ -34,7 +34,7 @@ export const ChunkCaptions: React.FC<{
   captions: Caption[];
   /** True over talking-head footage (white text), false on paper (ink text). */
   onFootage: boolean;
-  /** Lower-case keywords rendered in gold; any word containing a digit is a keyword too. */
+  /** Lower-case keywords rendered green; any word containing a digit is a keyword too. */
   keywords?: string[];
   maxWords?: number;
   maxChars?: number;
@@ -49,7 +49,11 @@ export const ChunkCaptions: React.FC<{
   strongOnFootage?: boolean;
   /** Caption block width (default 960). Use PLATFORM_SAFE.captionMaxWidth to clear the phone like/comment rail. */
   maxWidth?: number;
-}> = ({ captions, onFootage, keywords = [], maxWords = 3, maxChars = 18, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false, maxWidth = 960 }) => {
+  /** "gold" (default): brand keyword colour (tokens) for keywords/numbers + brand active colour. "inkGreen": ink words,
+   *  brand-positive keywords/numbers/active word; on footage the chunk sits on a paper pill (FinShark's look).
+   *  "ink": all-ink words, for a bright HookCard where coloured words are unreadable. */
+  palette?: "inkGreen" | "ink" | "gold";
+}> = ({ captions, onFootage, keywords = [], maxWords = 4, maxChars = 26, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false, maxWidth = 960, palette = "gold" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const now = time ?? frame / fps;
@@ -93,12 +97,32 @@ export const ChunkCaptions: React.FC<{
           lineHeight: 1.18,
           letterSpacing: -0.8,
           textAlign: "center",
-          ...(calm && onFootage
-            ? { background: "rgba(255,255,255,0.93)", borderRadius: 24, padding: "10px 22px 12px", boxShadow: "0 10px 30px rgba(23,33,28,0.14)" }
+          ...((calm || palette === "inkGreen" || palette === "ink") && onFootage
+            ? { background: colors.paper, borderRadius: 24, padding: "10px 22px 12px", boxShadow: "0 8px 24px rgba(11,15,13,0.22)" } // same paper look as the body captions (user, 13 Dec)
             : {}),
         }}
       >
-        {calm
+        {(palette === "inkGreen" || palette === "ink") && !calm
+          ? chunk.words.map((w, i) => {
+              const active = now >= w.start && now < w.end;
+              const green = palette === "inkGreen" && (isKey(w.text) || active);
+              const pop = active ? 1 + 0.06 * Math.min(1, (now - w.start) / 0.09) : 1;
+              return (
+                <span
+                  key={`${i}-${w.start}`}
+                  style={{
+                    display: "inline-block",
+                    margin: "0 8px",
+                    color: green ? colors.captionGreenOnPaper : colors.ink,
+                    fontWeight: 900,
+                    transform: `scale(${pop})`,
+                  }}
+                >
+                  {w.text}
+                </span>
+              );
+            })
+          : calm
           ? chunk.words.map((w, i) => {
               const upcoming = now < w.start;
               const key = isKey(w.text);

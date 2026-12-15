@@ -1,7 +1,7 @@
 # Engine — multi-client vertical reel editor
 
-Turn a client's talking-head recording + script + brief into a 1080×1920 reel built for
-retention, education and virality. For editing a job, use the `edit-video` skill — it holds
+Turn a client's voice memo (default), talking-head video, clips or no recording + script into a 1080×1920
+reel built for retention, education and virality. For editing a job, use the `edit-video` skill — it holds
 the workflow, hook, visual, caption and audio rules.
 
 ## Always
@@ -16,13 +16,17 @@ the workflow, hook, visual, caption and audio rules.
   in `assets/licenses/README.md`.
 - Never fabricate figures, documents or logos; never modify `input/` or `job.json`; never ask mid-run.
 - Every video is portfolio work: professional, premium polish on the graphics. Meet the
-  "Premium standard" in the `edit-video` skill.
+  premium polish rules in the `edit-video` skill. A client's own look (`clients/<id>/skills/`, template,
+  series) overrides the generic rules; never carry one client's look, series or outro into another.
 
 ## Map
 
 | Path | What |
 |---|---|
-| `scripts/reel.py` | `new · assemble · tighten · prep · align · words · mix · render · clean · status` (`--client <id> --job <job>`) |
+| `scripts/reel.py` | `new · vo · voice · assemble · tighten · prep · align · words · mix · stills · render · check · clean · status` (`--client <id> --job <job>`) |
+| `scripts/qc.py` | QC + auto-repair after render; prints TODOs to fix |
+| `scripts/media.py` | licensed photo fetch + cutouts → `assets/media/` |
+| `assets/media/` | licensed photos + cutouts (credits.json; licence rows in `assets/licenses/README.md`) |
 | `scripts/check_registry.py` | registry + duplicate-code guard (fails on copies) |
 | `src/theme.ts` | per-render brand token resolver over Gold Files defaults |
 | `src/reusable/` + `registry.json` | shared Remotion components (import by path) |

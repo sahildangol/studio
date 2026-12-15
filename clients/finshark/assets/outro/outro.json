@@ -1,0 +1,75 @@
+{
+ "cta": {
+  "file": "assets/outro/cta_follow_share.wav",
+  "length": 5.02,
+  "text": "Video kaam lagyo bhane follow gardinu hola, ani chahine sathi lai share pani gardinu hola."
+ },
+ "signoff": {
+  "file": "assets/outro/signoff_share_follow.mp4",
+  "in": 0.15,
+  "out": 8.4,
+  "text": "Video man pareko bhaye sathi haru lai, pariwar lai share pani gardinu hola, FinShark lai follow pani gardinu hola. Aaja ko lagi eti nai, dhanyabaad.",
+  "cues": {
+   "_note": "clip-file seconds (whisper word onsets, 13 Dec re-cut); in-reel time = outro start + (cue - in)",
+   "video": 0.0,
+   "friends": 1.4,
+   "family": 2.12,
+   "share": 2.82,
+   "finshark": 4.0,
+   "follow": 4.92,
+   "tap": 5.42,
+   "thanks": 7.3
+  },
+  "sfx": [
+   {
+    "t": 1.42,
+    "type": "bubble",
+    "db": -9,
+    "pan": 0.35,
+    "cause": "friend avatars pop"
+   },
+   {
+    "t": 2.14,
+    "type": "bubble",
+    "db": -10,
+    "pan": 0.35,
+    "cause": "family avatars pop"
+   },
+   {
+    "t": 2.84,
+    "type": "swish",
+    "db": -9,
+    "pan": 0.2,
+    "cause": "share planes fly out"
+   },
+   {
+    "t": 3.2,
+    "type": "notify",
+    "db": -10,
+    "pan": 0.3,
+    "cause": "friends/family receive (ticks)"
+   },
+   {
+    "t": 4.02,
+    "type": "soft_pop",
+    "db": -9,
+    "pan": 0,
+    "cause": "FinShark follow card"
+   },
+   {
+    "t": 5.42,
+    "type": "toggle",
+    "db": -6,
+    "pan": 0.1,
+    "cause": "finger taps Follow \u2192 Following"
+   },
+   {
+    "t": 5.6,
+    "type": "sparkle",
+    "db": -10,
+    "pan": 0.1,
+    "cause": "ring burst on Following"
+   }
+  ]
+ }
+}

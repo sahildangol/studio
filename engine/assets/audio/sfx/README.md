@@ -37,6 +37,19 @@ Every cue needs a visible cause on that frame. All files are levelled to a −3.
 | clot_thud | `clot_thud.wav` | muffled thud; a clot seals the vessel |
 | dial_102 | `dial_102.wav` | DTMF 1-0-2; the 102 dial pad is pressed |
 | end_chime | `end_chime.wav` | warm 3 s bell; end card / name lockup lands |
+| coin | `coin.wav` | one coin lands / flies (bell clink) |
+| coins | `coins.wav` | several coins pour or fire at once |
+| page_flip | `page_flip.wav` | a page / calendar sheet flips |
+| notify | `notify.wav` | phone notification banner (two-note ding) |
+| cash | `cash.wav` | salary credited / ka-ching |
+| latch | `latch.wav` | padlock or latch clicks shut |
+| bubble | `bubble.wav` | playful badge / icon bubbles in |
+| soft_pop | `soft_pop.wav` | small object appears (softer than pop) |
+| toggle | `toggle.wav` | a switch flips |
+| sparkle | `sparkle.wav` | a positive reveal glints (check, target, growth) |
+| flutter | `flutter.wav` | a moth / wings flutter (empty-wallet joke) |
+| nope | `nope.wav` | red ✕ strikes something (two-note "nope") |
+| swish | `swish.wav` | quick light movement (icon flies, camera glide) |
 
 Licence: all in-house (`whoosh`…`riser` project-supplied, the rest synthesised). Rules: no cue
 under plain talking-head speech, no loud hit over a key word, no shower in the last 20 s.

@@ -1,0 +1,44 @@
+# FinShark edit look
+
+Use for every FinShark edit (with the shared `edit-video` skill): the default look, face hook, lime hook card, captions, sign-off and length caps. Overrides the shared defaults. Sahil set these on 12–13 Dec 2026; never make him repeat them.
+
+Sources: video-editor `AGENTS.md` ("Default look") and `.claude/skills/edit-video/SKILL.md` (commit ca7f31d, 2026-12-14).
+Script and format rules: `content-rules.md`. Phase and slot: `../research/current-values.md`.
+
+## Analytics behind it (2026-12-12)
+Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Hold the
+format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads `brand/qc.json`); cut, never pad.
+
+## Default look
+- **Input:** voice memo (`input/voice.m4a`) by default; Sahil on camera for the hook sentence only (`input/hook.mov`,
+  `voice.json` `"head"`), then voice + graphics + real visuals, then the face sign-off.
+- **Face shots tight:** face + chest, head high, little wall (like 010/012/019); never the chair, room or legs.
+- **Subject word white**, one giant word rising from behind the head as it is spoken; never ink (it blended into the
+  wall). No pill, lime band or other text on the face: captions carry the number.
+- **Calm camera:** smoothed tracking, subtle zoom pulses only on impactful words; never jumpy or shaky.
+- **Soft transitions:** paper wipes up over the hook, the outro grows out; no hard cuts.
+- **Natural pauses:** > 0.8 s → 0.55 s; ~0.5 s between the face hook and the memo, wipe inside it.
+- **Frame 1 (no face hook):** lime `HookCard` (`positive` #7df527) with the script card's 1–3 word label (max 6) in large
+  ink Poppins Black + the one number, logo or notice; the label then shrinks into a small corner format chip
+  (Alert / Price day / How-to) or dissolves. No series names or "Ep. N", ever.
+- **Captions:** black + green only (`palette="inkGreen"`; never gold/yellow), `fontSize={64}`, ≤ 4 words a chunk,
+  `palette="ink"` while the lime card is up, white pill on footage, bright and never blending into the background.
+- **Paper body, high contrast:** paper `#F7F8F4`, ink `#17211C`, large saturated objects (ink, positive, negative, gold);
+  no pale low-contrast cards or abstract illustrations.
+- **Clean labelled visuals:** real photos show name + facts; lists roll, never blink; no guide lines on screen; visuals may
+  cross the safe band a little, never cut by the frame.
+- **Sign-off:** `work/voice.json` `{"tail": "signoff"}` appends the face clip (`../assets/outro/`); the script itself ends
+  with the share line + comment question. The template's `SignOff` grows the clip out of the last paper scene
+  (`FaceReveal`) with `OutroShareFollow` (`../series/outro/OutroKit.tsx`): friends + family share card on "share",
+  FinShark follow tap on "follow", hearts on "dhanyabaad"; its SFX come from `outro.json` automatically. Never rebuild it.
+- **Two cuts:** `final.mp4` (TikTok, opens on the hook line), `final_ig.mp4` (own encode, no TikTok watermark),
+  `cover.jpg` = the hook frame. Run the 11-point checklist in `content-rules.md` on the cut.
+
+## Where things are
+- Template (this look, wired): `../template/remotion/` (used automatically by `reel.py new`).
+- Series scaffolds: `reel.py new $J --series market_file | paisa_files` (`../series/<series>/README.md` rules apply to
+  that series only; no series names on screen).
+- Lav voice reference for `vo` and QC: `../brand/voice_profile.json` (rebuild: `.venv/bin/python scripts/voice_match.py
+  profile <lav audio> ../clients/finshark/brand/voice_profile.json`).
+- Raw memos arrive in the FinShark Drive inbox: copy to `input/voice.m4a`, script to `input/script.md`, phone screen
+  recording (if any) to `input/screen.mp4`.

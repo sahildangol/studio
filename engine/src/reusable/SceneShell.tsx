@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { brand, colors, font, fontHeading } from "../theme";
 
-/** Paper canvas with the 60px editorial grid and a light frame. Clean paper by default
+/** Paper canvas with the 60px editorial grid (no frame line: user, 13 Dec). Clean paper by default
  *  (brand rule); `wash` adds the legacy green/gold radial tint. */
 export const PaperScene: React.FC<{
   children: React.ReactNode;
@@ -27,7 +27,6 @@ export const PaperScene: React.FC<{
         maskImage: "radial-gradient(circle at 50% 45%, black 50%, transparent 92%)",
       }}
     />
-    <div style={{ position: "absolute", inset: 36, border: `1.5px solid ${colors.frameBorder}`, borderRadius: 28, pointerEvents: "none" }} />
     {children}
   </AbsoluteFill>
 );

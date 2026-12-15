@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Reel pipeline: python3 scripts/reel.py <command> --client <id> --job <job-id>
 
-  new       scaffold ../clients/<client>/jobs/<job> (input/, work/remotion, output/, asset links; leaves job.json intact)
+  new       scaffold ../clients/<client>/jobs/<job> (input/, work/remotion, output/, asset links; leaves job.json intact).
+            Template: clients/<id>/template/remotion/ when the client has one, else engine templates/remotion/.
+            --series NAME also copies clients/<id>/series/NAME/template/ into work/ (its files win)
   assemble  multi-clip input -> work/assembled.mov from work/assemble.json
             {"clips": [{"file": "input name", "in": s, "out": s}, ...]}; every later step treats it as the original.
             Audio-only files (voice notes, VO takes) are welcome: they become black plates the graphics cover.
+  vo        voice memo (input/voice.*): retakes (work/vo_keep.json {"keep": [[in, out], …]}), lead-in to 0.08 s, pauses
+            > 0.8 s → 0.55 s ({"pauses": "keep"} in work/voice.json opts out), denoise (DeepFilterNet in .venv-df, else RNNoise)
+            + EQ (matched to clients/<id>/brand/voice_profile.json when the client has one) → work/voice_clean.wav + plate.
+            work/voice.json "head": {"file","in","out"[,"crop"]} prepends an on-camera hook from input/ (tight crop added
+            automatically); "tail": "signoff" appends the client's face sign-off (clients/<id>/assets/outro/outro.json)
+            or {"file","in","out"} any input/ clip. Pair with work/audio.json "voice_chain": "clean".
   voice     no recording: AI voiceover (scripts/tts.py; work/tts_script.txt or input/script.md; ElevenLabs if
             ELEVENLABS_API_KEY in env or engine/.env, else local Kokoro) -> work/voiceover.wav + black work/assembled.mov;
             work/voice.json "tail": {"file": "input name", "in": s, "out": s} appends a real on-camera clip
@@ -16,7 +24,10 @@
   align     re-run alignment (after editing work/spoken.txt); --onsets: re-apply work/onsets.json
   words     print word onsets (index, start, text); optional [regex], --from/--to seconds
   mix       measured mix -> work/mix.wav (scripts/mix.py)
-  render    render + mux -> ../clients/<client>/jobs/<job>/output/final.mp4 and work/sheet.jpg
+  stills    check frames: stills --client <id> --job <job> T1 T2 … (seconds, ≤ 8) → one contact sheet work/stills.jpg
+  check     QC + auto-repair of the final (scripts/qc.py): SFX spacing, music level, re-mux; prints TODOs
+  render    render + mux -> ../clients/<client>/jobs/<job>/output/final.mp4 (TikTok), final_ig.mp4 (Instagram),
+            cover.jpg and work/sheet.jpg, then check
             --draft: half-scale, --frames A-B: partial (-> work/draft.mp4)
   clean     after user approval: drop regenerable working files (keeps input/, job.json, code, timings, output/final.mp4)
   status    what exists and the next step
@@ -44,6 +55,18 @@ GRADE = (  # face plate grade (A/B approved on video_009): tame the lime wall, w
     "colorbalance=rs=0.015:bs=-0.025:rm=0.025:bm=-0.015:rh=0.01,unsharp=5:5:0.6:5:5:0,vignette=angle=PI/6:mode=forward,"
     f"scale={TOK['canvas']['width']}:{TOK['canvas']['height']}:flags=lanczos,setsar=1"
 )
+
+
+def outro_cfg(cdir: Path) -> dict | None:
+    """The client's shared face sign-off (clients/<id>/assets/outro/outro.json; file paths relative to the client folder)."""
+    f = cdir / "assets/outro/outro.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def voice_profile(cdir: Path) -> Path | None:
+    """The client's lav-mic voice reference for voice_match.py (clients/<id>/brand/voice_profile.json)."""
+    f = cdir / "brand/voice_profile.json"
+    return f if f.exists() else None
 
 
 def power_profile() -> dict:
@@ -75,17 +98,29 @@ def sh(cmd: list[str], extra_env: dict[str, str] | None = None, **kw) -> subproc
     return subprocess.run(cmd, check=True, env=env, preexec_fn=lambda: os.nice(PROFILE["nice"]), **kw)
 
 
-def cmd_new(p: Path, cdir: Path, cid: str, jid: str) -> int:
-    # Never overwrite an existing job.json (owned externally).
+def cmd_new(p: Path, cdir: Path, cid: str, jid: str, series: str | None = None) -> int:
+    # Never overwrite an existing job.json (owned externally). First copy wins: series → client template → engine template.
     (p / "input").mkdir(parents=True, exist_ok=True)
     (p / "output").mkdir(parents=True, exist_ok=True)
-    rem = p / "work/remotion"
-    rem.mkdir(parents=True, exist_ok=True)
-    for f in (ROOT / "templates/remotion").iterdir():
-        if f.is_file() and not (rem / f.name).exists():
-            shutil.copy(f, rem / f.name)
+    (p / "work/remotion").mkdir(parents=True, exist_ok=True)
+    srcs: list[tuple[Path, Path]] = []
+    if series:
+        sdir = cdir / "series" / series / "template"
+        if not sdir.is_dir():
+            have = sorted(d.parent.name for d in (cdir / "series").glob("*/template")) if (cdir / "series").exists() else []
+            raise SystemExit(f"no {rel_display(sdir)} (series with a template: {', '.join(have) or 'none'})")
+        srcs.append((sdir, p / "work"))
+        (p / "work/series.txt").write_text(series + "\n")
+    srcs += [(cdir / "template/remotion", p / "work/remotion"), (ROOT / "templates/remotion", p / "work/remotion")]
+    for src, dst_root in srcs:
+        for f in src.rglob("*") if src.is_dir() else []:
+            dst = dst_root / f.relative_to(src)
+            if f.is_file() and f.name != "README.md" and not dst.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(f, dst)
     link_public(p, cdir)
-    print(f"created {rel_display(p)} — add input/talking_head.mp4, input/script.md, input/brief.md, then: python3 scripts/reel.py prep --client {cid} --job {jid}")
+    print(f"created {rel_display(p)}{f' ({series} series)' if series else ''} — add input/script.md and a recording "
+          f"(voice memo: input/voice.m4a → reel.py vo; video: input/talking_head.mp4 → reel.py prep), then continue with --client {cid} --job {jid}")
     return 0
 
 
@@ -113,8 +148,171 @@ def black_plate(audio: Path, out: Path, tail: dict | None = None, tail_dir: Path
 
 
 def drop_stale(p: Path) -> None:
-    for stale in ("source.mov", "public/face.mp4", "words_source.json", "cuts.json"):
+    for stale in ("source.mov", "public/face.mp4", "public/face_track.json", "public/face_cut.webm", "words_source.json", "cuts.json"):
         (p / "work" / stale).unlink(missing_ok=True)
+
+
+VO_LEAD = 0.08  # seconds of air kept before the first word (analytics 2026-12-12: voice at frame 1)
+PAUSE_MAX, PAUSE_KEEP = 0.8, 0.55  # pauses longer than PAUSE_MAX shrink to PAUSE_KEEP (tighter sounded unnatural, 2026-12-13)
+# Phone-memo voice: cut the boxy 250–500 Hz build-up and rumble, restore 2–5 kHz presence, tame 6–8 kHz hiss, de-ess,
+# compress, limit. Denoise first: DeepFilterNet (scripts/enhance_voice.py, .venv-df) when installed, else RNNoise (arnndn).
+VO_EQ = ("highpass=f=90,lowshelf=f=180:g=-6,equalizer=f=320:t=q:w=1.0:g=-5,equalizer=f=1200:t=q:w=1.0:g=2,"
+         "equalizer=f=3000:t=q:w=1.1:g=6,equalizer=f=4800:t=q:w=1.4:g=2,equalizer=f=7200:t=q:w=1.2:g=-3,deesser=i=0.6,"
+         "acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=5dB:knee=4,alimiter=limit=0.9:level=false,"
+         "aformat=sample_rates=48000:channel_layouts=stereo")
+VO_CHAIN = "arnndn=m={model}:mix=0.85," + VO_EQ
+DF_PY = ROOT / ".venv-df/bin/python"
+VO_DYN = ("deesser=i=0.5,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=150:makeup=4dB:knee=6,"
+          "alimiter=limit=0.9:level=false,aformat=sample_rates=48000:channel_layouts=stereo")
+TAIL_CHAIN = "highpass=f=80,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=5dB:knee=4,alimiter=limit=0.9:level=false"
+
+
+def cap_pauses(wav: Path) -> int:
+    """Trim the lead-in to VO_LEAD and shrink every pause > PAUSE_MAX s to PAUSE_KEEP s (half kept on each side,
+    so breaths next to words stay). In place; returns how many cuts were made."""
+    det = sh(["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav), "-af", f"silencedetect=noise=-38dB:d={PAUSE_MAX}", "-f", "null", "-"],
+             capture_output=True, text=True).stderr
+    pairs = list(zip([float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", det)],
+                     [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]))
+    half = PAUSE_KEEP / 2
+    cuts = [(a + half, b - half) for a, b in pairs if a > 0.05 and b - a > PAUSE_MAX]
+    lead = sh(["ffmpeg", "-hide_banner", "-nostats", "-t", "3", "-i", str(wav), "-af", "silencedetect=noise=-38dB:d=0.1", "-f", "null", "-"],
+              capture_output=True, text=True).stderr
+    m = re.search(r"silence_start: (-?[\d.]+)[\s\S]*?silence_end: ([\d.]+)", lead)
+    if m and float(m.group(1)) <= 0.05 and float(m.group(2)) > VO_LEAD + 0.02:
+        cuts.insert(0, (0.0, float(m.group(2)) - VO_LEAD))
+    if not cuts:
+        return 0
+    expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in cuts)
+    tmp = wav.with_suffix(".pauses.wav")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), "-af", f"aselect='not({expr})',asetpts=N/SR/TB",
+        "-c:a", "pcm_s16le", str(tmp)])
+    tmp.replace(wav)
+    return len(cuts)
+
+
+def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None:
+    """Narration wav → black 1080x1920 plate work/assembled.mov. work/voice.json "head": {"file","in","out"} prepends the
+    on-camera hook (input/ file); "tail": {"file","in","out"} (input/ file) or "signoff" (the client's face sign-off)
+    appends a real clip; chain = audio filter for those clips so they match an already-cleaned voice."""
+    W, H = TOK["canvas"]["width"], TOK["canvas"]["height"]
+    out = p / "work/assembled.mov"
+    cfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    tail, tail_file = cfg.get("tail"), None
+    if tail in ("signoff", "outro"):
+        oc = outro_cfg(cdir)
+        if not oc:
+            raise SystemExit(f'voice.json "tail": "signoff" but {rel_display(cdir)} has no assets/outro/outro.json')
+        tail = {k: oc["signoff"][k] for k in ("file", "in", "out")}
+        tail_file = cdir / tail["file"]
+    elif tail:
+        tail_file = p / "input" / tail["file"]
+    head = cfg.get("head")
+    if head and not head.get("crop"):  # tight face framing by default (written back so it can be tuned)
+        src = p / "input" / head["file"]
+        head["crop"] = sh([PY, "-I", str(ROOT / "scripts/face_track.py"), str(src), "--crop-at", str(head["in"])],
+                          capture_output=True, text=True).stdout.strip()
+        (p / "work/voice.json").write_text(json.dumps(cfg) + "\n")
+        print(f"head crop (auto, tight face): {head['crop']}")
+    dur = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(vo)], capture_output=True, text=True).stdout)
+    if not tail and not head:
+        black_plate(vo, out)
+        return
+
+    def clip(i: int, c: dict, tag: str) -> str:  # one on-camera range → framed 1080x1920 video + matched audio
+        a, b = c["in"], c["out"]
+        crop = f"crop={c['crop']}," if c.get("crop") else ""
+        return (f"[{i}:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},{crop}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{tag}];"
+                f"[{i}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"afade=t=in:d=0.01,afade=t=out:st={b - a - 0.05:.3f}:d=0.05[a{tag}];")
+
+    inputs = ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-i", str(vo)]
+    graph = "[0:v]setsar=1,format=yuv420p[vn];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[an];"
+    order = ["n"]
+    if head:
+        inputs += ["-i", str(p / "input" / head["file"])]
+        graph += clip(2, head, "h")
+        order.insert(0, "h")
+    if tail:
+        inputs += ["-i", str(tail_file)]
+        graph += clip(len(order) + 1, tail, "t")
+        order.append("t")
+    graph += "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
+    if not (p / "work/grade.txt").exists():  # on-camera clips are already framed here: pass them through untouched
+        (p / "work/grade.txt").write_text(f"scale={W}:{H}:flags=lanczos,setsar=1\n")
+    if head:
+        print(f"head clip {head['file']} {head['in']}–{head['out']} s prepended ({head['out'] - head['in']:.2f} s)")
+    if tail:
+        print(f"tail clip {tail['file']} {tail['in']}–{tail['out']} s appended after the narration")
+
+
+def tone_fix(wav: Path, profile: Path, tol: float = 2.0) -> str:
+    """Peaking EQs for 1/3-octave bands still > tol dB off the voice profile + CLARITY target (same measure as qc.voice)."""
+    code = ("import sys,json,numpy as np; sys.path.insert(0, sys.argv[3]); import voice_match as vm;"
+            "t=np.array(json.load(open(sys.argv[2]))['db'])+np.array([vm.CLARITY.get(round(c),0.0) for c in vm.CENTRES]);"
+            "d=t-np.array(vm.bands(vm.load(sys.argv[1]))); d-=np.median(d);"
+            f"print(','.join(f'equalizer=f={{c:.0f}}:t=q:w=3:g={{max(-6,min(6,x)):.1f}}' for c,x in zip(vm.CENTRES,d) if 155<=c<=8100 and abs(x)>{tol}))")
+    return sh([PY, "-c", code, str(wav), str(profile), str(ROOT / "scripts")], capture_output=True, text=True).stdout.strip()
+
+
+def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
+    """Voice memo → cleaned voice + plate. Lead-in trimmed to VO_LEAD, pauses > PAUSE_MAX shrink to PAUSE_KEEP, retakes
+    dropped via work/vo_keep.json. Runs before prep, so word onsets from prep are final."""
+    src = next((f for f in sorted((p / "input").glob("voice.*")) if f.suffix.lower() in AUDIO_EXT | {".mp4", ".mov"}), None)
+    if not src:
+        raise SystemExit(f"missing {rel_display(p)}/input/voice.m4a (or .mp3/.wav)")
+    model = ROOT / "assets/audio/models/sh.rnnn"
+    if not model.exists():
+        raise SystemExit("missing engine/assets/audio/models/sh.rnnn (RNNoise 'somnolent-hogwash', github.com/GregorR/rnnoise-models)")
+    det = sh(["ffmpeg", "-hide_banner", "-nostats", "-t", "8", "-i", str(src), "-af", "silencedetect=noise=-38dB:d=0.25", "-f", "null", "-"],
+             capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", det)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
+    lead = ends[0] if starts and ends and starts[0] <= 0.05 else 0.0
+    trim = round(max(0.0, lead - VO_LEAD), 2)
+    clean = p / "work/voice_clean.wav"
+    keep_cfg = p / "work/vo_keep.json"  # retakes: {"keep": [[in, out], …]} on the raw memo's timeline
+    keep = json.loads(keep_cfg.read_text())["keep"] if keep_cfg.exists() else [[trim, None]]
+    n = len(keep)
+    cut = p / "work/voice_cut.wav"
+    graph = f"[0:a]asplit={n}" + "".join(f"[r{i}]" for i in range(n)) + ";" + "".join(
+        f"[r{i}]atrim=start={a}" + (f":end={b}" if b else "") + ",asetpts=PTS-STARTPTS,afade=t=in:d=0.012"
+        + (f",afade=t=out:st={b - a - 0.012:.3f}:d=0.012" if b else "") + f"[k{i}];"
+        for i, (a, b) in enumerate(keep)) + "".join(f"[k{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,aformat=sample_rates=48000:channel_layouts=mono[out]"
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", str(PROFILE["threads"]), "-i", str(src), "-filter_complex", graph,
+        "-map", "[out]", "-c:a", "pcm_s16le", str(cut)])
+    prof = voice_profile(cdir)
+    if DF_PY.exists():  # neural denoise, then tonal chain
+        den = p / "work/voice_df.wav"
+        sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(cut), str(den)])
+        chain, src_audio = VO_EQ, den
+        if prof:  # match the memo to the client's lav voice (same tone as their face clips)
+            fir = sh([PY, str(ROOT / "scripts/voice_match.py"), "eq", str(den), str(prof)], capture_output=True, text=True).stdout.strip()
+            chain = f"highpass=f=105,{fir},{VO_DYN}"
+    else:
+        chain, src_audio = VO_CHAIN.format(model=model), cut
+    vcfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    capped = 0 if vcfg.get("pauses") == "keep" else cap_pauses(src_audio)
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
+    if prof and DF_PY.exists():  # 2nd pass: de-ess/compression can pull a band > 2 dB off the target (QC ±3)
+        for _ in range(2):
+            fix = tone_fix(clean, prof)
+            if not fix:
+                break
+            chain = f"{chain},{fix}"
+            sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
+    tail_chain = TAIL_CHAIN
+    if prof:  # face clips get the same clarity offsets as the memo target
+        clar = sh([PY, str(ROOT / "scripts/voice_match.py"), "clarity", "-", "-"], capture_output=True, text=True).stdout.strip()
+        tail_chain = f"{clar},{TAIL_CHAIN}"
+    voice_plate(p, cdir, clean, chain=tail_chain)
+    (p / "work/vo.json").write_text(json.dumps({"source": src.name, "trim": keep[0][0], "lead": VO_LEAD, "keep": keep}) + "\n")
+    drop_stale(p)
+    print(f"vo: trimmed {keep[0][0]:.2f} s of lead-in, {capped} lead/pause cuts, voice → {rel_display(clean)}; "
+          f"next: python3 scripts/reel.py prep --client {cid} --job {jid}")
+    return 0
 
 
 def cmd_voice(p: Path, cid: str, jid: str) -> int:
@@ -123,11 +321,9 @@ def cmd_voice(p: Path, cid: str, jid: str) -> int:
     if not tts_py.exists():
         raise SystemExit("missing engine/.venv-tts: uv venv --python 3.12 .venv-tts && VIRTUAL_ENV=.venv-tts uv pip install mlx-audio 'misaki[en]' soundfile")
     sh([str(tts_py), str(ROOT / "scripts/tts.py"), "--client", cid, "--job", jid], extra_env={"VIRTUAL_ENV": str(ROOT / ".venv-tts")})
-    cfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
-    out = p / "work/assembled.mov"
-    black_plate(p / "work/voiceover.wav", out, cfg.get("tail"), p / "input")
+    voice_plate(p, client_dir(cid), p / "work/voiceover.wav")
     drop_stale(p)
-    print(f"voice plate → {rel_display(out)}; next: python3 scripts/reel.py prep --client {cid} --job {jid}")
+    print(f"voice plate → work/assembled.mov; next: python3 scripts/reel.py prep --client {cid} --job {jid}")
     return 0
 
 
@@ -213,6 +409,14 @@ def cmd_prep(p: Path, cdir: Path, cid: str, jid: str) -> int:
             "-i", str(src), "-an", "-vf", vf, *enc, "-threads", thr, "-pix_fmt", "yuv420p", "-g", "15", str(face),
         ])
         print(f"face plate: {rel_display(face)}")
+    track = p / "work/public/face_track.json"
+    all_black = len(black) == 1 and black[0][0] < 0.1 and black[0][1] >= manifest["duration"] - 0.2
+    if not track.exists() and not all_black:  # on-camera footage: face centre per frame for FacePlate track/punches
+        sh([PY, "-I", str(ROOT / "scripts/face_track.py"), str(face), "--out", str(track)])
+    vcfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    cut = p / "work/public/face_cut.webm"
+    if vcfg.get("head") and black and not cut.exists():  # face hook: person cutout for the word behind the head (FaceTextBehind)
+        sh([PY, "-I", str(ROOT / "scripts/person_matte.py"), str(face), "--from", "0", "--to", f"{black[0][0] + 0.1:.2f}", "--out", str(cut)])
     return cmd_align(p, cid, jid)
 
 
@@ -300,6 +504,48 @@ def cmd_render(p: Path, cdir: Path, cid: str, draft: bool, frames: str | None) -
     ])
     out.unlink()
     print(f"final: {rel_display(final)}  sheet: {rel_display(work / 'sheet.jpg')}")
+    cmd_check(p, cid, p.name)
+    deliver(final)
+    return 0
+
+
+def deliver(final: Path) -> None:
+    """Post files next to final.mp4 (the TikTok cut): cover.jpg = the hook card at 0.5 s, and final_ig.mp4 = a separately
+    encoded Instagram file (never the identical file; H.264 high, 30 fps, AAC 48 kHz). Runs after QC, so repairs are in."""
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "0.5", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(final.with_name("cover.jpg"))])
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", str(PROFILE["threads"]), "-i", str(final), "-map", "0:v", "-map", "0:a",
+        "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "30", "-crf", "17", "-preset", "medium",
+        "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", str(final.with_name("final_ig.mp4"))])
+    print(f"deliver: {rel_display(final.with_name('final_ig.mp4'))} + cover.jpg (TikTok = final.mp4)")
+
+
+def cmd_check(p: Path, cid: str, jid: str) -> int:
+    """QC + auto-repair of the final (scripts/qc.py): fixes SFX spacing and music level in place, lists TODOs."""
+    subprocess.run([PY, str(ROOT / "scripts/qc.py"), "--client", cid, "--job", jid], cwd=ROOT)
+    return 0
+
+
+def cmd_stills(p: Path, cdir: Path, cid: str, times: list[str]) -> int:
+    """Check frames in one call: each time → a 0.4-scale still, then one side-by-side sheet (work/stills.jpg)."""
+    work = p / "work"
+    link_public(p, cdir)
+    brand_env = resolve_brand_env(cid, cdir, work / "public")
+    tmp = work / "stills"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    files = []
+    for i, t in enumerate(times[:8]):
+        f = tmp / f"{i}.jpg"
+        sh(["npx", "remotion", "still", str(work / "remotion/index.ts"), "main", str(f), f"--frame={round(float(t) * FPS)}", "--scale=0.4",
+            f"--public-dir={work / 'public'}", "--log=error"], extra_env=brand_env, cwd=ROOT)
+        files.append(f)
+    if not files:
+        raise SystemExit("give times in seconds: stills --client <id> --job <job> 0.5 3 7.2")
+    ins = [x for f in files for x in ("-i", str(f))]
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *ins, "-filter_complex", f"hstack=inputs={len(files)}" if len(files) > 1 else "null",
+        str(work / "stills.jpg")])
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"stills: {rel_display(work / 'stills.jpg')}  ({', '.join(times[:8])} s)")
     return 0
 
 
@@ -323,10 +569,12 @@ def cmd_clean(p: Path, cid: str, jid: str) -> int:
 
 def cmd_status(p: Path, cid: str, jid: str) -> int:
     w = p / "work"
+    ser = (w / "series.txt").read_text().strip() if (w / "series.txt").exists() else None
+    print(f"series: {ser} — rules: clients/{cid}/series/{ser}/README.md (this series only)" if ser else "series: none (client + generic rules)")
     flag = f"--client {cid} --job {jid}"
     vtsx = w / "remotion/Video.tsx"
     steps = [
-        ("inputs", bool((source(p) or audio_input(p)) and (p / "input/script.md").exists()), "add input/script.md + brief.md and a recording: talking_head.mp4, an audio file (voice.m4a), several clips + work/assemble.json → reel.py assemble, or reel.py voice"),
+        ("inputs", bool((source(p) or audio_input(p)) and (p / "input/script.md").exists()), "add input/script.md and a recording: voice memo input/voice.m4a → reel.py vo (+ work/vo_keep.json, work/voice.json head/tail); talking_head.mp4 → prep; several clips + work/assemble.json → assemble; none → voice"),
         ("prep", (w / "words.json").exists() and (w / "public/face.mp4").exists(), f"python3 scripts/reel.py prep {flag}"),
         ("scenes", "SCENES" in vtsx.read_text() if vtsx.exists() else False, "build scenes in work/remotion/"),
         ("mix", (w / "mix.wav").exists(), f"write work/sfx.json, then python3 scripts/reel.py mix {flag}"),
@@ -341,10 +589,11 @@ def cmd_status(p: Path, cid: str, jid: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["new", "assemble", "voice", "tighten", "prep", "align", "words", "mix", "render", "clean", "status"])
+    ap.add_argument("command", choices=["new", "vo", "assemble", "voice", "tighten", "prep", "align", "words", "mix", "render", "stills", "check", "clean", "status"])
     ap.add_argument("--client", required=True, help="Client ID under clients/<client-id>")
     ap.add_argument("--job", required=True, help="Job ID under clients/<client-id>/jobs/<job-id>")
-    ap.add_argument("pattern", nargs="?")
+    ap.add_argument("pattern", nargs="*")
+    ap.add_argument("--series")
     ap.add_argument("--from", dest="t0", type=float)
     ap.add_argument("--to", dest="t1", type=float)
     ap.add_argument("--draft", action="store_true")
@@ -353,18 +602,21 @@ def main() -> int:
     a = ap.parse_intermixed_args()
     cdir = client_dir(a.client)
     p = job_dir(a.client, a.job)
-    if a.command in {"assemble", "voice", "tighten", "prep", "align", "mix", "render"}:
+    if a.command in {"vo", "assemble", "voice", "tighten", "prep", "align", "mix", "render"}:
         print(f"power profile: {PROFILE['name']} ({PROFILE['threads']} threads, {PROFILE['workers']} render workers, nice {PROFILE['nice']})", flush=True)
     if a.command != "new" and not p.exists():
         raise SystemExit(f"{rel_display(p)} does not exist — run: python3 scripts/reel.py new --client {a.client} --job {a.job}")
     return {
-        "new": lambda: cmd_new(p, cdir, a.client, a.job),
+        "new": lambda: cmd_new(p, cdir, a.client, a.job, a.series),
+        "vo": lambda: cmd_vo(p, cdir, a.client, a.job),
         "assemble": lambda: cmd_assemble(p, a.client, a.job),
         "voice": lambda: cmd_voice(p, a.client, a.job),
         "tighten": lambda: cmd_tighten(p, cdir, a.client, a.job),
         "prep": lambda: cmd_prep(p, cdir, a.client, a.job),
         "align": lambda: cmd_align(p, a.client, a.job, a.onsets),
-        "words": lambda: cmd_words(p, a.pattern, a.t0, a.t1),
+        "words": lambda: cmd_words(p, a.pattern[0] if a.pattern else None, a.t0, a.t1),
+        "stills": lambda: cmd_stills(p, cdir, a.client, a.pattern),
+        "check": lambda: cmd_check(p, a.client, a.job),
         "mix": lambda: cmd_mix(a.client, a.job),
         "render": lambda: cmd_render(p, cdir, a.client, a.draft, a.frames),
         "clean": lambda: cmd_clean(p, a.client, a.job),

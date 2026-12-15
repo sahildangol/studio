@@ -214,3 +214,64 @@ export const IconCandles: React.FC<IconProps> = ({ s = 120 }) => (
     <rect x="58" y="36" width="20" height="40" rx="3" fill={P.green} />
   </Svg>
 );
+
+/** Insurance shield; `a` draws the check mark (0→1). */
+export const IconShield: React.FC<IconProps> = ({ s = 120, c = P.green, a = 1 }) => (
+  <Svg s={s}>
+    <path d="M50 8 L84 20 V48 C84 70 69 85 50 93 C31 85 16 70 16 48 V20 Z" fill={P.card} stroke={P.ink} strokeWidth="5" />
+    <path d="M50 16 L76 25 V48 C76 65 65 77 50 84 C35 77 24 65 24 48 V25 Z" fill={c} opacity="0.16" />
+    <path d="M34 50 L46 62 L68 38" stroke={c} strokeWidth="8" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp(a)} />
+  </Svg>
+);
+
+/** Hourglass; `a` = seconds, sand drains on a 3 s loop. */
+export const IconHourglass: React.FC<IconProps> = ({ s = 120, c = colors.goldMetallic, a = 0 }) => {
+  const k = (a % 3) / 3;
+  return (
+    <Svg s={s}>
+      <line x1="22" y1="8" x2="78" y2="8" stroke={P.ink} strokeWidth="6" />
+      <line x1="22" y1="92" x2="78" y2="92" stroke={P.ink} strokeWidth="6" />
+      <path d="M28 10 C28 34 46 42 46 50 C46 58 28 66 28 90 M72 10 C72 34 54 42 54 50 C54 58 72 66 72 90" stroke={P.ink} strokeWidth="5" />
+      <path d={`M${34 + 12 * k} ${22 + 22 * k} L${66 - 12 * k} ${22 + 22 * k} L50 46 Z`} fill={c} />
+      <path d={`M50 88 L${50 - 18 * k - 4} 88 Q50 ${88 - 22 * k - 2} ${50 + 18 * k + 4} 88 Z`} fill={c} />
+      <line x1="50" y1="50" x2="50" y2="86" stroke={c} strokeWidth="2.5" strokeDasharray="3 4" strokeDashoffset={-a * 30} />
+    </Svg>
+  );
+};
+
+/** Court / central-bank pillars (generic, no seal). */
+export const IconPillars: React.FC<IconProps> = ({ s = 120, c = P.ink }) => (
+  <Svg s={s}>
+    <path d="M10 32 L50 10 L90 32 Z" fill={P.card} stroke={c} strokeWidth="5" />
+    {[24, 42, 58, 76].map((x) => (
+      <line key={x} x1={x} y1="40" x2={x} y2="80" stroke={c} strokeWidth="7" />
+    ))}
+    <line x1="12" y1="86" x2="88" y2="86" stroke={c} strokeWidth="6" />
+    <line x1="8" y1="94" x2="92" y2="94" stroke={c} strokeWidth="5" />
+  </Svg>
+);
+
+/** Shipping box (imports). */
+export const IconBox: React.FC<IconProps> = ({ s = 120, c = P.ink }) => (
+  <Svg s={s}>
+    <path d="M50 10 L88 28 V72 L50 90 L12 72 V28 Z" fill={P.card} stroke={c} strokeWidth="5" />
+    <path d="M12 28 L50 46 L88 28 M50 46 V90" stroke={c} strokeWidth="5" />
+    <path d="M31 19 L69 37" stroke={c} strokeWidth="4" opacity="0.5" />
+  </Svg>
+);
+
+/** Coin with a currency glyph ("$", "Rs"); `a` = spin phase in seconds. */
+export const IconCoin: React.FC<IconProps & { glyph?: string }> = ({ s = 120, c = colors.goldMetallic, a = 0, glyph = "$" }) => {
+  const sx = 0.82 + 0.18 * Math.abs(Math.cos(a * 1.6));
+  return (
+    <Svg s={s}>
+      <g transform={`translate(50 50) scale(${sx} 1) translate(-50 -50)`}>
+        <circle cx="50" cy="50" r="42" fill={c} stroke={P.ink} strokeWidth="5" />
+        <circle cx="50" cy="50" r="32" fill="none" stroke={P.ink} strokeWidth="2.5" opacity="0.45" />
+        <text x="50" y="51" textAnchor="middle" dominantBaseline="central" fontFamily="Poppins, sans-serif" fontWeight={900} fontSize={glyph.length > 1 ? 30 : 46} fill={P.ink}>
+          {glyph}
+        </text>
+      </g>
+    </Svg>
+  );
+};

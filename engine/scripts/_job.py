@@ -167,6 +167,11 @@ def link_public(p: Path, cdir: Path) -> None:
             if dst.is_symlink():
                 dst.unlink()
             dst.symlink_to(os.path.relpath(ENGINE_ROOT / target, pub))
+    o_src, o_dst = cdir / "assets/outro", pub / "outro"  # the client's face sign-off (OutroKit / FaceReveal)
+    if o_src.exists() and (o_dst.is_symlink() or not o_dst.exists()):
+        if o_dst.is_symlink():
+            o_dst.unlink()
+        o_dst.symlink_to(os.path.relpath(o_src, pub))
     i_dst = pub / "input"  # job photos and b-roll: staticFile("input/<name>")
     if (p / "input").exists() and (i_dst.is_symlink() or not i_dst.exists()):
         if i_dst.is_symlink():

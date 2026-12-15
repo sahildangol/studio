@@ -3,7 +3,9 @@
 
 Inputs (all in clients/<client>/jobs/<job>/work/):
   words.json   real word onsets from scripts/align.py (used for vacuums)
-  sfx.json     [{"t": 12.4, "type": "pop", "cause": "badge appears", "db": 0, "pan": 0}, …]
+  sfx.json     [{"t": 12.4, "type": "pop", "cause": "badge appears", "db": 0, "pan": 0}, …]; a cue may instead
+               anchor to a spoken word: {"word": "^book", "after": 27, "dt": -0.05, …} → t = onset + dt,
+               re-resolved on every mix (written back as "t"), so re-cut voice never needs re-timing
                optional "dur" (s) + "fadeout" (s, default 0.25) trim a cue, e.g. an ambience bed that stops on cue
                types are listed in assets/audio/sfx/README.md
   audio.json   optional {"music": "thinking_music.mp3", "vacuums": [37.6, 121.5],
@@ -67,6 +69,11 @@ SFX = {
     "monitor_beep": ("monitor_beep.wav", -30), "flatline": ("flatline.wav", -31), "balloon_hiss": ("balloon_hiss.wav", -26),
     "stent_click": ("stent_click.wav", -25), "sticky_tick": ("sticky_tick.wav", -29), "flow_rush": ("flow_rush.wav", -23),
     "clot_thud": ("clot_thud.wav", -20), "dial_102": ("dial_102.wav", -28), "end_chime": ("end_chime.wav", -24),
+    # playful explainer pack (scripts/generators/make_sfx_pack.py)
+    "coin": ("coin.wav", -25), "coins": ("coins.wav", -24), "page_flip": ("page_flip.wav", -25), "notify": ("notify.wav", -22),
+    "cash": ("cash.wav", -21.5), "latch": ("latch.wav", -22), "bubble": ("bubble.wav", -25), "soft_pop": ("soft_pop.wav", -23.5),
+    "toggle": ("toggle.wav", -24), "sparkle": ("sparkle.wav", -25), "flutter": ("flutter.wav", -24), "nope": ("nope.wav", -24),
+    "swish": ("swish.wav", -25),
 }
 
 
@@ -118,6 +125,24 @@ def loud(path: Path) -> dict:
                         f"loudnorm=I={AUDIO['integratedLoudnessLufs']}:TP={AUDIO['truePeakDbtp']}:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
     return json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S).group(0))
+
+
+def onset(words: list, pattern, after: float = 0.0) -> float:
+    """Start of the first word matching regex `pattern` (case-insensitive) at or after `after` s."""
+    rx = re.compile(pattern, re.I)
+    for w in words:
+        if w["start"] >= after - 0.01 and rx.search(w["text"]):
+            return float(w["start"])
+    raise SystemExit(f"mix: no word matches {pattern!r} after {after} s")
+
+
+def anchor(words: list, c: dict) -> dict:
+    """Word-anchored cue → absolute t (keeps the anchor for the next re-cut)."""
+    if "word" not in c:
+        return c
+    after = c.get("after", 0)
+    after = onset(words, after) if isinstance(after, str) else float(after)
+    return {**c, "t": round(onset(words, c["word"], after) + float(c.get("dt", 0)), 3)}
 
 
 def main() -> int:
@@ -172,6 +197,17 @@ def main() -> int:
     bed = np.zeros((n, 2), dtype=np.float32)
     cache: dict[str, np.ndarray] = {}
     cues = json.loads((work / "sfx.json").read_text()) if (work / "sfx.json").exists() else []
+    if any("word" in c for c in cues):  # resolve word anchors and write the times back (QC reads "t")
+        cues = sorted((anchor(words, c) for c in cues), key=lambda c: c["t"])
+        (work / "sfx.json").write_text(json.dumps(cues, indent=0, ensure_ascii=False))
+    # vacuum = "regex" or ["regex", after_s]: just before that spoken word
+    cfg["vacuums"] = [onset(words, v) - 0.1 if isinstance(v, str) else onset(words, v[0], v[1]) - 0.1 if isinstance(v, list) else v for v in cfg.get("vacuums", [])]
+    vcfg = json.loads((work / "voice.json").read_text()) if (work / "voice.json").exists() else {}
+    man = json.loads((work / "manifest.json").read_text()) if (work / "manifest.json").exists() else {}
+    if vcfg.get("tail") == "signoff" and man.get("black"):  # shared animated outro: its SFX ride along (assets/outro/outro.json)
+        so = json.loads((p.parents[1] / "assets/outro/outro.json").read_text())["signoff"]  # the client's sign-off
+        start = man["black"][-1][1]
+        cues = [c for c in cues if c["t"] < start] + [{**c, "t": round(start + c["t"] - so["in"], 3)} for c in so.get("sfx", [])]
     for c in cues:
         f, peak = SFX[c["type"]]
         if f not in cache:

@@ -2,7 +2,8 @@
 
 ## Commands (run from `engine/` in the studio root)
 Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/python`:
-- `python3 scripts/reel.py new --client <id> --job <job>` — scaffold `input/`, `work/remotion/`, `output/`, asset symlinks (`job.json` untouched).
+- `python3 scripts/reel.py new --client <id> --job <job> [--series NAME]` — scaffold `input/`, `work/remotion/`, `output/`, asset symlinks (`job.json` untouched). Template: `clients/<id>/template/remotion/` if the client has one, else `templates/remotion/`; `--series` adds `clients/<id>/series/NAME/template/`.
+- `python3 scripts/reel.py vo --client <id> --job <job>` — voice memo (`input/voice.*`): retakes (`work/vo_keep.json`), lead-in + pause trim, denoise (DeepFilterNet in `.venv-df`, else RNNoise) + EQ (to the client's `brand/voice_profile.json`), `work/voice.json` head/tail clips → `work/assembled.mov`.
 - `python3 scripts/reel.py assemble --client <id> --job <job>` — merge `work/assemble.json` clips (video or audio-only) into `work/assembled.mov`.
 - `python3 scripts/reel.py voice --client <id> --job <job>` — no recording: AI voiceover (Kokoro locally, ElevenLabs with `ELEVENLABS_API_KEY` in `engine/.env`) → black plate.
 - `python3 scripts/reel.py prep --client <id> --job <job>` — probe media, grade `work/public/face.mp4`, force-align `words.json` / `captions.ts`.
@@ -10,7 +11,9 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 - `python3 scripts/reel.py align --client <id> --job <job> [--onsets]` — re-align from `work/spoken.txt` (or fast-apply `work/onsets.json`).
 - `python3 scripts/reel.py words --client <id> --job <job> [regex] [--from A --to B]` — query aligned word onsets.
 - `python3 scripts/reel.py mix --client <id> --job <job>` — level voice + SFX + music ducking/vacuums → `work/mix.wav`.
-- `python3 scripts/reel.py render --client <id> --job <job> [--draft] [--frames A-B]` — render Remotion + mux → `output/final.mp4` + `work/sheet.jpg`.
+- `python3 scripts/reel.py stills --client <id> --job <job> T1 T2 …` — check frames (≤ 8) → one contact sheet `work/stills.jpg` (the fast edit loop).
+- `python3 scripts/reel.py render --client <id> --job <job> [--draft] [--frames A-B]` — render Remotion + mux → `output/final.mp4` (TikTok), `output/final_ig.mp4` (Instagram encode), `output/cover.jpg`, `work/sheet.jpg`, then `check`.
+- `python3 scripts/reel.py check --client <id> --job <job>` — QC + auto-repair (`scripts/qc.py`): crop, music gap, voice tone, SFX spacing, loudness, hook, length, pace, ending; client rules in `clients/<id>/brand/qc.json`.
 - `python3 scripts/reel.py clean --client <id> --job <job>` — remove regenerable working media; keep `input/`, `job.json`, code, cues, `output/final.mp4`.
 - `python3 scripts/reel.py status --client <id> --job <job>` — show job progress and next step.
 
@@ -19,6 +22,18 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 - `work/` — `remotion/` (`index.ts`, `Root.tsx`, `Video.tsx`), `public/` (symlinks + `face.mp4`), `words.json`, `captions.ts`, `mix.wav`, `sheet.jpg`.
 - `output/final.mp4` — final rendered and muxed vertical reel.
 - `job.json` — owned by the `studio` command; `reel.py` never creates or overwrites it.
+
+## Client-owned engine inputs (all optional; the engine works without them)
+- `clients/<id>/template/remotion/` — the client's own reel template (its default look).
+- `clients/<id>/series/<series>/` + `registry.json` — the client's series kits; `template/` = `--series` scaffold.
+- `clients/<id>/assets/outro/outro.json` (+ clip) — face sign-off for `voice.json` `"tail": "signoff"` (vo, align, mix read it).
+- `clients/<id>/brand/voice_profile.json` — lav-mic voice reference for `vo` EQ and QC voice tone (`scripts/voice_match.py profile`).
+- `clients/<id>/brand/qc.json` — `{"hookCard": bool, "ending": {label: word}, "caps": [[format, seconds, name]]}`.
+
+## Other tools
+- `.venv/bin/python scripts/media.py fetch "<query>" --slug X` — openly licensed photos → `assets/media/<slug>/` (credits + licence row); `media.py cutout <img>` → `_cut.png`.
+- `scripts/face_track.py`, `scripts/person_matte.py` — face tracking and person cutout (Apple Vision), run by `vo`/`prep`.
+- `scripts/generators/make_sfx_pack.py` — the in-house SFX pack (coin, page_flip, swish …).
 
 ## Brand Token Resolution
 1. `clients/<client-id>/brand/tokens.json` (shape: `schema/tokens.example.json`; any field may be missing or empty).

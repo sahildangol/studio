@@ -1,3 +1,6 @@
+> **Retired 2026-12-12** (`content/RULES.md`): no series intros, "welcome to episode N" or "Ep. N"
+> on screen or cover. Ep. 3 got 633 views and 0 shares. Kept for reference only.
+
 # NEPSE FILES — series intro
 
 The signature opening for every episode, cut to sit under the spoken line

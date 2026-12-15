@@ -15,5 +15,10 @@
 | AI voiceover (ElevenLabs, optional) | ElevenLabs API | commercial use needs a paid plan; free tier requires attribution |
 | `graphics/natural-earth/*` | Natural Earth | public domain |
 | `brand/typography/Poppins-*.ttf` | Google Fonts | SIL OFL 1.1 |
+| `assets/audio/models/sh.rnnn` | github.com/GregorR/rnnoise-models (somnolent-hogwash) | not subject to copyright (non-creative model data, per repo README) |
+| `lucide-react` icons (npm, used by `src/reusable/BudgetKit.tsx` and episodes) | lucide.dev (installed 2026-12-12) | ISC — no attribution needed in video |
+| `assets/outro/signoff_dhanyabaad.mp4` | own footage (video_012) | no licence needed |
+| `media/gold_bar/1_bullion_gold_bar.jpg (+ _cut.png)` | "Bullion Gold bar at Swiss Money Museum (Ank Kumar, Infosys)" — Ank Kumar, https://commons.wikimedia.org/wiki/File:Bullion_Gold_bar_at_Swiss_Money_Museum_(Ank_Kumar,_Infosys).jpg (fetched 2026-12-12) | CC BY-SA 4.0 |
+| `media/soaltee_hotel/1_6af74624_d1fe_4b.jpg` | "Way to Hotel Soaltee" — Gaurav Dhwaj Khadka, https://commons.wikimedia.org/w/index.php?curid=84640099 (fetched 2026-12-13) | CC BY-SA 4.0 |
 
 Add a row before using any new downloaded asset.

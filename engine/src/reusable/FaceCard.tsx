@@ -77,3 +77,33 @@ export const FaceCard: React.FC<{
     </>
   );
 };
+
+/** Sign-off that grows out of the last paper scene: the face plate opens as a rounded card at `box`
+ *  and expands to full frame over `dur` (no zoom punch, no hard cut). `from` = real start of the clip
+ *  in face.mp4 (lip sync); render inside a Sequence that starts at `from`. */
+export const FaceReveal: React.FC<{
+  t: number;
+  from: number;
+  at: number;
+  dur?: number;
+  box?: { left: number; top: number; width: number; height: number };
+  src?: string;
+}> = ({ t, from, at, dur = 0.9, box = { left: 300, top: 560, width: 480, height: 853 }, src = "face.mp4" }) => {
+  // Full-frame video revealed through an easing rounded window (clip-path): the picture never re-crops while it
+  // grows, and it settles from 1.06 → 1, so the hand-off reads as one smooth move (user, 13 Dec).
+  const r = ramp(t, at, dur);
+  const p = r < 0.5 ? 4 * r * r * r : 1 - Math.pow(-2 * r + 2, 3) / 2;
+  const lp = (a: number, b: number) => a + (b - a) * p;
+  const top = lp(box.top, 0);
+  const left = lp(box.left, 0);
+  const right = lp(1080 - box.left - box.width, 0);
+  const bottom = lp(1920 - box.top - box.height, 0);
+  return (
+    <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, (t - at + 0.05) / 0.2), filter: p < 1 ? `drop-shadow(0 30px 60px rgba(23,33,28,${0.22 * (1 - p)}))` : undefined }}>
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#0B0F0D", clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${lp(44, 0)}px)` }}>
+        <OffthreadVideo src={staticFile(src)} trimBefore={Math.round(from * 30)} muted
+          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.06 - 0.06 * p})`, transformOrigin: "50% 40%" }} />
+      </div>
+    </div>
+  );
+};

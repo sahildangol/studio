@@ -90,7 +90,9 @@ export const Candle: React.FC<{
   glow?: number;
   highlight?: "body" | "upper" | "lower" | "both" | null;
   dim?: number;
-}> = ({ g, open, high, low, close, cx, bodyW, tone = "auto", opacity = 1, ghost = false, glow = 0, highlight = null, dim = 0 }) => {
+  /** Optional body fill (e.g. a gradient); wicks keep the tone colour. */
+  fill?: string;
+}> = ({ g, open, high, low, close, cx, bodyW, tone = "auto", opacity = 1, ghost = false, glow = 0, highlight = null, dim = 0, fill }) => {
   const w = bodyW ?? g.bodyW;
   const x = cx ?? g.cx;
   const isGreen = tone === "green" || (tone === "auto" && close >= open);
@@ -143,7 +145,7 @@ export const Candle: React.FC<{
           width: w,
           height: bodyH,
           borderRadius: Math.min(14, bodyH / 2),
-          background: ghost ? "rgba(255,255,255,0.6)" : color,
+          background: ghost ? "rgba(255,255,255,0.6)" : (fill ?? color),
           border: ghost ? `4px dashed ${color}` : "none",
           opacity: partOpacity("body"),
           boxShadow: hiGlow("body")
