@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "readFirst": "FinShark series components (locations are relative to the studio root). Use only for FinShark jobs; search the engine registry for shared parts.",
+  "items": [
+    {"name":"gold-finance-primitives","purpose":"Gold bars, bullion stacks, cash stacks, bank nodes, and flow arrows.","category":"gold-files","location":"clients/finshark/series/gold/reusables/GoldPrimitives.tsx","keywords":["gold","bullion","cash","bank","money","flow"]},
+    {"name":"gold-talking-head-money-hook","purpose":"Talking-head hook overlay with floating notes and a hero word.","category":"gold-files","location":"clients/finshark/series/gold/reusables/MoneyOverlay.tsx","keywords":["gold","money","hook","face","overlay","billions"]},
+    {"name":"gold-vault-ring","purpose":"Signature series spinning concentric vault gear ring with radial ticks.","category":"gold-files","location":"clients/finshark/series/gold/reusables/VaultRing.tsx","keywords":["gold","vault","ring","gear","spin","watermark"]},
+    {"name":"gold-encrypted-card","purpose":"Confidential blurred formula preview card with padlock and decryption progress.","category":"gold-files","location":"clients/finshark/series/gold/reusables/EncryptedCard.tsx","keywords":["gold","encrypted","blurred","formula","dossier","teaser","progress"]},
+    {"name":"gold-files-banner-lockup","purpose":"Signature The Gold Files series banner with gold divider rule and episode tag.","category":"gold-files","location":"clients/finshark/series/gold/reusables/GoldFilesBanner.tsx","keywords":["gold","banner","series","title","sting","lockup","episode"]},
+    {"name":"nepse-files-intro","purpose":"Signature 5.4s animated series intro generator producing dossier folder unfolding video and sound.","category":"nepse-files","location":"clients/finshark/series/nepse_files/nepse_files_intro.py","keywords":["nepse","intro","generator","dossier","candles","animation","series"]},
+    {"name":"nepse-files-intro-lockup","purpose":"Calm Remotion series intro on clean paper: brand candles, EPISODE pill and NEPSE FILES wordmark cued to the spoken welcome line; episode and subtitle are props.","category":"nepse-files","location":"clients/finshark/series/nepse_files/NepseFilesIntroLockup.tsx","keywords":["nepse","intro","series","lockup","episode","wordmark","remotion"]}
+  ]
+}

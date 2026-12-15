@@ -9,6 +9,18 @@ Goal: retention, education and virality — a hook that earns the next second, v
 explain, voice that is clear. Work autonomously; never ask mid-run. Run engine commands from
 `engine/` (in the studio root).
 
+## Inputs (whatever is in `input/`; everything becomes one plate, so steps 3–8 never change)
+
+| The client sent | Do |
+|---|---|
+| A talking-head video | name it `talking_head.mp4` |
+| Only audio (a voice note, a VO take) | name it `voice.m4a` (any audio type); `prep` builds a black plate and the graphics cover 100% of it |
+| Several clips: face takes, VO files, retakes | `work/assemble.json` {"clips": [{"file", "in", "out"}, …]} in story order, retakes cut out → `reel.py assemble`; audio-only files are fine |
+| No recording | `reel.py voice` (AI voiceover from `script.md`, or `work/tts_script.txt`; `work/voice.json` "tail" adds a real outro clip). Mix with `"voice_chain": "clean"` |
+| Photos, screenshots, b-roll | leave them in `input/`; use them in scenes as `staticFile("input/<name>")` (`Img`, `OffthreadVideo`, or `showreel-kit` cards). Real photos beat drawn stand-ins; never fake documents or logos |
+
+Phone voice notes: in `work/audio.json` set `"gate": -10` (pulls room noise down between phrases).
+
 ## Workflow (no plan files, no QC loops — the user reviews the final)
 
 1. `python3 scripts/reel.py status --client <id> --job <job>` (`new --client <id> --job <job>`
@@ -17,6 +29,8 @@ explain, voice that is clear. Work autonomously; never ask mid-run. Run engine c
 2. Read `clients/<client>/brand/tokens.json`, `brand.md`, and `voice.md` for brand/tone, any client
    skill listed in the session prompt that covers edits (series format, fixed outro, partner card),
    then `clients/<client>/jobs/<job>/input/brief.md` for episode treatment only (headings first).
+   Components: grep `engine/src/reusable/registry.json` (shared) and `clients/<client>/series/registry.json`
+   (this client's series). Never import another client's series.
 3. `python3 scripts/reel.py prep --client <id> --job <job>` → `work/manifest.json`, graded
    `work/public/face.mp4`, `work/words.json`, `work/captions.ts`, `work/script_check.md`.
    Then `python3 scripts/reel.py tighten --client <id> --job <job>` with `work/tighten.json`
@@ -41,8 +55,9 @@ explain, voice that is clear. Work autonomously; never ask mid-run. Run engine c
    `python3 scripts/reel.py mix --client <id> --job <job>`.
 8. `python3 scripts/reel.py render --client <id> --job <job>` → `clients/<id>/jobs/<job>/output/final.mp4`;
    look at `work/sheet.jpg` once and check it against the "Premium standard" list below. Fix any failure before replying.
-9. Reuse (automatic, never ask): move anything story-independent into `src/reusable` or
-   `src/series/<series>` with props instead of episode copy, add one compact registry line,
+9. Reuse (automatic, never ask): move anything story-independent into `engine/src/reusable` (any client
+   could use it; brand values only via `theme.ts` tokens) or `clients/<client>/series/<series>` (this
+   client's look or format only) with props instead of episode copy, add one compact line to the matching registry,
    run `python3 scripts/check_registry.py` — it FAILS on duplicate exports or near-identical
    files: merge into the existing module, never ship two. New assets: shared folder + README
    row + licence row.

@@ -8,14 +8,17 @@ dist/
 *.tsbuildinfo
 engine/out/
 # Client text data (briefs, scripts, jobs, billing, log) is pushed so the team's work reaches the dashboard.
-# Media never goes to git: raw footage, renders and working files live in Drive.
+# Client media never goes to git: raw footage, renders and working files live in Drive.
+# (The engine's own music/SFX library in engine/assets is tracked.)
 clients/*/jobs/*/input/*
 !clients/*/jobs/*/input/*.md
 clients/*/jobs/*/work/
 clients/*/jobs/*/output/
-*.mp4
-*.mov
-*.m4a
-*.wav
-*.mp3
-*.aac
+clients/**/*.mp4
+clients/**/*.mov
+clients/**/*.m4a
+clients/**/*.wav
+clients/**/*.mp3
+clients/**/*.aac
+# API keys (ElevenLabs etc.)
+.env

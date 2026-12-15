@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { colors, font, gradients } from "../../../theme";
+import { colors, font, gradients } from "../../../../../engine/src/theme";
 
 export const GoldBar: React.FC<{
   w?: number;

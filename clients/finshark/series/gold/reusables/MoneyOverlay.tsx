@@ -1,6 +1,6 @@
 import React from "react";
-import { colors, font } from "../../../theme";
-import { at, useT } from "../../../reusable/timing";
+import { colors, font } from "../../../../../engine/src/theme";
+import { at, useT } from "../../../../../engine/src/reusable/timing";
 
 const NOTE_POSITIONS = [
   { left: 28, top: 1075, rot: -12 },

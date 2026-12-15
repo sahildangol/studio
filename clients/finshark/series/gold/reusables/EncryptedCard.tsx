@@ -1,6 +1,6 @@
 import React from "react";
-import { colors, font } from "../../../theme";
-import { SAFE } from "../../../reusable/layout";
+import { colors, font } from "../../../../../engine/src/theme";
+import { SAFE } from "../../../../../engine/src/reusable/layout";
 
 export interface EncryptedFactorToken {
   label: string;

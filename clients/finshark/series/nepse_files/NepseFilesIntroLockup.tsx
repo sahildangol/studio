@@ -4,11 +4,11 @@
 // All cue times are props (word timestamps, seconds); `t` is the same timeline.
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { colors, font } from "../../theme";
-import { KineticHeadline } from "../../reusable/KineticHeadline";
-import { Candle, Geom } from "../../reusable/LiveCandleStage";
-import { glide, ramp, windowed } from "../../reusable/motion";
-import { clamp01 } from "../../reusable/timing";
+import { colors, font } from "../../../../engine/src/theme";
+import { KineticHeadline } from "../../../../engine/src/reusable/KineticHeadline";
+import { Candle, Geom } from "../../../../engine/src/reusable/LiveCandleStage";
+import { glide, ramp, windowed } from "../../../../engine/src/reusable/motion";
+import { clamp01 } from "../../../../engine/src/reusable/timing";
 
 export type IntroCues = {
   start: number;

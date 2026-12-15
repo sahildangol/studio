@@ -3,7 +3,8 @@
 ## Commands (run from `engine/` in the studio root)
 Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/python`:
 - `python3 scripts/reel.py new --client <id> --job <job>` — scaffold `input/`, `work/remotion/`, `output/`, asset symlinks (`job.json` untouched).
-- `python3 scripts/reel.py assemble --client <id> --job <job>` — merge `work/assemble.json` clips into `work/assembled.mov`.
+- `python3 scripts/reel.py assemble --client <id> --job <job>` — merge `work/assemble.json` clips (video or audio-only) into `work/assembled.mov`.
+- `python3 scripts/reel.py voice --client <id> --job <job>` — no recording: AI voiceover (Kokoro locally, ElevenLabs with `ELEVENLABS_API_KEY` in `engine/.env`) → black plate.
 - `python3 scripts/reel.py prep --client <id> --job <job>` — probe media, grade `work/public/face.mp4`, force-align `words.json` / `captions.ts`.
 - `python3 scripts/reel.py tighten --client <id> --job <job>` — trim dead air → `work/source.mov` + `work/cuts.json`, then re-prep.
 - `python3 scripts/reel.py align --client <id> --job <job> [--onsets]` — re-align from `work/spoken.txt` (or fast-apply `work/onsets.json`).
@@ -14,7 +15,7 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 - `python3 scripts/reel.py status --client <id> --job <job>` — show job progress and next step.
 
 ## Job Layout (`clients/<client-id>/jobs/<job-id>/` in the studio root)
-- `input/` — raw recordings, `script.md`, `brief.md` (read-only; never edited).
+- `input/` — `script.md`, `brief.md`, and the recording: `talking_head.*`, an audio file (`voice.m4a`: prep builds a black plate), or clips for `assemble`. Photos and b-roll here are `staticFile("input/<name>")` in scenes. Never edited.
 - `work/` — `remotion/` (`index.ts`, `Root.tsx`, `Video.tsx`), `public/` (symlinks + `face.mp4`), `words.json`, `captions.ts`, `mix.wav`, `sheet.jpg`.
 - `output/final.mp4` — final rendered and muxed vertical reel.
 - `job.json` — owned by the `studio` command; `reel.py` never creates or overwrites it.

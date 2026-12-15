@@ -21,3 +21,17 @@ export const CAPTION = {
   maxLines: 2,
   bottom: SAFE.captionBottom,
 } as const;
+
+/** Phone platform UI (Reels / TikTok / Shorts) that covers the video. Keep content out of these zones. */
+export const PLATFORM_SAFE = {
+  /** Status bar, back button, "Reels" header. */
+  topUi: 240,
+  /** Username, description, audio line start here. */
+  bottomUi: 1500,
+  /** Like / comment / share / audio rail on the right. */
+  rightRail: { x: 930, top: 960, bottom: 1700 },
+  /** Centred captions this wide (x 170–910) clear the right rail. */
+  captionMaxWidth: 740,
+  /** Content band for hero visuals. */
+  content: { top: 250, bottom: 1290, left: 60, right: 1020, rightBelowRail: 930 },
+} as const;

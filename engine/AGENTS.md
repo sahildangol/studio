@@ -26,7 +26,7 @@ the workflow, hook, visual, caption and audio rules.
 | `scripts/check_registry.py` | registry + duplicate-code guard (fails on copies) |
 | `src/theme.ts` | per-render brand token resolver over Gold Files defaults |
 | `src/reusable/` + `registry.json` | shared Remotion components (import by path) |
-| `src/series/<series>/` | series-specific components |
+| `../clients/<id>/series/<series>/` + `registry.json` | one client's series components (never shared) |
 | `assets/audio/{music,sfx}/README.md` | libraries (lookup tables) |
 | `brand/` | default Gold Files tokens + Poppins fonts |
 | `templates/` | brief template, job Remotion scaffold |

@@ -26,3 +26,4 @@ in the post caption.
 | `ambient_documentary_112bpm.wav` | — | in-house | warm pads, sub pulse, clock ticks |
 
 New track: download a licensed one, add a row here, never edit a track in place.
+| `dreams_become_real.mp3` | 410 s | Kevin MacLeod, CC BY 4.0 | cinematic documentary; quiet 0–45 s then a ~6 dB lift, resolves ~110 s (video_016 medical; video_014 NEPSE with music_in 12 → lift on the breakout scene) |

@@ -1,5 +1,5 @@
 import React from "react";
-import { colors, font, gradients } from "../../../theme";
+import { colors, font, gradients } from "../../../../../engine/src/theme";
 
 export interface GoldFilesBannerProps {
   seriesTitle?: string;

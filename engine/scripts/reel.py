@@ -3,7 +3,13 @@
 
   new       scaffold ../clients/<client>/jobs/<job> (input/, work/remotion, output/, asset links; leaves job.json intact)
   assemble  multi-clip input -> work/assembled.mov from work/assemble.json
-            {"clips": [{"file": "input name", "in": s, "out": s}, ...]}; every later step treats it as the original
+            {"clips": [{"file": "input name", "in": s, "out": s}, ...]}; every later step treats it as the original.
+            Audio-only files (voice notes, VO takes) are welcome: they become black plates the graphics cover.
+  voice     no recording: AI voiceover (scripts/tts.py; work/tts_script.txt or input/script.md; ElevenLabs if
+            ELEVENLABS_API_KEY in env or engine/.env, else local Kokoro) -> work/voiceover.wav + black work/assembled.mov;
+            work/voice.json "tail": {"file": "input name", "in": s, "out": s} appends a real on-camera clip
+  Inputs: input/talking_head.* (video), or only an audio file (input/voice.m4a etc.: prep builds the black plate),
+          or several clips via assemble. Photos and b-roll in input/ are served as staticFile("input/<name>").
   tighten   shorten dead air between phrases -> work/source.mov + work/cuts.json (input/ untouched), then re-prep
   prep      probe + face grade (work/public/face.mp4) + align (words, captions, script check);
             optional work/grade.txt = full ffmpeg -vf chain replacing GRADE
@@ -27,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from _job import ENGINE_ROOT, client_dir, job_dir, link_public, rel_display, resolve_brand_env, source
+from _job import AUDIO_EXT, ENGINE_ROOT, audio_input, client_dir, job_dir, link_public, rel_display, resolve_brand_env, source
 
 ROOT = ENGINE_ROOT
 PY = str(ROOT / ".venv/bin/python") if (ROOT / ".venv/bin/python").exists() else sys.executable
@@ -83,14 +89,60 @@ def cmd_new(p: Path, cdir: Path, cid: str, jid: str) -> int:
     return 0
 
 
+def black_plate(audio: Path, out: Path, tail: dict | None = None, tail_dir: Path | None = None) -> float:
+    """Audio → black 1080x1920 @ FPS plate with 48 kHz PCM, so prep/align/mix/render treat it like a recording.
+    `tail` {"file","in","out"} appends a real on-camera clip (file in tail_dir) after the audio. Returns the audio length."""
+    W, H = TOK["canvas"]["width"], TOK["canvas"]["height"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    dur = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(audio)], capture_output=True, text=True).stdout)
+    if not tail:
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-i", str(audio),
+            "-shortest", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+            "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(out)])
+        return dur
+    a, b = tail["in"], tail["out"]
+    graph = (f"[0:v]setsar=1,format=yuv420p[v0];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[a0];"
+             f"[2:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v1];"
+             f"[2:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.01,afade=t=out:st={b - a - 0.05:.3f}:d=0.05[a1];"
+             "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-t", f"{dur:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}",
+        "-i", str(audio), "-i", str((tail_dir or Path(".")) / tail["file"]), "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
+    print(f"tail clip {tail['file']} {a}–{b} s appended at {dur:.2f} s")
+    return dur
+
+
+def drop_stale(p: Path) -> None:
+    for stale in ("source.mov", "public/face.mp4", "words_source.json", "cuts.json"):
+        (p / "work" / stale).unlink(missing_ok=True)
+
+
+def cmd_voice(p: Path, cid: str, jid: str) -> int:
+    """AI voiceover → black plate (work/assembled.mov) so prep/align/mix run unchanged."""
+    tts_py = ROOT / ".venv-tts/bin/python"
+    if not tts_py.exists():
+        raise SystemExit("missing engine/.venv-tts: uv venv --python 3.12 .venv-tts && VIRTUAL_ENV=.venv-tts uv pip install mlx-audio 'misaki[en]' soundfile")
+    sh([str(tts_py), str(ROOT / "scripts/tts.py"), "--client", cid, "--job", jid], extra_env={"VIRTUAL_ENV": str(ROOT / ".venv-tts")})
+    cfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    out = p / "work/assembled.mov"
+    black_plate(p / "work/voiceover.wav", out, cfg.get("tail"), p / "input")
+    drop_stale(p)
+    print(f"voice plate → {rel_display(out)}; next: python3 scripts/reel.py prep --client {cid} --job {jid}")
+    return 0
+
+
 def cmd_assemble(p: Path, cid: str, jid: str) -> int:
-    """Concatenate clip ranges into one 1080x1920 @ FPS plate with 48 kHz PCM audio."""
+    """Concatenate clip ranges into one 1080x1920 @ FPS plate with 48 kHz PCM audio. Audio-only files become black plates first."""
     cfg = json.loads((p / "work/assemble.json").read_text())
     W, H = TOK["canvas"]["width"], TOK["canvas"]["height"]
     files = sorted({c["file"] for c in cfg["clips"]})
     args, parts, labels = [], [], []
     for f in files:
-        args += ["-i", str(p / "input" / f)]
+        src = p / "input" / f
+        if src.suffix.lower() in AUDIO_EXT:
+            src = p / "work/plates" / (Path(f).stem + ".mov")
+            black_plate(p / "input" / f, src)
+        args += ["-i", str(src)]
     for i, c in enumerate(cfg["clips"]):
         k, a, b = files.index(c["file"]), c["in"], c["out"]
         parts.append(
@@ -110,8 +162,8 @@ def cmd_assemble(p: Path, cid: str, jid: str) -> int:
         *args, "-/filter_complex", str(graph), "-map", "[v]", "-map", "[a]", *enc, "-c:a", "pcm_s16le", str(out),
     ])
     graph.unlink()
-    for stale in ("source.mov", "public/face.mp4", "words_source.json", "cuts.json"):
-        (p / "work" / stale).unlink(missing_ok=True)
+    shutil.rmtree(p / "work/plates", ignore_errors=True)
+    drop_stale(p)
     dur = sum(c["out"] - c["in"] for c in cfg["clips"])
     print(f"assembled {len(labels)} ranges from {len(files)} files → {rel_display(out)} ({dur:.2f} s); next: python3 scripts/reel.py prep --client {cid} --job {jid}")
     return 0
@@ -119,8 +171,13 @@ def cmd_assemble(p: Path, cid: str, jid: str) -> int:
 
 def cmd_prep(p: Path, cdir: Path, cid: str, jid: str) -> int:
     src = source(p)
+    if not src and (audio := audio_input(p)):  # audio-only recording: graphics cover a black plate
+        black_plate(audio, p / "work/assembled.mov")
+        print(f"audio-only input {audio.name} → black plate work/assembled.mov")
+        src = source(p)
     if not src or not (p / "input/script.md").exists():
-        raise SystemExit("missing input/talking_head.* (or work/assembled.mov via `reel.py assemble`) or input/script.md")
+        raise SystemExit("missing input/script.md, or a recording: input/talking_head.* (video), input/voice.* (audio only), "
+                         "several clips + work/assemble.json (reel.py assemble), or none (reel.py voice)")
     link_public(p, cdir)
     info = json.loads(
         sh(
@@ -269,7 +326,7 @@ def cmd_status(p: Path, cid: str, jid: str) -> int:
     flag = f"--client {cid} --job {jid}"
     vtsx = w / "remotion/Video.tsx"
     steps = [
-        ("inputs", bool(source(p) and (p / "input/script.md").exists()), "add input/talking_head.mp4 (or several clips + work/assemble.json → reel.py assemble) + script.md + brief.md"),
+        ("inputs", bool((source(p) or audio_input(p)) and (p / "input/script.md").exists()), "add input/script.md + brief.md and a recording: talking_head.mp4, an audio file (voice.m4a), several clips + work/assemble.json → reel.py assemble, or reel.py voice"),
         ("prep", (w / "words.json").exists() and (w / "public/face.mp4").exists(), f"python3 scripts/reel.py prep {flag}"),
         ("scenes", "SCENES" in vtsx.read_text() if vtsx.exists() else False, "build scenes in work/remotion/"),
         ("mix", (w / "mix.wav").exists(), f"write work/sfx.json, then python3 scripts/reel.py mix {flag}"),
@@ -284,7 +341,7 @@ def cmd_status(p: Path, cid: str, jid: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["new", "assemble", "tighten", "prep", "align", "words", "mix", "render", "clean", "status"])
+    ap.add_argument("command", choices=["new", "assemble", "voice", "tighten", "prep", "align", "words", "mix", "render", "clean", "status"])
     ap.add_argument("--client", required=True, help="Client ID under clients/<client-id>")
     ap.add_argument("--job", required=True, help="Job ID under clients/<client-id>/jobs/<job-id>")
     ap.add_argument("pattern", nargs="?")
@@ -296,13 +353,14 @@ def main() -> int:
     a = ap.parse_intermixed_args()
     cdir = client_dir(a.client)
     p = job_dir(a.client, a.job)
-    if a.command in {"assemble", "tighten", "prep", "align", "mix", "render"}:
+    if a.command in {"assemble", "voice", "tighten", "prep", "align", "mix", "render"}:
         print(f"power profile: {PROFILE['name']} ({PROFILE['threads']} threads, {PROFILE['workers']} render workers, nice {PROFILE['nice']})", flush=True)
     if a.command != "new" and not p.exists():
         raise SystemExit(f"{rel_display(p)} does not exist — run: python3 scripts/reel.py new --client {a.client} --job {a.job}")
     return {
         "new": lambda: cmd_new(p, cdir, a.client, a.job),
         "assemble": lambda: cmd_assemble(p, a.client, a.job),
+        "voice": lambda: cmd_voice(p, a.client, a.job),
         "tighten": lambda: cmd_tighten(p, cdir, a.client, a.job),
         "prep": lambda: cmd_prep(p, cdir, a.client, a.job),
         "align": lambda: cmd_align(p, a.client, a.job, a.onsets),

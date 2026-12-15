@@ -45,7 +45,7 @@ DURATION = 5.4
 SS = 2                                        # supersampling for crisp anti-aliasing
 SR = 48000                                    # audio sample rate
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4] / "engine"  # clients/<id>/series/<series>/ -> studio/engine
 SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
 

@@ -47,7 +47,9 @@ export const ChunkCaptions: React.FC<{
   opacity?: number;
   /** Over footage without a scrim: dark outline + soft shadow on non-keyword words so white text stays legible. */
   strongOnFootage?: boolean;
-}> = ({ captions, onFootage, keywords = [], maxWords = 3, maxChars = 18, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false }) => {
+  /** Caption block width (default 960). Use PLATFORM_SAFE.captionMaxWidth to clear the phone like/comment rail. */
+  maxWidth?: number;
+}> = ({ captions, onFootage, keywords = [], maxWords = 3, maxChars = 18, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false, maxWidth = 960 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const now = time ?? frame / fps;
@@ -84,7 +86,7 @@ export const ChunkCaptions: React.FC<{
     >
       <div
         style={{
-          maxWidth: 960,
+          maxWidth,
           fontFamily: font,
           fontSize,
           fontWeight: 800,
