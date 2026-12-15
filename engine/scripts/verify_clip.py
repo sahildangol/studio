@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import subprocess
-import tempfile
 from pathlib import Path
 
 
@@ -34,23 +33,22 @@ def main() -> int:
         check=True, capture_output=True,
     ).stdout
     clip = np.frombuffer(pcm, dtype=np.float32)
-    if True:
-        model = WhisperModel(args.model, device="cpu", compute_type="int8")
-        for language in (None, "en"):
-            segments, _ = model.transcribe(
-                clip,
-                language=language,
-                vad_filter=False,
-                word_timestamps=True,
-                beam_size=5,
-                temperature=0,
-            )
-            label = language or "auto"
-            print(f"\n[{label}]")
-            for segment in segments:
-                print(f"  {args.start + segment.start:6.2f}-{args.start + segment.end:6.2f}  {segment.text.strip()}")
-                if segment.words:
-                    print("    " + " | ".join(f"{w.word.strip()}:{args.start + w.start:.2f}" for w in segment.words))
+    model = WhisperModel(args.model, device="cpu", compute_type="int8")
+    for language in (None, "en"):
+        segments, _ = model.transcribe(
+            clip,
+            language=language,
+            vad_filter=False,
+            word_timestamps=True,
+            beam_size=5,
+            temperature=0,
+        )
+        label = language or "auto"
+        print(f"\n[{label}]")
+        for segment in segments:
+            print(f"  {args.start + segment.start:6.2f}-{args.start + segment.end:6.2f}  {segment.text.strip()}")
+            if segment.words:
+                print("    " + " | ".join(f"{w.word.strip()}:{args.start + w.start:.2f}" for w in segment.words))
     print("\nIf the passes disagree on a content word or its order, ask the user; do not trust the draft script.")
     return 0
 

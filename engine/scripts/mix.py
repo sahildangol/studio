@@ -127,8 +127,11 @@ def loud(path: Path) -> dict:
     return json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S).group(0))
 
 
-def onset(words: list, pattern, after: float = 0.0) -> float:
-    """Start of the first word matching regex `pattern` (case-insensitive) at or after `after` s."""
+def onset(words: list, pattern, after: float | str = 0.0) -> float:
+    """Start of the first word matching regex `pattern` (case-insensitive) at or after `after`
+    (seconds, or a regex: the onset of that word, as the edit-video skill documents)."""
+    if isinstance(after, str):
+        after = onset(words, after)
     rx = re.compile(pattern, re.I)
     for w in words:
         if w["start"] >= after - 0.01 and rx.search(w["text"]):
