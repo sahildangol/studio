@@ -56,8 +56,9 @@ export const slugify = (s) => String(s).toLowerCase().normalize("NFKD").replace(
 
 // ---------- plans ----------
 // tier: basic|standard|premium (prices from pricing.json) or custom (price/reels/posts typed in, `proposal` = link or
-// path to the custom proposal PDF). term: 1m trial | 3m growth plan. Old v2 fields (track) are dropped.
-export const TIERS = ["basic", "standard", "premium", "custom"];
+// path to the custom proposal PDF), or own (the studio's own brand: permanent, no price, no billing; reels typed in).
+// term: 1m trial | 3m growth plan | ongoing (own only). Old v2 fields (track) are dropped.
+export const TIERS = ["basic", "standard", "premium", "custom", "own"];
 const EMPTY_PLAN = { tier: null, term: "1m", reels: 0, posts: 0, price: 0, payment: "half", startedAt: null, proposal: null };
 export function normalizePlan(plan) {
   const { track: _t, videos: _v, minutes: _m, ...p } = { ...EMPTY_PLAN, ...plan };
@@ -66,10 +67,11 @@ export function normalizePlan(plan) {
   if (pk) Object.assign(p, { reels: pk.reels, posts: pk.posts, price: pk.price });
   for (const k of ["reels", "posts", "price"]) p[k] = Math.max(0, Math.round(Number(p[k]) || 0));
   if (!["full", "half"].includes(p.payment)) p.payment = "half";
-  if (!["1m", "3m"].includes(p.term)) p.term = "1m";
+  if (p.tier === "own") Object.assign(p, { price: 0, term: "ongoing", payment: "full", proposal: null, reels: p.reels || 8 });
+  else if (!["1m", "3m"].includes(p.term)) p.term = "1m";
   return p;
 }
-export const planLabel = (plan = {}) => !plan.tier ? "no plan"
+export const planLabel = (plan = {}) => !plan.tier ? "no plan" : plan.tier === "own" ? "Own brand · permanent"
   : `${plan.tier[0].toUpperCase()}${plan.tier.slice(1)}${plan.term === "3m" ? " · 3-month" : ""}`;
 
 // ---------- clients ----------
@@ -280,6 +282,8 @@ function planBilling(c, m) {
 function monthBilling(dir, c, m) {
   return readJSON(path.join(dir, "billing", `${m}.json`), null) || (c.stage === "active" && c.plan?.price ? planBilling(c, m) : null);
 }
+/** Read-only billing for the month (never creates a file). */
+export function billingFor(id, m) { return monthBilling(clientDir(id), readJSON(path.join(clientDir(id), "client.json")), m); }
 export function getBilling(id, m) {
   if (!/^\d{4}-\d{2}$/.test(m)) throw new HttpError(400, "month must be YYYY-MM");
   const file = path.join(clientDir(id), "billing", `${m}.json`);

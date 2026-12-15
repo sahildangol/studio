@@ -19,7 +19,7 @@ const HELP = `studio <command>   (agent tools: Claude runs these for the team; p
   set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N] [--link platform=url ...]
                                         statuses: ${S.JOB_STATUSES.join(" ")}
   stage <client> <lead|free-edit|proposal|active|paused|ended>
-  plan <client> <basic|standard|premium|custom> [--term 1m|3m] [--payment full|half] [--start YYYY-MM-DD]
+  plan <client> <basic|standard|premium|custom|own> [--term 1m|3m] [--payment full|half] [--start YYYY-MM-DD]
                                         custom also takes [--price N] [--reels N] [--posts N] [--proposal <link or path>]
   stat <client> <job> <platform> [--views N] [--watch %] [--hold %] [--fyp %] [--follows N] [--saves N]
   pay <client> [--month YYYY-MM] [--label Upfront|Midway] [--method esewa] [--amount N]

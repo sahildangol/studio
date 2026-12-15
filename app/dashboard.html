@@ -24,11 +24,18 @@
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--mute); }
   .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:6px 0; }
   a { color:inherit; }
+  .back { text-decoration:none; color:var(--mute); } .back:hover { color:var(--ink); }
+  .sw { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; } .sw div { text-align:center; font-size:12px; color:var(--mute); }
+  .sw i { display:block; width:64px; height:44px; border-radius:8px; border:1px solid var(--line); margin-bottom:4px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0; } dt { color:var(--mute); } dd { margin:0; }
+  ul.l { margin:0; padding-left:18px; } .logo { width:56px; height:56px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .head { display:flex; align-items:center; gap:14px; margin-bottom:16px; } .head h1 { margin:0; }
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Studio</h1><span class="mute" id="stamp"></span></header>
+  <header><h1><a class="back" href="#/">Studio</a></h1><span class="mute" id="stamp"></span></header>
+  <div id="overview">
   <section class="kpis" id="kpis"></section>
   <section class="grid">
     <div class="card wide"><h2>Clients</h2><div class="scroll" id="clients"></div></div>
@@ -37,6 +44,8 @@
     <div class="card"><h2>Payments due this month</h2><div class="scroll" id="due"></div></div>
     <div class="card"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
   </section>
+  </div>
+  <div id="detail" hidden></div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -62,7 +71,7 @@ async function load() {
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
 
   $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Median views", "Profile"], d.list.map((c) =>
-    `<tr><td>${esc(c.name)}</td><td><span class="tag">${esc(c.stage)}</span></td>
+    `<tr><td><a href="#/c/${encodeURIComponent(c.id)}">${esc(c.name)}</a></td><td><span class="tag">${esc(c.stage)}</span></td>
      <td>${esc(c.plan)}${c.proposal ? ` · <span class="mute" title="${esc(c.proposal)}">proposal</span>` : ""}</td>
      <td class="n">${c.price ? rs(c.price) : "–"}</td><td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td>
      <td class="n">${c.openJobs}</td><td class="n ${c.total && c.paid >= c.total ? "ok" : ""}">${c.total ? `${rs(c.paid)} / ${rs(c.total)}` : "–"}</td>
@@ -85,8 +94,81 @@ async function load() {
     `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${dot(e.color)}${esc(e.clientName)}</td>
      <td>${esc(e.title)}${e.status ? ` <span class="tag">${esc(e.status)}</span>` : ""}</td></tr>`));
 }
-load();
-setInterval(load, 30000);
+// ---------- one client: #/c/<id> ----------
+const list = (v) => Array.isArray(v) ? (v.length ? `<ul class="l">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") : esc(v);
+const dl = (rows) => { const r = rows.filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length));
+  return r.length ? `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${list(v)}</dd>`).join("")}</dl>` : `<div class="empty">Nothing yet.</div>`; };
+const card = (title, body, wide) => `<div class="card${wide ? " wide" : ""}"><h2>${title}</h2><div class="scroll">${body}</div></div>`;
+const hex = (c) => /^#[0-9a-f]{3,8}$/i.test(c || "");
+
+async function loadClient(id) {
+  let d;
+  try { d = await (await fetch(`/api/client/${encodeURIComponent(id)}`)).json(); } catch { $("stamp").textContent = "server not reachable"; return; }
+  if (d.error) { $("detail").innerHTML = `<p><a class="back" href="#/">← All clients</a></p><div class="empty">${esc(d.error)}</div>`; return; }
+  const a = d.intakeResolved || {}, c = d.client, t = d.tokens || {}, st = d.status;
+  $("stamp").textContent = `${d.month} · updated ${new Date().toTimeString().slice(0,5)}`;
+  const dark = (a.theme || t.theme) === "dark";
+  const colors = [["Primary", a.color_primary], ["Accent", a.color_accent],
+    ["Background", dark ? "#0E1210" : "#F7F8F4", "theme"], ["Text", dark ? "#F7F8F4" : "#17211C", "theme"]].filter(([, v]) => hex(v));
+  const img = (p) => p && /^(assets|brand)\/.+\.(png|jpe?g|webp|svg)$/i.test(p) ? `/file/${encodeURIComponent(c.id)}/${p.split("/").map(encodeURIComponent).join("/")}` : null;
+  const logo = img(a.logo_light);
+
+  const latest = new Map();
+  for (const s of d.stats) latest.set(`${s.job}|${s.platform}`, s);
+  const jobTitle = Object.fromEntries(d.jobs.map((j) => [j.id, j.title]));
+  const pays = d.billing?.payments || [];
+
+  $("detail").innerHTML = `
+    <p><a class="back" href="#/">← All clients</a></p>
+    <div class="head">${logo ? `<img class="logo" src="${logo}" alt="">` : ""}
+      <div><h1>${esc(c.name)}</h1><span class="tag">${esc(c.stage)}</span> <span class="mute">${esc(d.planLabel)} · profile ${d.completeness.pct}%</span></div></div>
+    <section class="kpis">${[
+      [`${st.reelsUsed}${st.reelsCap ? ` / ${st.reelsCap}` : ""}`, "reels delivered this month"],
+      [`${st.openJobs.length}`, `open jobs${d.jobs.some((j) => j.due && j.due < d.today && !["delivered","posted"].includes(j.status)) ? ' · <span class="bad">overdue</span>' : ""}`],
+      [c.plan?.tier === "own" ? "–" : rs(st.payments.paid), c.plan?.tier === "own" ? "own brand, no billing" : `paid of ${rs(st.payments.total)}`],
+      [d.medianViews === null ? "–" : Number(d.medianViews).toLocaleString("en-US"), "median views, last 5 posts"],
+    ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("")}</section>
+    <section class="grid">
+      ${card("Brand", (colors.length ? `<div class="sw">${colors.map(([n, v, src]) => `<div><i style="background:${v}"></i>${n}<br>${esc(v)}${src ? ` <span title="from the ${a.theme || "light"} theme">·</span>` : ""}</div>`).join("")}</div>` : "") +
+        dl([["Heading font", a.font_heading], ["Body font", a.font_body], ["Theme", a.theme], ["Logo", a.logo_placement],
+            ["Captions", [a.caption_style, a.caption_case, a.caption_language].filter(Boolean).join(" · ")], ["Motion", a.motion],
+            ["Music / SFX", [a.music_mood, a.sfx].filter(Boolean).join(" · ")], ["Sign-off", a.intro_outro]]))}
+      ${card("Business", dl([["Industry", c.industry || a.industry], ["What they do", a.what_they_do], ["Products", a.products],
+            ["Socials", a.social_links], ["Website", a.website], ["Platforms", a.platforms], ["Who posts", a.who_posts],
+            ["Approver", [a.approver, a.approver_contact].filter(Boolean).join(" · ")]]))}
+      ${card("Audience & voice", dl([["Audience", a.audience_who], ["Region", a.audience_region], ["Level", a.audience_level],
+            ["Language", a.language], ["Address", a.address_form], ["Tone", [a.tone, a.humour].filter(Boolean).join(" · ")],
+            ["Personality", a.personality_words], ["Say", a.words_use], ["Never say", a.words_avoid], ["Sign-off line", a.signature_lines]]))}
+      ${card("Content rules", dl([["CTA", [a.cta, a.cta_details].filter(Boolean).join(" · ")], ["Compliance", a.compliance],
+            ["Disclaimer", a.disclaimer_text], ["Off limits", a.topics_off], ["Formats / series", a.series], ["Best posts", a.best_posts],
+            ["Length", a.video_length], ["Do", a.visual_do], ["Don't", a.visual_dont]]))}
+      ${card("Plan & payments", dl([["Plan", d.planLabel], ["Reels / posts", c.plan?.tier ? `${c.plan.reels} reels · ${c.plan.posts} posts a month` : null],
+            ["Price", c.plan?.price ? `${rs(c.plan.price)}/month excl. TDS · ${st.paymentOption || ""}` : null], ["Started", c.plan?.startedAt],
+            ["Proposal", c.plan?.proposal]]) +
+        (pays.length ? table(["Payment", "Amount", "Status"], pays.map((p) => `<tr><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td><td class="${p.status === "paid" ? "ok" : ""}">${esc(p.status)}${p.paidAt ? ` <span class="mute">${esc(p.paidAt.slice(0,10))}</span>` : ""}</td></tr>`)) : `<div class="empty">No billing this month.</div>`))}
+      ${card("Their own skills", d.skills.length ? table(["Skill", "Use for"], d.skills.map((k) => `<tr><td>${esc(k.title)}</td><td class="mute">${esc(k.about.slice(0, 160))}${k.about.length > 160 ? "…" : ""}</td></tr>`)) : `<div class="empty">Nothing yet.</div>`)}
+      ${card("Jobs", table(["Job", "Status", "Due", "Publish", "Links"], d.jobs.map((j) =>
+        `<tr><td>${esc(j.title)} <span class="mute">${esc(j.id)}</span></td><td><span class="tag">${esc(j.status)}</span></td>
+         <td class="n ${j.due && j.due < d.today && !["delivered","posted"].includes(j.status) ? "bad" : ""}">${esc(j.due || "–")}</td><td class="n">${esc(j.publish || "–")}</td>
+         <td>${Object.entries(j.links || {}).filter(([, u]) => /^https?:\/\//.test(u)).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join(" · ") || "–"}</td></tr>`)), true)}
+      ${card("Post stats · latest check", table(["Job", "Platform", "Views", "Watch %", "Hold 2 s", "FYP %", "Follows", "Saves"], [...latest.values()].reverse().map((s) =>
+        `<tr><td>${esc(jobTitle[s.job] || s.job)}</td><td>${esc(s.platform)}</td>${["views","watchPct","hold2sPct","fypPct","follows","saves"].map((k) => `<td class="n">${s[k] ?? "–"}</td>`).join("")}</tr>`)), true)}
+      ${card("Recent activity", table(["When", "Who", "What"], d.log.map((e) =>
+        `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${esc(e.title)}${e.status ? ` <span class="tag">${esc(e.status)}</span>` : ""}</td></tr>`)))}
+      ${card("Profile gaps", d.completeness.missing.length ? list(d.completeness.missing.map((m) => `${m.label} (${m.section})`)) : `<div class="empty ok">Profile complete.</div>`)}
+    </section>`;
+}
+
+let timer;
+function route() {
+  const m = location.hash.match(/^#\/c\/([a-z0-9-]+)/);
+  $("overview").hidden = !!m; $("detail").hidden = !m;
+  const run = m ? () => loadClient(m[1]) : load;
+  clearInterval(timer); run(); timer = setInterval(run, 30000);
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
 </script>
 </body>
 </html>

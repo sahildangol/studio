@@ -1,0 +1,23 @@
+{
+  "id": "demo-reel-co",
+  "name": "Demo reel co",
+  "createdAt": "2026-12-04T02:40:36.049Z",
+  "updatedAt": "2026-12-04T02:40:57.071Z",
+  "stage": "active",
+  "plan": {
+    "track": "full",
+    "tier": "standard",
+    "reels": 8,
+    "price": 22000,
+    "payment": "half",
+    "startedAt": null
+  },
+  "industry": null,
+  "language": null,
+  "platforms": [],
+  "presenter": null,
+  "approver": null,
+  "approverContact": null,
+  "driveFolder": null,
+  "notes": ""
+}

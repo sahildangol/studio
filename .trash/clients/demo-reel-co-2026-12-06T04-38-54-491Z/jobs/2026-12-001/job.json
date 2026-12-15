@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-001",
+  "clientId": "demo-reel-co",
+  "title": "NEPSE weekly recap",
+  "createdAt": "2026-12-04T02:40:36.057Z",
+  "updatedAt": "2026-12-04T02:40:36.057Z",
+  "status": "idea",
+  "revisions": 0,
+  "minutes": 0,
+  "priority": false,
+  "deliveredAt": null,
+  "research": [],
+  "scripts": [],
+  "output": "jobs/2026-12-001/output/final.mp4",
+  "notes": ""
+}

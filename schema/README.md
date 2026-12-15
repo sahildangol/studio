@@ -17,6 +17,7 @@ Set with `./studio plan`. `reels/posts/price` come from `pricing.json` for basic
 them in and link the proposal. Prices are what we receive, excl. 15% TDS (client total = price / 0.85). Limits count
 reels: a video up to 90 s = 1 reel, up to 3 min = 2. `payment`: `full` = 100% upfront, `half` = 50% + 50% mid-month.
 `term`: `1m` trial (7 days' notice) or `3m` growth plan (price locked, +3 videos over the term).
+`own` = the studio's own brand (FinShark): permanent (`term: "ongoing"`), price 0, no billing, `reels` typed in (default 8).
 
 ## clients/<id>/intake.json — table `intake_answers`
 `{ "updatedAt": "...", "answers": { "<field id from schema/intake.json>": value } }`. Fields have `source`: ask / find / studio

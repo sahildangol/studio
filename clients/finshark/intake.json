@@ -1,6 +1,116 @@
 {
-  "updatedAt": "2026-12-15T10:17:04.289Z",
+  "updatedAt": "2026-12-15T15:37:47.759Z",
   "answers": {
-    "name": "FinShark"
+    "name": "FinShark",
+    "social_links": [
+      "TikTok @realfinshark",
+      "Instagram @realfinshark"
+    ],
+    "products": [
+      "Financial education reels: what this means for your money, named and dated, in under 60 seconds",
+      "FinShark as a brand of trust and authority, for brand deals with banks, insurers, AMCs, brokers and wallets"
+    ],
+    "industry": "Creator / educator",
+    "what_they_do": "Educational short videos on finance, fintech and Nepal and global macro and micro economics: IPO/FPO and right-share alerts, gold, dollar and NEPSE price days, company stories and how-tos (Demat, Meroshare). Goal: make Nepal financially literate and earn brand deals.",
+    "website": "NONE",
+    "regulator": "NONE",
+    "audience_who": "Normal, average people in Nepal who want to do something with their money and their life: mostly 25-34 (47%), 74% male, 89% in Nepal; followers abroad in UAE, Qatar, Korea, Malaysia and Saudi.",
+    "audience_level": "Some basics",
+    "language": "Romanized Nepali",
+    "address_form": "Tapai",
+    "audience_region": "Nepal (89%), plus diaspora in UAE, Qatar, Korea, Malaysia, Saudi",
+    "caption_language": "Same as spoken",
+    "personality_words": "Calm, confident, a friend who knows finance; honest caveats",
+    "tone": "Friendly expert",
+    "humour": "Light, occasional",
+    "words_use": [
+      "Simple words: ilaj, aama-buwa, khatara, thagi, form bharnus",
+      "English finance terms as people say them: EMI, SIP, OTP, CRN, BOID",
+      "anuman (estimate) for every prediction, with the past error stated"
+    ],
+    "words_avoid": [
+      "guaranteed",
+      "risk-free",
+      "best bank/company",
+      "buy/sell advice",
+      "upachar, abhibhavak, jokhim, dhokadhadi, nibedan dinus",
+      "Ep. N or series names (Paisa Files, Gold Files, NEPSE Files, Market File)"
+    ],
+    "signature_lines": "Video man pareko bhaye sathi haru lai, pariwar lai share pani gardinu hola, FinShark lai follow pani gardinu hola. Aaja ko lagi eti nai, dhanyabaad.",
+    "ref_love": [
+      "Every post above 40K named a company, price or rule with a date: IPO/FPO alerts, gold prediction, Demat how-to"
+    ],
+    "topics_off": [
+      "Buy/sell calls or price targets",
+      "Attacks on a named company",
+      "Fake or AI-made notices, prices or documents",
+      "Promised returns"
+    ],
+    "cta": "One share line naming who to send it to, one comment question, then the face sign-off: share + follow FinShark.",
+    "compliance": [
+      "No stock tips or buy/sell calls",
+      "No return promises",
+      "Disclaimer on every video"
+    ],
+    "series": [
+      "Alert",
+      "Price day",
+      "Company",
+      "How-to",
+      "Event explainer"
+    ],
+    "disclaimer_text": "Educational only, not investment advice.",
+    "cta_details": "Yo video tyo sathi lai pathaunus jasle… + a comment question",
+    "best_posts": [
+      "IPO/FPO alerts",
+      "Gold price prediction",
+      "Demat number how-to"
+    ],
+    "hashtags": "Searchable phrase in the caption (e.g. demat number kasari herne); no series names in hashtags",
+    "platforms": [
+      "TikTok",
+      "Instagram Reels",
+      "Facebook"
+    ],
+    "claims_signoff": "Every figure and date checked against the primary source (company notice, SEBON, NRB, NEPSE, FENEGOSIDA) on the day of recording and of posting; unconfirmed lines are cut.",
+    "logo_light": "assets/outro/avatar.png",
+    "color_primary": "#7df527",
+    "color_accent": "#f52e27",
+    "font_heading": "Poppins (Black for hook labels)",
+    "font_body": "Poppins",
+    "intro_outro": "assets/outro/signoff_share_follow.mp4",
+    "visual_do": [
+      "Frame 1: full lime (#7df527) hook card, 1-3 word label in large ink Poppins Black + the one number",
+      "Paper body #F7F8F4, ink #17211C, large saturated objects (ink, positive, negative, gold)",
+      "Captions black + green, 64 px, 4 words max a chunk; white pill on footage",
+      "Subject word white, rising from behind the head",
+      "Real notices, screenshots, screen recordings and licensed photos, labelled",
+      "Calm camera, soft paper wipes, something changes every 2-3 s"
+    ],
+    "visual_dont": [
+      "Pale, near-empty cards or abstract illustrations",
+      "Intro or title cards",
+      "Series names or Ep. N on screen, cover or hashtags",
+      "Gold/yellow captions",
+      "Text or bands on the face",
+      "Hard cuts, shaky or jumpy camera"
+    ],
+    "theme": "light",
+    "logo_placement": "end-card",
+    "caption_style": "karaoke",
+    "caption_case": "sentence",
+    "motion": "balanced",
+    "music_mood": "Calm / corporate",
+    "sfx": "Subtle",
+    "aspect_ratio": [
+      "9:16 vertical"
+    ],
+    "video_length": "60 to 90 s",
+    "export_format": "MP4 1080x1920, 30 fps",
+    "subtitle_file": "Burned in only",
+    "cover_frame": "Cover frame with title",
+    "who_posts": "We post",
+    "approver": "Sahil Dangol",
+    "approver_contact": "9762415667"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "month": "2026-12",
+  "package": "Full Service Standard",
+  "price": 22000,
+  "paymentOption": "50% at start + 50% mid-month",
+  "payments": [
+    {
+      "label": "At start 50%",
+      "amount": 11000,
+      "status": "pending",
+      "paidAt": null,
+      "method": ""
+    },
+    {
+      "label": "Mid-month 50%",
+      "amount": 11000,
+      "status": "pending",
+      "paidAt": null,
+      "method": ""
+    }
+  ],
+  "notes": ""
+}

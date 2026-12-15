@@ -13,3 +13,4 @@ for (const p of [22000, 13501]) assert.equal(splits(p).half.parts.reduce((t, x) 
 assert.deepEqual(normalizePlan({ tier: "premium", track: "full" }).price, 30500);
 assert.equal(normalizePlan({ tier: "custom", price: "40000", proposal: "x.pdf" }).price, 40000);
 assert.throws(() => normalizePlan({ tier: "gold" }));
+assert.deepEqual([normalizePlan({ tier: "own", price: 9000 }).price, normalizePlan({ tier: "own" }).term, normalizePlan({ tier: "own" }).reels], [0, "ongoing", 8]);

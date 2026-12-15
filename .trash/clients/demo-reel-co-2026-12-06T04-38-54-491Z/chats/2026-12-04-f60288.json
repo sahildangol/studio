@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-04-f60288",
+  "clientId": "demo-reel-co",
+  "jobId": "2026-12-001",
+  "kind": "research",
+  "title": "Research: NEPSE week",
+  "titleAuto": false,
+  "model": "sonnet",
+  "plan": false,
+  "sessionId": null,
+  "createdAt": "2026-12-04T02:40:57.086Z",
+  "updatedAt": "2026-12-04T02:40:57.086Z",
+  "costUsd": 0,
+  "turns": 0,
+  "seed": null
+}

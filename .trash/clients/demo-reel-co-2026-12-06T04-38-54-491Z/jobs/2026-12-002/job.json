@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-002",
+  "clientId": "demo-reel-co",
+  "title": "IPO basics explainer",
+  "createdAt": "2026-12-04T02:40:36.063Z",
+  "updatedAt": "2026-12-04T02:40:57.064Z",
+  "status": "client-approval",
+  "revisions": 0,
+  "minutes": 0,
+  "priority": true,
+  "deliveredAt": null,
+  "research": [],
+  "scripts": [],
+  "output": "jobs/2026-12-002/output/final.mp4",
+  "notes": ""
+}
