@@ -14,6 +14,7 @@ Inputs (all in clients/<client>/jobs/<job>/work/):
                fade = length of the final music fade (ends at footage + outro); defaults = old behaviour.
                level = phrase leveller (default on): evens takes recorded at different levels.
                voice_chain = "clean" for AI/studio voices (no denoise/exciter/de-esser).
+               voice_eq = extra ffmpeg filters after the voice chain (e.g. tame a bright/thin memo).
                gate = dB (e.g. -10) word-keyed pause gate on the voice: pulls room noise down between phrases.
                duck_ratio / duck_release_ms = lighter, smoother ducking under the voice (defaults: tokens 4 / 420).
                music_in = seconds into the track where the bed starts (line its lift up with the edit).
@@ -175,7 +176,7 @@ def main() -> int:
         spread = level_voice(load(vin), words, vin_lvl)
         vin = vin_lvl
         print(f"voice leveller: phrase gains {spread[0]:+.1f}…{spread[1]:+.1f} dB", flush=True)
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-filter_threads", THREADS, "-i", str(vin), "-vn", "-af", (VOICE_CHAIN_CLEAN if cfg.get("voice_chain") == "clean" else VOICE_CHAIN) + (f",apad=whole_dur={total}" if outro else ""),
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-filter_threads", THREADS, "-i", str(vin), "-vn", "-af", (VOICE_CHAIN_CLEAN if cfg.get("voice_chain") == "clean" else VOICE_CHAIN) + (f",{cfg['voice_eq']}" if cfg.get("voice_eq") else "") + (f",apad=whole_dur={total}" if outro else ""),
                     "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s16le", str(voice)], check=True)
 
     gate_db = float(cfg.get("gate", 0))

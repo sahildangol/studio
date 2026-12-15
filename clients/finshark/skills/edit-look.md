@@ -16,7 +16,13 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
 - **Subject word white**, one giant word rising from behind the head as it is spoken; never ink (it blended into the
   wall). No pill, lime band or other text on the face: captions carry the number.
 - **Calm camera:** smoothed tracking, subtle zoom pulses only on impactful words; never jumpy or shaky.
-- **Soft transitions:** paper wipes up over the hook, the outro grows out; no hard cuts.
+- **Soft transitions:** paper wipes up over the hook, the outro grows out; no hard cuts. Unhurried and sharp (Sahil,
+  15 Dec, "fast and blurry"): hook wipe `HOOK_OUT = 0.8` with head `out` ≈ 0.8 s after the last hook word; body scenes
+  crossfade 0.35 s (`Fade` in Video.tsx), no Dip; `FaceReveal dur={1.0} settle={0}` (no upscale); ≥ 1 s of memo after the
+  comment question before the sign-off.
+- **Visual first:** no label chips that repeat the captions ("Tapai", "Bank ma Rs 1,000", "Teti mai bechna paauchha",
+  "Form pugdaina"…). Keep numbers, names of real things (SEBON, logos), honesty labels (Udaharan) and ≤ 1 keyword per
+  scene; fill the gap with an object or number beat instead.
 - **Natural pauses:** keep the memo's own pauses (`work/voice.json` `"pauses": "keep"`); capping them to 0.55 s made 003
   feel rushed (Sahil, 15 Dec). Cut only retakes and dead air before the first word; ~0.5 s between the face hook and the memo.
 - **Voice clean-up:** light denoise (`"denoise_db": 24` in voice.json; 30 sounded processed on his quiet-room memos), no
@@ -42,8 +48,10 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
   FinShark follow tap on "follow", hearts on "dhanyabaad"; its SFX come from `outro.json` automatically. Never rebuild it.
 - **Sahil, 15 Dec 2026 (job 2026-12-002):**
   - Keep natural pauses: `voice.json` `"pauses": "keep"`; joins between kept takes leave ≈ 0.5 s (sentence) / 0.35 s (comma).
-  - Retakes: check every kept range with large-v3 in both `hi` and `en` passes; the native pass hides false starts
-    ("Bajar bhau… Bajar bhau"); the English pass shows them. Cut stalls > 0.8 s inside a line by hand in `vo_keep.json`.
+  - Retakes: before the first render, split the raw memo at every silence (silencedetect −40 dB, 0.18 s) and transcribe
+    each chunk on its own with large-v3 (`hi` + `en`). Whole-range passes merge repeats ("Hari dai le… Hari dai le aba"
+    read as one phrase). Any chunk that restarts the next one is a false start: cut it in `vo_keep.json`, never keep a
+    "stall" without checking what is said in it.
   - Named companies: their real logos (official site, upscaled into `work/public/`) as floating circular `LogoOrb`s
     (`engine/src/reusable/LogoOrb.tsx`) from frame 0 at chest height beside the face; glow on the spoken name, ✓ on the
     approval word, number chips + `RisingBlocks` on the stake word; at the wipe they fly into the first paper scene
