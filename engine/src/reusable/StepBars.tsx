@@ -15,9 +15,12 @@ export type StepBar = {
   dashed?: boolean;
   /** Colour for dashed outline + labels of a projected bar. */
   accent?: string;
+  /** Optional soft coloured shadow (e.g. colors.goldGlow) for the highlighted bar. */
+  glow?: string;
 };
 
-export const StepBars: React.FC<{ bars: StepBar[]; base: number; width?: number; axis?: [number, number] }> = ({ bars, base, width = 220, axis = [100, 980] }) => (
+/** `outline={false}` drops the ink outline for flat, vibrant fills (pass gradients as `color`). */
+export const StepBars: React.FC<{ bars: StepBar[]; base: number; width?: number; axis?: [number, number]; outline?: boolean }> = ({ bars, base, width = 220, axis = [100, 980], outline = true }) => (
   <>
     <div style={{ position: "absolute", left: axis[0], width: axis[1] - axis[0], top: base, height: 3, background: colors.ink, opacity: 0.25 }} />
     {bars.map((b) => {
@@ -31,8 +34,9 @@ export const StepBars: React.FC<{ bars: StepBar[]; base: number; width?: number;
               inset: 0,
               borderRadius: "22px 22px 6px 6px",
               background: b.dashed ? "transparent" : b.color,
-              border: b.dashed ? `5px dashed ${accent}` : `3px solid ${colors.ink}`,
+              border: b.dashed ? `5px dashed ${accent}` : outline ? `3px solid ${colors.ink}` : "none",
               boxSizing: "border-box",
+              boxShadow: b.glow ? `0 18px 44px ${b.glow}` : "none",
             }}
           />
           <div style={{ position: "absolute", top: -78, left: -20, right: -20, textAlign: "center", fontFamily: font, fontWeight: 900, fontSize: 38, color: accent, letterSpacing: -0.8 }}>{b.value}</div>

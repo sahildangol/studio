@@ -1,18 +1,29 @@
 node_modules/
 .DS_Store
 .venv/
+.venv-df/
+.venv-tts/
 __pycache__/
 *.pyc
 dist/
 .remotion/
-# client data stays local, never pushed
-clients/*/
-!clients/_template/
-# synced so the demo device has this client's notes and memory (chat logs stay local)
-!clients/online-securities/
-clients/online-securities/chats/
-engine/out/
-app/server/.chat-index.json
-app/server/.usage.json
 *.tsbuildinfo
-.trash/
+engine/out/
+# Client text data (briefs, scripts, jobs, billing, log) is pushed so the team's work reaches the dashboard.
+# Client media never goes to git: raw footage, renders and working files stay local (Drive later).
+# (The engine's own music/SFX library in engine/assets is tracked.)
+clients/*/jobs/*/input/*
+!clients/*/jobs/*/input/*.md
+clients/*/jobs/*/work/
+clients/*/jobs/*/output/
+clients/**/*.mp4
+clients/**/*.mov
+clients/**/*.m4a
+clients/**/*.wav
+clients/**/*.mp3
+clients/**/*.aac
+# ...except a client's reusable brand assets (e.g. the face sign-off clip every reel ends on)
+!clients/*/assets/**
+clients/*/.answers.json
+# API keys (ElevenLabs etc.)
+.env

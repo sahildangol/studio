@@ -3,13 +3,19 @@
 
 Inputs (all in clients/<client>/jobs/<job>/work/):
   words.json   real word onsets from scripts/align.py (used for vacuums)
-  sfx.json     [{"t": 12.4, "type": "pop", "cause": "badge appears", "db": 0, "pan": 0}, …]
+  sfx.json     [{"t": 12.4, "type": "pop", "cause": "badge appears", "db": 0, "pan": 0}, …]; a cue may instead
+               anchor to a spoken word: {"word": "^book", "after": 27, "dt": -0.05, …} → t = onset + dt,
+               re-resolved on every mix (written back as "t"), so re-cut voice never needs re-timing
+               optional "dur" (s) + "fadeout" (s, default 0.25) trim a cue, e.g. an ambience bed that stops on cue
                types are listed in assets/audio/sfx/README.md
   audio.json   optional {"music": "thinking_music.mp3", "vacuums": [37.6, 121.5],
                "keys": [[t, gain], …], "boost": 1.0, "level": true,
                "outro": 0, "fade": 1.2}  outro = seconds of tail after the footage (voice padded with silence),
                fade = length of the final music fade (ends at footage + outro); defaults = old behaviour.
                level = phrase leveller (default on): evens takes recorded at different levels.
+               voice_chain = "clean" for AI/studio voices (no denoise/exciter/de-esser).
+               gate = dB (e.g. -10) word-keyed pause gate on the voice: pulls room noise down between phrases.
+               music_in = seconds into the track where the bed starts (line its lift up with the edit).
                vacuums = real times of reveal words; the bed drops to near-silence in the
                measured pause before each one and punches back on the word.
 Output: work/mix.wav at the token loudness. Voice chain: highpass, de-click, gentle
@@ -45,6 +51,11 @@ VOICE_CHAIN = (
     "acompressor=threshold=-26dB:ratio=4:attack=4:release=110:makeup=5dB:knee=4,"
     "acompressor=threshold=-14dB:ratio=2:attack=20:release=250:makeup=1dB:knee=6,alimiter=limit=0.89:level=false"
 )
+# AI/studio voice: no denoise/exciter/de-esser (those are tuned for phone recordings and make TTS sound processed).
+VOICE_CHAIN_CLEAN = (
+    "highpass=f=70,equalizer=f=250:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.0:g=1.2,"
+    "acompressor=threshold=-20dB:ratio=2.2:attack=10:release=180:makeup=2dB:knee=6,alimiter=limit=0.89:level=false"
+)
 # type → (file, peak dBFS pre-master). Voice peaks ≈ −1 dBFS pre-master.
 SFX = {
     "whoosh": ("whoosh_smooth.wav", -21.5), "pop": ("pop_clean.wav", -23.5), "chime": ("chime_accent.wav", -21.5),
@@ -53,6 +64,16 @@ SFX = {
     "sub": ("camera_sub_punch.wav", -16.5), "tap": ("button_tap.wav", -21.5), "snap": ("snap.wav", -23.5),
     "glitch": ("glitch_cut.wav", -23), "gate": ("gate_lock.wav", -22), "counter": ("counter_ticks_1s.wav", -25),
     "counter_long": ("counter_ticks_1_6s.wav", -25), "sting": ("brand_sting.wav", -14), "series_sting": ("intro_series_sting.wav", -10.5),
+    "heartbeat": ("heartbeat.wav", -19), "crack": ("crack.wav", -22),
+    "scan_sweep": ("scan_sweep.wav", -24), "dive_whoosh": ("dive_whoosh.wav", -19), "flow_bed": ("flow_bed.wav", -27),
+    "monitor_beep": ("monitor_beep.wav", -30), "flatline": ("flatline.wav", -31), "balloon_hiss": ("balloon_hiss.wav", -26),
+    "stent_click": ("stent_click.wav", -25), "sticky_tick": ("sticky_tick.wav", -29), "flow_rush": ("flow_rush.wav", -23),
+    "clot_thud": ("clot_thud.wav", -20), "dial_102": ("dial_102.wav", -28), "end_chime": ("end_chime.wav", -24),
+    # playful explainer pack (scripts/generators/make_sfx_pack.py)
+    "coin": ("coin.wav", -25), "coins": ("coins.wav", -24), "page_flip": ("page_flip.wav", -25), "notify": ("notify.wav", -22),
+    "cash": ("cash.wav", -21.5), "latch": ("latch.wav", -22), "bubble": ("bubble.wav", -25), "soft_pop": ("soft_pop.wav", -23.5),
+    "toggle": ("toggle.wav", -24), "sparkle": ("sparkle.wav", -25), "flutter": ("flutter.wav", -24), "nope": ("nope.wav", -24),
+    "swish": ("swish.wav", -25),
 }
 
 
@@ -106,6 +127,24 @@ def loud(path: Path) -> dict:
     return json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S).group(0))
 
 
+def onset(words: list, pattern, after: float = 0.0) -> float:
+    """Start of the first word matching regex `pattern` (case-insensitive) at or after `after` s."""
+    rx = re.compile(pattern, re.I)
+    for w in words:
+        if w["start"] >= after - 0.01 and rx.search(w["text"]):
+            return float(w["start"])
+    raise SystemExit(f"mix: no word matches {pattern!r} after {after} s")
+
+
+def anchor(words: list, c: dict) -> dict:
+    """Word-anchored cue → absolute t (keeps the anchor for the next re-cut)."""
+    if "word" not in c:
+        return c
+    after = c.get("after", 0)
+    after = onset(words, after) if isinstance(after, str) else float(after)
+    return {**c, "t": round(onset(words, c["word"], after) + float(c.get("dt", 0)), 3)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--client", required=True)
@@ -132,19 +171,55 @@ def main() -> int:
         spread = level_voice(load(vin), words, vin_lvl)
         vin = vin_lvl
         print(f"voice leveller: phrase gains {spread[0]:+.1f}…{spread[1]:+.1f} dB", flush=True)
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-filter_threads", THREADS, "-i", str(vin), "-vn", "-af", VOICE_CHAIN + (f",apad=whole_dur={total}" if outro else ""),
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-filter_threads", THREADS, "-i", str(vin), "-vn", "-af", (VOICE_CHAIN_CLEAN if cfg.get("voice_chain") == "clean" else VOICE_CHAIN) + (f",apad=whole_dur={total}" if outro else ""),
                     "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s16le", str(voice)], check=True)
+
+    gate_db = float(cfg.get("gate", 0))
+    if words and gate_db < 0:  # word-keyed pause gate: phone VO room noise / hiss pulled down between phrases
+        v = load(voice)
+        t = np.arange(len(v)) / SR
+        env = np.full(len(v), 10 ** (gate_db / 20), dtype=np.float32)
+        spans: list[list[float]] = []
+        for w in words:
+            a, b = w["start"] - 0.10, w["end"] + 0.18
+            if spans and a - spans[-1][1] < 0.35:
+                spans[-1][1] = max(spans[-1][1], b)
+            else:
+                spans.append([a, b])
+        for a, b in spans:
+            env[(t >= a) & (t <= b)] = 1.0
+        k = int(0.06 * SR)
+        env = np.convolve(env, np.ones(k, dtype=np.float32) / k, mode="same")
+        save(voice, v * env[:, None])
+        print(f"pause gate: {gate_db:.0f} dB between {len(spans)} phrases", flush=True)
 
     # SFX bed
     bed = np.zeros((n, 2), dtype=np.float32)
     cache: dict[str, np.ndarray] = {}
     cues = json.loads((work / "sfx.json").read_text()) if (work / "sfx.json").exists() else []
+    if any("word" in c for c in cues):  # resolve word anchors and write the times back (QC reads "t")
+        cues = sorted((anchor(words, c) for c in cues), key=lambda c: c["t"])
+        (work / "sfx.json").write_text(json.dumps(cues, indent=0, ensure_ascii=False))
+    # vacuum = "regex" or ["regex", after_s]: just before that spoken word
+    cfg["vacuums"] = [onset(words, v) - 0.1 if isinstance(v, str) else onset(words, v[0], v[1]) - 0.1 if isinstance(v, list) else v for v in cfg.get("vacuums", [])]
+    vcfg = json.loads((work / "voice.json").read_text()) if (work / "voice.json").exists() else {}
+    man = json.loads((work / "manifest.json").read_text()) if (work / "manifest.json").exists() else {}
+    if vcfg.get("tail") == "signoff" and man.get("black"):  # shared animated outro: its SFX ride along (assets/outro/outro.json)
+        so = json.loads((p.parents[1] / "assets/outro/outro.json").read_text())["signoff"]  # the client's sign-off
+        start = man["black"][-1][1]
+        cues = [c for c in cues if c["t"] < start] + [{**c, "t": round(start + c["t"] - so["in"], 3)} for c in so.get("sfx", [])]
     for c in cues:
         f, peak = SFX[c["type"]]
         if f not in cache:
             x = load(SFX_DIR / f)
             cache[f] = x / (np.max(np.abs(x)) or 1)
         clip = cache[f] * 10 ** ((peak + c.get("db", 0)) / 20)
+        if c.get("dur"):  # trim to dur seconds with a short fade-out (e.g. ambience that stops on a visible event)
+            k, fo = int(float(c["dur"]) * SR), int(float(c.get("fadeout", 0.25)) * SR)
+            clip = clip[:k].copy()
+            fo = min(fo, len(clip))
+            if fo:
+                clip[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)[:, None]
         pan = float(c.get("pan", 0))
         clip = clip * np.array([np.sqrt((1 - pan) / 2), np.sqrt((1 + pan) / 2)]) * np.sqrt(2)
         s = int(c["t"] * SR)
@@ -158,6 +233,7 @@ def main() -> int:
     mono = music.mean(axis=1)
     loudi = np.where(np.abs(mono) > 10 ** (-45 / 20))[0]
     music = music[max(0, loudi[0] - int(0.05 * SR)): loudi[-1]]
+    music = music[int(float(cfg.get("music_in", 0)) * SR):]  # start the bed this far into the track (align its lift to the edit)
     music = np.tile(music, (int(np.ceil(n / len(music))), 1))[:n]
     win = int(1.2 * SR)
     energy = np.convolve((music ** 2).mean(axis=1), np.ones(win, dtype=np.float32) / win, mode="same")

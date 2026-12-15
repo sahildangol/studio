@@ -1,0 +1,2 @@
+# Two people appending at once: keep both lines instead of a conflict.
+clients/*/log.jsonl merge=union

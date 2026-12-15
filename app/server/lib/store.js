@@ -1,6 +1,8 @@
 // File-backed data store. Every record is a JSON/markdown file shaped like a future DB row (schema/README.md).
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -52,14 +54,23 @@ export function clientDir(id) {
 }
 export const slugify = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "client";
 
-// Safe path inside a client folder, limited to the given top folders.
-export function clientPath(id, rel, tops = ["brand/", "assets/"]) {
-  const dir = clientDir(id);
-  const norm = path.posix.normalize(String(rel || "").replace(/\\/g, "/"));
-  if (norm.startsWith("/") || norm.includes("..") || !tops.some((t) => norm.startsWith(t)))
-    throw new HttpError(400, `path must start with ${tops.join(" or ")}`);
-  return { abs: path.join(dir, norm), rel: norm };
+// ---------- plans ----------
+// tier: basic|standard|premium (prices from pricing.json) or custom (price/reels/posts typed in, `proposal` = link or
+// path to the custom proposal PDF). term: 1m trial | 3m growth plan. Old v2 fields (track) are dropped.
+export const TIERS = ["basic", "standard", "premium", "custom"];
+const EMPTY_PLAN = { tier: null, term: "1m", reels: 0, posts: 0, price: 0, payment: "half", startedAt: null, proposal: null };
+export function normalizePlan(plan) {
+  const { track: _t, videos: _v, minutes: _m, ...p } = { ...EMPTY_PLAN, ...plan };
+  if (p.tier && !TIERS.includes(p.tier)) throw new HttpError(400, `tier must be one of ${TIERS.join(", ")}`);
+  const pk = PRICING().packages[p.tier];
+  if (pk) Object.assign(p, { reels: pk.reels, posts: pk.posts, price: pk.price });
+  for (const k of ["reels", "posts", "price"]) p[k] = Math.max(0, Math.round(Number(p[k]) || 0));
+  if (!["full", "half"].includes(p.payment)) p.payment = "half";
+  if (!["1m", "3m"].includes(p.term)) p.term = "1m";
+  return p;
 }
+export const planLabel = (plan = {}) => !plan.tier ? "no plan"
+  : `${plan.tier[0].toUpperCase()}${plan.tier.slice(1)}${plan.term === "3m" ? " · 3-month" : ""}`;
 
 // ---------- clients ----------
 export function listClients() {
@@ -78,32 +89,19 @@ export function createClient(name) {
   let id = slugify(name), n = 2;
   while (fs.existsSync(path.join(CLIENTS, id))) id = `${slugify(name)}-${n++}`;
   const dir = path.join(CLIENTS, id);
-  for (const sub of ["brand", "assets", "jobs", "research", "scripts", "chats", "billing"])
+  for (const sub of ["brand", "assets", "jobs", "research", "scripts", "billing"])
     fs.mkdirSync(path.join(dir, sub), { recursive: true });
   const t = now();
   writeJSON(path.join(dir, "client.json"), {
     id, name: String(name).trim(), createdAt: t, updatedAt: t, stage: "lead",
-    plan: { track: null, tier: null, reels: 0, price: 0, payment: "half", startedAt: null },
+    plan: { ...EMPTY_PLAN },
     industry: null, language: null, platforms: [], presenter: null, approver: null, approverContact: null,
     driveFolder: null, notes: "",
   });
   writeJSON(path.join(dir, "intake.json"), { updatedAt: t, answers: { name: String(name).trim() } });
-  writeJSON(path.join(dir, "index.json"), { entries: [] });
   regenerate(id);
+  appendLog(id, { title: "Client created", path: "client.json" });
   return clientDetail(id);
-}
-
-// Soft delete: the whole client folder moves to .trash/clients/<id>-<stamp> (client data isn't in git, so keep a way back).
-export const TRASH = path.join(STUDIO, ".trash", "clients");
-export function deleteClient(id, confirmName, beforeMove = () => {}) {
-  const dir = clientDir(id);
-  const c = readJSON(path.join(dir, "client.json"));
-  if (String(confirmName || "").trim() !== String(c.name).trim()) throw new HttpError(400, "type the client's name exactly to delete");
-  beforeMove();
-  fs.mkdirSync(TRASH, { recursive: true });
-  const to = path.join(TRASH, `${id}-${now().replace(/[:.]/g, "-")}`);
-  fs.renameSync(dir, to);
-  return { ok: true, id, trashedTo: path.relative(STUDIO, to) };
 }
 
 export function clientDetail(id) {
@@ -130,14 +128,7 @@ export function patchClient(id, patch) {
   const file = path.join(clientDir(id), "client.json");
   const c = readJSON(file);
   const { id: _i, createdAt: _c, ...rest } = patch || {};
-  if (rest.plan) {
-    const plan = { ...c.plan, ...rest.plan };
-    const pk = PRICING().packages[plan.tier];
-    if (pk && (plan.track === "edit" || plan.track === "full")) { plan.reels = pk.reels; plan.price = pk[plan.track]; }
-    if (!["full", "half"].includes(plan.payment)) plan.payment = "half";
-    delete plan.videos; delete plan.minutes;
-    rest.plan = plan;
-  }
+  if (rest.plan) rest.plan = normalizePlan({ ...c.plan, ...rest.plan });
   Object.assign(c, rest, { updatedAt: now() });
   writeJSON(file, c);
   regenerate(id);
@@ -210,7 +201,7 @@ export function regenerate(id) {
   writeText(path.join(dir, "brand.md"), head("brand rules") + (section(schema, a, "brand") + "\n" + section(schema, a, "tokens")).trim() + "\n");
   writeText(path.join(dir, "voice.md"), head("voice") + section(schema, a, "voice").trim() + "\n");
   writeText(path.join(dir, "system.md"), head("standing instructions") +
-    `You produce short-form video content for **${name}**, speaking as their brand (never as Sahil or The Gold Files).\n` +
+    `You produce short-form video content for **${name}**, speaking as their brand (never as the studio or another client).\n` +
     `Follow voice.md for language and tone and brand.md for visuals. Never invent figures, sources, logos or licence details.\n` +
     `Respect every compliance rule and off-limits topic below; list claims that need the client's sign-off.\n\n` +
     section(schema, a, "system").trim() + "\n");
@@ -233,24 +224,28 @@ export function regenerate(id) {
 }
 
 // ---------- jobs ----------
-export const JOB_STATUSES = ["idea", "research", "script", "client-approval", "footage", "editing", "revision", "delivered"];
+export const JOB_STATUSES = ["idea", "research", "script", "client-approval", "footage", "editing", "revision", "delivered", "posted"];
+const DONE = new Set(["delivered", "posted"]); // both count against the plan; posted = live on the platforms
 export function listJobs(id) {
   const d = path.join(clientDir(id), "jobs");
   if (!fs.existsSync(d)) return [];
   return fs.readdirSync(d).map((j) => readJSON(path.join(d, j, "job.json"), null)).filter(Boolean)
     .sort((x, y) => y.createdAt.localeCompare(x.createdAt));
 }
-export function createJob(id, { title, priority } = {}) {
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export function createJob(id, { title, priority, due = null, publish = null } = {}) {
   if (!title) throw new HttpError(400, "title required");
+  for (const d of [due, publish]) if (d && !DATE_RE.test(d)) throw new HttpError(400, "dates must be YYYY-MM-DD");
   const d = path.join(clientDir(id), "jobs");
   const m = month(), taken = fs.existsSync(d) ? fs.readdirSync(d).filter((j) => j.startsWith(m)).length : 0;
   let n = taken + 1, jobId;
   do jobId = `${m}-${String(n++).padStart(3, "0")}`; while (fs.existsSync(path.join(d, jobId)));
   const t = now();
   const job = { id: jobId, clientId: id, title, createdAt: t, updatedAt: t, status: "idea", revisions: 0, minutes: 0,
-    priority: !!priority, deliveredAt: null, research: [], scripts: [], output: `jobs/${jobId}/output/final.mp4`, notes: "" };
+    priority: !!priority, due, publish, deliveredAt: null, output: null, notes: "" };
   for (const sub of ["input", "work", "output"]) fs.mkdirSync(path.join(d, jobId, sub), { recursive: true });
   writeJSON(path.join(d, jobId, "job.json"), job);
+  appendLog(id, { job: jobId, title, status: "idea", path: `jobs/${jobId}/job.json` });
   status(id);
   return job;
 }
@@ -259,34 +254,39 @@ export function patchJob(id, jobId, patch) {
   const job = readJSON(file, null);
   if (!job) throw new HttpError(404, "no such job");
   const { id: _i, clientId: _c, createdAt: _t, ...rest } = patch || {};
-  if (rest.status && !JOB_STATUSES.includes(rest.status)) throw new HttpError(400, "bad status");
-  if (rest.status === "delivered" && job.status !== "delivered") {
-    rest.deliveredAt = now();
-    appendIndex(id, { type: "delivery", id: job.id, jobId: job.id, title: job.title, path: job.output });
-  }
-  if (rest.status && rest.status !== "delivered") rest.deliveredAt = null;
+  if (rest.status && !JOB_STATUSES.includes(rest.status)) throw new HttpError(400, `status must be one of ${JOB_STATUSES.join(", ")}`);
+  for (const k of ["due", "publish"]) if (rest[k] && !DATE_RE.test(rest[k])) throw new HttpError(400, "dates must be YYYY-MM-DD");
+  if (DONE.has(rest.status) && !job.deliveredAt) rest.deliveredAt = now();
+  if (rest.status && !DONE.has(rest.status)) rest.deliveredAt = null;
+  const changed = rest.status && rest.status !== job.status;
   Object.assign(job, rest, { updatedAt: now() });
   writeJSON(file, job);
+  if (changed) appendLog(id, { job: job.id, title: job.title, status: job.status, path: `jobs/${job.id}/job.json` });
   status(id);
   return job;
 }
 
 // ---------- billing ----------
+/** The month's billing from the plan (not saved). */
+function planBilling(c, m) {
+  const p = PRICING(), price = c.plan?.price || 0;
+  const opt = p.payment[c.plan?.payment] || p.payment.half;
+  const payments = price ? opt.split.map((s, i, a) => ({ label: `${s.label} ${s.pct}%`,
+    amount: i === a.length - 1 ? price - a.slice(0, -1).reduce((t, x) => t + Math.round((price * x.pct) / 100), 0) : Math.round((price * s.pct) / 100),
+    status: "pending", paidAt: null, method: "" })) : [];
+  return { month: m, package: planLabel(c.plan), price, paymentOption: opt.label, payments, notes: "" };
+}
+/** Saved billing for the month; active clients without a file get the plan's billing (shown, not saved). */
+function monthBilling(dir, c, m) {
+  return readJSON(path.join(dir, "billing", `${m}.json`), null) || (c.stage === "active" && c.plan?.price ? planBilling(c, m) : null);
+}
 export function getBilling(id, m) {
   if (!/^\d{4}-\d{2}$/.test(m)) throw new HttpError(400, "month must be YYYY-MM");
   const file = path.join(clientDir(id), "billing", `${m}.json`);
   const b = readJSON(file, null);
   if (b) return b;
-  const c = readJSON(path.join(clientDir(id), "client.json"));
-  const p = PRICING(), price = c.plan?.price || 0;
-  const opt = p.payment[c.plan?.payment] || p.payment.half;
-  const tier = c.plan?.tier ? c.plan.tier[0].toUpperCase() + c.plan.tier.slice(1) : "";
-  const label = [c.plan?.track === "full" ? "Full Service" : c.plan?.track === "edit" ? "Pro Edit" : "", tier].join(" ").trim();
-  const payments = price ? opt.split.map((s, i, a) => ({ label: `${s.label} ${s.pct}%`,
-    amount: i === a.length - 1 ? price - a.slice(0, -1).reduce((t, x) => t + Math.round((price * x.pct) / 100), 0) : Math.round((price * s.pct) / 100),
-    status: "pending", paidAt: null, method: "" })) : [];
-  const created = { month: m, package: label, price, paymentOption: opt.label, payments, notes: "" };
-  if (price) { writeJSON(file, created); status(id); }
+  const created = planBilling(readJSON(path.join(clientDir(id), "client.json")), m);
+  if (created.price) { writeJSON(file, created); status(id); }
   return created;
 }
 export function putBilling(id, m, body) {
@@ -297,19 +297,74 @@ export function putBilling(id, m, body) {
   status(id);
   return b;
 }
-
-// ---------- memory index ----------
-export function appendIndex(id, entry) {
-  const file = path.join(clientDir(id), "index.json");
-  const idx = readForUpdate(file, { entries: [] });
-  idx.entries.push({ at: now(), ...entry });
-  writeJSON(file, idx);
+/** Mark the first pending payment of a month paid (or the one whose label starts with `label`). */
+export function markPaid(id, m, { label, method = "", amount } = {}) {
+  const b = getBilling(id, m);
+  if (!b.payments.length) throw new HttpError(400, `no payments for ${m}: set the client's plan price first`);
+  const x = b.payments.find((p) => p.status !== "paid" && (!label || p.label.toLowerCase().startsWith(label.toLowerCase())));
+  if (!x) throw new HttpError(400, `nothing pending${label ? ` matching "${label}"` : ""} in ${m}`);
+  if (amount !== undefined) x.amount = Math.round(Number(amount));
+  Object.assign(x, { status: "paid", paidAt: now(), method });
+  putBilling(id, m, b);
+  appendLog(id, { title: `Paid: ${x.label} Rs ${x.amount}${method ? ` (${method})` : ""}`, path: `billing/${m}.json` });
+  return b;
 }
-export function updateIndex(id, entryId, patch) {
-  const file = path.join(clientDir(id), "index.json");
-  const idx = readForUpdate(file, { entries: [] });
-  const e = idx.entries.find((x) => x.id === entryId);
-  if (e) { Object.assign(e, patch); writeJSON(file, idx); }
+
+// ---------- activity log ----------
+// clients/<id>/log.jsonl: one line per substantial change {at, who, title, path, job?, status?}. Written by the
+// studio command and by the log hook (.claude/hooks/log.mjs), never by the model, so it costs no tokens.
+export const who = () => process.env.STUDIO_USER || gitUser() || os.userInfo().username;
+let _gitUser;
+function gitUser() {
+  if (_gitUser === undefined) {
+    try { _gitUser = execFileSync("git", ["config", "user.name"], { cwd: STUDIO, encoding: "utf8" }).trim() || null; }
+    catch { _gitUser = null; }
+  }
+  return _gitUser;
+}
+export function readLog(id, n = Infinity) {
+  const file = path.join(CLIENTS, id, "log.jsonl");
+  if (!fs.existsSync(file)) return [];
+  const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean);
+  return lines.slice(-Math.min(n, lines.length)).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+}
+/** Append unless the same path+status was already logged today (repeat edits of one file are one event). */
+export function appendLog(id, entry) {
+  const e = { at: now(), who: who(), ...entry };
+  const day = e.at.slice(0, 10);
+  if (readLog(id, 50).some((x) => x.at.slice(0, 10) === day && x.path === e.path && (x.status || null) === (e.status || null) && x.title === e.title)) return false;
+  fs.appendFileSync(path.join(CLIENTS, id, "log.jsonl"), JSON.stringify(e) + "\n");
+  return true;
+}
+
+// ---------- post stats ----------
+// clients/<id>/stats.jsonl: one line per check of one post {at, job, platform, views, watchPct, hold2sPct, fypPct, follows, saves}.
+export const STAT_FIELDS = ["views", "watchPct", "hold2sPct", "fypPct", "follows", "saves"];
+export function addStat(id, job, platform, values) {
+  const dir = clientDir(id);
+  if (!fs.existsSync(path.join(dir, "jobs", path.basename(job), "job.json"))) throw new HttpError(404, `no job ${job}`);
+  if (!/^[a-z]+$/.test(platform || "")) throw new HttpError(400, "platform: tiktok, instagram, facebook, youtube");
+  const row = { at: now(), job, platform };
+  for (const k of STAT_FIELDS) if (values[k] !== undefined) {
+    const n = Number(values[k]);
+    if (!Number.isFinite(n) || n < 0) throw new HttpError(400, `${k} must be a number`);
+    row[k] = n;
+  }
+  fs.appendFileSync(path.join(dir, "stats.jsonl"), JSON.stringify(row) + "\n");
+  return row;
+}
+export function readStats(id) {
+  const file = path.join(CLIENTS, id, "stats.jsonl");
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : [];
+}
+/** Median of the latest view count of the client's last 5 measured posts (any platform, summed per job). */
+export function medianViews(id) {
+  const latest = new Map();
+  for (const s of readStats(id)) if (s.views !== undefined) latest.set(`${s.job}|${s.platform}`, s);
+  const perJob = new Map();
+  for (const s of latest.values()) perJob.set(s.job, (perJob.get(s.job) || 0) + s.views);
+  const v = [...perJob.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5).map(([, n]) => n).sort((a, b) => a - b);
+  return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2)) : null;
 }
 
 // ---------- status block ----------
@@ -318,106 +373,65 @@ export function status(id) {
   const c = readJSON(path.join(dir, "client.json"));
   const m = month();
   const jobs = fs.existsSync(path.join(dir, "jobs")) ? listJobs(id) : [];
-  const done = jobs.filter((j) => j.status === "delivered" && j.deliveredAt && j.deliveredAt.slice(0, 7) === m);
+  const done = jobs.filter((j) => DONE.has(j.status) && j.deliveredAt && j.deliveredAt.slice(0, 7) === m);
   const P = PRICING();
   const videosUsed = done.length;
   const reelsUsed = done.reduce((s, j) => s + unitsOf(j.minutes, P), 0);
-  const bfile = path.join(dir, "billing", `${m}.json`);
-  const b = readJSON(bfile, null);
+  const b = monthBilling(dir, c, m);
   const pays = b?.payments || [];
   const paid = pays.filter((p) => p.status === "paid").reduce((s, p) => s + p.amount, 0);
   const total = b?.price || c.plan?.price || 0;
-  const openJobs = jobs.filter((j) => j.status !== "delivered").map((j) => ({ id: j.id, title: j.title, status: j.status }));
-  const idx = readJSON(path.join(dir, "index.json"), { entries: [] }).entries;
-  const last = idx.slice(-5).reverse();
+  const openJobs = jobs.filter((j) => !DONE.has(j.status)).map((j) => ({ id: j.id, title: j.title, status: j.status, due: j.due || null, publish: j.publish || null }));
+  const last = readLog(id, 5).reverse();
   const plan = c.plan || {};
-  const planLabel = plan.tier ? `${plan.track === "full" ? "Full" : plan.track === "edit" ? "Pro" : ""} ${plan.tier[0].toUpperCase()}${plan.tier.slice(1)}`.trim() : "no plan";
+  const label = planLabel(plan);
   const payText = !pays.length ? "no billing this month"
     : pays.map((p) => `${p.label.replace(/\s*\d+%$/, "")} ${p.status === "paid" ? "paid" : "due"}`).join(", ");
-  const lastTitle = idx.filter((e) => e.type !== "chat").slice(-1)[0]?.title;
-  const parts = [c.name, `${c.stage}`, planLabel,
-    plan.reels ? `${reelsUsed} of ${plan.reels} reels used` : `${reelsUsed} reels this month`, payText,
+  const parts = [c.name, c.stage, label,
+    plan.reels ? `${reelsUsed} of ${plan.reels} reels delivered` : `${reelsUsed} reels delivered this month`, payText,
     `${openJobs.length} open job${openJobs.length === 1 ? "" : "s"}${openJobs.length ? ` (${openJobs.map((j) => j.status).join(", ")})` : ""}`,
-    lastTitle ? `last: "${lastTitle}"` : null].filter(Boolean);
+    last[0] ? `last: "${last[0].title}"` : null].filter(Boolean);
   const reelsCap = plan.reels || 0;
   const s = { line: parts.join(" · "), month: m, reelsUsed, reelsCap, reelsLeft: Math.max(0, reelsCap - reelsUsed), videosUsed,
     paymentOption: P.payment[plan.payment]?.label || null,
     payments: { paid, pending: Math.max(0, total - paid), total, items: pays.map((x) => ({ label: x.label, amount: x.amount, status: x.status, paidAt: x.paidAt })) },
     openJobs, last, completeness: completeness(id).pct };
-  writeText(path.join(dir, "status.md"), `# Status (${m}, refreshed ${now()})\n\n${s.line}\n\n` +
-    `- Plan: ${planLabel}${plan.price ? `, Rs ${plan.price}/month, ${s.paymentOption}` : ""}\n- Used this month: ${reelsUsed}${reelsCap ? ` of ${reelsCap}` : ""} reels (${videosUsed} videos; up to 90 s = 1 reel, up to 3 min = 2)\n` +
+  writeText(path.join(dir, "status.md"), `<!-- generated by the studio command; don't edit -->\n# Status (${m})\n\n${s.line}\n\n` +
+    `- Plan: ${label}${plan.price ? `, Rs ${plan.price}/month excl. TDS, ${s.paymentOption}` : ""}${plan.proposal ? ` (proposal: ${plan.proposal})` : ""}\n` +
+    `- Delivered this month: ${reelsUsed}${reelsCap ? ` of ${reelsCap}` : ""} reels${plan.posts ? `, ${plan.posts} posts in plan` : ""} (up to 90 s = 1 reel, up to 3 min = 2)\n` +
     `- Payments: Rs ${paid} paid of Rs ${total}${pays.length ? ` (${payText})` : ""}\n` +
-    `- Open jobs:\n${openJobs.map((j) => `  - ${j.id} ${j.title} [${j.status}]`).join("\n") || "  - none"}\n`);
+    `- Open jobs:\n${openJobs.map((j) => `  - ${j.id} ${j.title} [${j.status}]${j.due ? ` due ${j.due}` : ""}`).join("\n") || "  - none"}\n`);
   return s;
 }
 
-// ---------- documents ----------
-const GENERATED = ["summary.md", "status.md", "voice.md", "brand.md", "system.md"];
-const NOTES = "notes.md"; // hand-written running notes, editable, synced with the client folder
-const NOTES_TEMPLATE = "# Notes\n\n<!-- Add anything extra here, newest first: date — what was said / decided / to do. -->\n";
-function frontMatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (!m) return { meta: {}, body: text };
-  const meta = {};
-  for (const line of m[1].split("\n")) { const i = line.indexOf(":"); if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, ""); }
-  return { meta, body: text.slice(m[0].length) };
-}
-export function listDocs(id) {
-  const dir = clientDir(id);
-  const docs = (sub) => {
-    const d = path.join(dir, sub);
-    return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".md")).map((f) => {
-      const text = fs.readFileSync(path.join(d, f), "utf8"), { meta, body } = frontMatter(text);
-      return { path: `${sub}/${f}`, title: meta.title || body.match(/^#\s+(.+)$/m)?.[1] || f.replace(/\.md$/, ""), status: meta.status || null,
-        jobId: meta.jobId || null, version: meta.version || null, createdAt: meta.createdAt || fs.statSync(path.join(d, f)).mtime.toISOString() };
-    }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) : [];
-  };
-  const notesTitle = fs.existsSync(path.join(dir, NOTES)) ? fs.readFileSync(path.join(dir, NOTES), "utf8").match(/^#\s+(.+)$/m)?.[1] || "Notes" : "Notes";
-  return { notes: [{ path: NOTES, title: notesTitle }],
-    generated: GENERATED.filter((f) => fs.existsSync(path.join(dir, f))).map((f) => ({ path: f, title: f.replace(/\.md$/, "") })),
-    research: docs("research"), scripts: docs("scripts") };
-}
-function docPath(id, rel, write = false) {
-  const norm = path.posix.normalize(String(rel || ""));
-  const ok = /^(research|scripts)\/[^/]+\.md$/.test(norm) || norm === NOTES || (!write && GENERATED.includes(norm)) || (!write && /^chats\/[^/]+\.recap\.md$/.test(norm));
-  if (!ok || norm.includes("..")) throw new HttpError(400, write ? "only notes.md, research/*.md and scripts/*.md can be edited" : "not a document path");
-  return { abs: path.join(clientDir(id), norm), rel: norm };
-}
-export function readDoc(id, rel) {
-  const { abs, rel: r } = docPath(id, rel);
-  if (r === NOTES && !fs.existsSync(abs)) return { path: r, text: NOTES_TEMPLATE, editable: true };
-  if (!fs.existsSync(abs)) throw new HttpError(404, "no such document");
-  return { path: r, text: fs.readFileSync(abs, "utf8"), editable: r === NOTES || /^(research|scripts)\//.test(r) };
-}
-export function writeDoc(id, rel, text) {
-  if (typeof text !== "string") throw new HttpError(400, "text required");
-  const { abs, rel: r } = docPath(id, rel, true);
-  writeText(abs, text);
-  return { path: r };
-}
-export function memory(id) {
-  return readJSON(path.join(clientDir(id), "index.json"), { entries: [] }).entries.slice().reverse();
-}
-
-// ---------- overview (Today) ----------
+// ---------- overview (dashboard) ----------
 export function overview() {
-  const m = month(), clients = listClients();
-  const byStage = {}, pipeline = [], due = [], recent = [];
-  let billed = 0, paid = 0, reelsUsed = 0, reelsCap = 0;
+  const m = month(), today = now().slice(0, 10), clients = listClients();
+  const byStage = {}, pipeline = [], due = [], recent = [], calendar = [];
+  let billed = 0, paid = 0, reelsUsed = 0, reelsCap = 0, delivered = 0;
   for (const c of clients) {
     byStage[c.stage] = (byStage[c.stage] || 0) + 1;
-    const color = readJSON(path.join(CLIENTS, c.id, "brand/tokens.json"), {}).colors?.primary || null;
-    const b = readJSON(path.join(CLIENTS, c.id, "billing", `${m}.json`), null);
+    const tag = { clientId: c.id, clientName: c.name, color: readJSON(path.join(CLIENTS, c.id, "brand/tokens.json"), {}).colors?.primary || null };
+    const b = monthBilling(path.join(CLIENTS, c.id), readJSON(path.join(CLIENTS, c.id, "client.json")), m);
     if (b) {
       billed += b.price || 0;
-      for (const x of b.payments || []) { if (x.status === "paid") paid += x.amount; else due.push({ clientId: c.id, clientName: c.name, color, label: x.label, amount: x.amount }); }
+      for (const x of b.payments || []) { if (x.status === "paid") paid += x.amount; else due.push({ ...tag, label: x.label, amount: x.amount }); }
     }
     reelsUsed += c.status.reelsUsed; reelsCap += c.status.reelsCap;
-    for (const j of listJobs(c.id)) if (j.status !== "delivered") pipeline.push({ clientId: c.id, clientName: c.name, color, jobId: j.id, title: j.title, status: j.status, updatedAt: j.updatedAt });
-    for (const e of readJSON(path.join(CLIENTS, c.id, "index.json"), { entries: [] }).entries.slice(-10)) recent.push({ clientId: c.id, clientName: c.name, color, at: e.at, type: e.type, title: e.title });
+    for (const j of listJobs(c.id)) {
+      if (DONE.has(j.status)) { if (j.deliveredAt?.slice(0, 7) === m) delivered++; }
+      else pipeline.push({ ...tag, jobId: j.id, title: j.title, status: j.status, due: j.due || null, overdue: !!j.due && j.due < today, updatedAt: j.updatedAt });
+      const date = j.publish || j.due;
+      if (date) calendar.push({ ...tag, jobId: j.id, title: j.title, status: j.status, date, kind: j.publish ? "publish" : "due" });
+    }
+    for (const e of readLog(c.id, 20)) recent.push({ ...tag, ...e });
   }
   recent.sort((a, b) => b.at.localeCompare(a.at));
-  return { month: m, clients: { total: clients.length, byStage }, money: { billed, paid, pending: Math.max(0, billed - paid) },
-    reels: { used: reelsUsed, cap: reelsCap }, pipeline, due, recent: recent.slice(0, 15),
-    list: clients.map((c) => ({ id: c.id, name: c.name, stage: c.stage, completeness: c.completeness.pct, color: readJSON(path.join(CLIENTS, c.id, "brand/tokens.json"), {}).colors?.primary || null })) };
+  pipeline.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  calendar.sort((a, b) => a.date.localeCompare(b.date));
+  return { month: m, today, clients: { total: clients.length, byStage }, money: { billed, paid, pending: Math.max(0, billed - paid) },
+    reels: { used: reelsUsed, cap: reelsCap, delivered }, pipeline, due, calendar, recent: recent.slice(0, 30),
+    list: clients.map((c) => ({ id: c.id, name: c.name, stage: c.stage, plan: planLabel(c.plan), price: c.plan?.price || 0,
+      proposal: c.plan?.proposal || null, completeness: c.completeness.pct, reelsUsed: c.status.reelsUsed, reelsCap: c.status.reelsCap,
+      openJobs: c.status.openJobs.length, paid: c.status.payments.paid, total: c.status.payments.total, medianViews: medianViews(c.id) })) };
 }

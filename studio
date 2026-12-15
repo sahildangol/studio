@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// studio: the team's one command. `./studio help` lists everything.
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { parseArgs } from "node:util";
+import * as S from "./app/server/lib/store.js";
+import { quote } from "./app/server/lib/pricing.js";
+
+const HELP = `studio <command>   (agent tools: Claude runs these for the team; people just ask in plain words)
+
+  <client> [claude args]                open Claude for one client (e.g. ./studio finshark, or ./studio finshark -p "…")
+  context <client>                      load one client before working on it: summary, status, activity, its skills
+  status                                every client, one line each
+  dash                                  dashboard on http://localhost:4317
+  sync                                  commit your work, pull the team's, push (do it when you finish)
+  new-client "<name>"
+  job <client> "<title>" [--due YYYY-MM-DD] [--publish YYYY-MM-DD] [--priority]
+  set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N] [--link platform=url ...]
+                                        statuses: ${S.JOB_STATUSES.join(" ")}
+  stage <client> <lead|free-edit|proposal|active|paused|ended>
+  plan <client> <basic|standard|premium|custom> [--term 1m|3m] [--payment full|half] [--start YYYY-MM-DD]
+                                        custom also takes [--price N] [--reels N] [--posts N] [--proposal <link or path>]
+  stat <client> <job> <platform> [--views N] [--watch %] [--hold %] [--fyp %] [--follows N] [--saves N]
+  pay <client> [--month YYYY-MM] [--label Upfront|Midway] [--method esewa] [--amount N]
+  quote <reels> [--long N] [--rush N] [--revisions N]   (--long = 3-min videos, --rush = 24 h priority reels)
+  intake <client> <answers.json>        merge intake answers, regenerate brand/voice/summary
+  gen [<client>]                        regenerate generated files (all clients when omitted)`;
+
+// `./studio <client> [claude args…]`: everything after the client goes to claude untouched (e.g. -p "…" for scripts).
+const first = process.argv[2];
+if (first && !first.startsWith("-") && fs.existsSync(path.join(S.CLIENTS, first, "client.json"))) openClaude(first, process.argv.slice(3));
+
+const { values: o, positionals: [cmd, ...a] } = parseArgs({ allowPositionals: true, strict: true, options: {
+  due: { type: "string" }, publish: { type: "string" }, priority: { type: "boolean" }, minutes: { type: "string" },
+  revisions: { type: "string" }, term: { type: "string" }, payment: { type: "string" }, start: { type: "string" },
+  price: { type: "string" }, reels: { type: "string" }, posts: { type: "string" }, proposal: { type: "string" },
+  month: { type: "string" }, label: { type: "string" }, method: { type: "string" }, amount: { type: "string" },
+  long: { type: "string" }, rush: { type: "string" }, link: { type: "string", multiple: true },
+  views: { type: "string" }, watch: { type: "string" }, hold: { type: "string" }, fyp: { type: "string" },
+  follows: { type: "string" }, saves: { type: "string" },
+} });
+const need = (n, usage) => { if (a.length < n) throw new S.HttpError(400, `usage: studio ${usage}`); };
+const pick = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+const rs = (n) => `Rs ${Number(n).toLocaleString("en-US")}`;
+
+/** Everything an agent needs to start work on one client: summary, status, recent activity, client skills, series. */
+function contextText(id) {
+  const dir = S.clientDir(id);
+  S.status(id);
+  const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : "");
+  const recent = S.readLog(id, 10).map((e) => `- ${e.at.slice(0, 10)} ${e.who}: ${e.title}${e.status ? ` [${e.status}]` : ""} (${e.path})`).join("\n");
+  // Client-only skills: clients/<id>/skills/*.md, first line = when to use it. Listed here, opened only when needed.
+  const sk = path.join(dir, "skills");
+  const local = fs.existsSync(sk) ? fs.readdirSync(sk).filter((f) => f.endsWith(".md")).map((f) =>
+    `- clients/${id}/skills/${f}: ${fs.readFileSync(path.join(sk, f), "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"))?.trim() || ""}`).join("\n") : "";
+  const series = fs.existsSync(path.join(dir, "series/registry.json")) ? `\nSeries components: clients/${id}/series/registry.json (this client only).\n` : "";
+  return `Studio client: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
+    `## Recent activity\n${recent || "- none"}\n` +
+    (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "") + series;
+}
+
+function openClaude(id, extra = []) {
+  const r = spawnSync("claude", ["--append-system-prompt", contextText(id), ...extra], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
+  process.exit(r.status ?? 1);
+}
+
+const cmds = {
+  help: () => console.log(HELP),
+  context: () => { need(1, "context <client>"); console.log(contextText(a[0])); },
+  status: () => {
+    for (const c of S.listClients()) console.log(`${c.id.padEnd(20)} ${c.status.line}`);
+  },
+  dash: () => { const r = spawnSync("node", [path.join(S.STUDIO, "app/server/server.js")], { stdio: "inherit" }); process.exit(r.status ?? 1); },
+  "new-client": () => { need(1, 'new-client "<name>"'); console.log(`created clients/${S.createClient(a[0]).client.id}/`); },
+  job: () => {
+    need(2, 'job <client> "<title>"');
+    const j = S.createJob(a[0], { title: a[1], due: o.due ?? null, publish: o.publish ?? null, priority: !!o.priority });
+    console.log(`${j.id}  ${j.title}  → clients/${a[0]}/jobs/${j.id}/`);
+  },
+  set: () => {
+    need(2, "set <client> <job> [<status>]");
+    const num = (v) => (v === undefined ? undefined : Number(v));
+    let links;
+    if (o.link) {
+      links = { ...(S.listJobs(a[0]).find((j) => j.id === a[1])?.links || {}) };
+      for (const l of o.link) {
+        const [k, ...v] = l.split("=");
+        if (!/^[a-z]+$/.test(k) || !/^https?:\/\//.test(v.join("="))) throw new S.HttpError(400, `--link must be platform=https://...`);
+        links[k] = v.join("=");
+      }
+    }
+    const j = S.patchJob(a[0], a[1], pick({ status: a[2], due: o.due, publish: o.publish, minutes: num(o.minutes), revisions: num(o.revisions), links }));
+    console.log(`${j.id}  ${j.title}  [${j.status}]${j.due ? ` due ${j.due}` : ""}`);
+  },
+  stage: () => {
+    need(2, "stage <client> <stage>");
+    const stages = ["lead", "free-edit", "proposal", "active", "paused", "ended"];
+    if (!stages.includes(a[1])) throw new S.HttpError(400, `stage must be one of ${stages.join(", ")}`);
+    S.patchClient(a[0], { stage: a[1] });
+    S.appendLog(a[0], { title: `Stage: ${a[1]}`, path: "client.json" });
+    console.log(`${a[0]} → ${a[1]}`);
+  },
+  plan: () => {
+    need(2, "plan <client> <tier>");
+    const plan = pick({ tier: a[1], term: o.term, payment: o.payment, startedAt: o.start, price: o.price, reels: o.reels, posts: o.posts, proposal: o.proposal });
+    const c = S.patchClient(a[0], { plan }).client;
+    S.appendLog(a[0], { title: `Plan: ${S.planLabel(c.plan)} ${rs(c.plan.price)}`, path: "client.json" });
+    console.log(`${a[0]}: ${S.planLabel(c.plan)}, ${c.plan.reels} reels + ${c.plan.posts} posts, ${rs(c.plan.price)}/month excl. TDS, ${c.plan.payment}`);
+  },
+  stat: () => {
+    need(3, "stat <client> <job> <platform>");
+    const r = S.addStat(a[0], a[1], a[2], pick({ views: o.views, watchPct: o.watch, hold2sPct: o.hold, fypPct: o.fyp, follows: o.follows, saves: o.saves }));
+    console.log(JSON.stringify(r));
+  },
+  pay: () => {
+    need(1, "pay <client>");
+    const b = S.markPaid(a[0], o.month || S.month(), pick({ label: o.label, method: o.method, amount: o.amount }));
+    for (const p of b.payments) console.log(`${p.label.padEnd(14)} ${rs(p.amount).padStart(10)}  ${p.status}`);
+  },
+  quote: () => {
+    need(1, "quote <reels>");
+    const q = quote({ shortReels: a[0], longReels: o.long, priorityReels: o.rush, extraRevisions: o.revisions });
+    for (const w of q.warnings) console.log(`! ${w}`);
+    for (const x of q.options) {
+      console.log(`\n${x.label}: ${rs(x.price)} excl. TDS · ${rs(x.withTds)} with TDS · ${rs(x.perReel)}/reel`);
+      for (const l of x.lines) console.log(`  ${l.label.padEnd(52)} ${rs(l.amount).padStart(10)}`);
+    }
+  },
+  intake: () => {
+    need(2, "intake <client> <answers.json>");
+    const raw = S.readJSON(path.resolve(a[1]));
+    S.saveIntake(a[0], raw.answers || raw);
+    if (path.basename(a[1]) === ".answers.json") fs.unlinkSync(path.resolve(a[1])); // agent scratch file, merged now
+    console.log(`intake saved; ${S.completeness(a[0]).pct}% complete`);
+  },
+  sync: () => {
+    // Commit client data, rebase on the team's work, push. log.jsonl merges by union (.gitattributes).
+    const git = (...args) => { const r = spawnSync("git", args, { cwd: S.STUDIO, stdio: "inherit" }); if (r.status) throw new S.HttpError(1, `git ${args[0]} failed; fix it, then run ./studio sync again`); };
+    const dirty = spawnSync("git", ["status", "--porcelain"], { cwd: S.STUDIO, encoding: "utf8" }).stdout.trim();
+    if (dirty) { git("add", "-A"); git("commit", "-q", "-m", `studio: ${S.who()} ${S.now().slice(0, 16)}`); }
+    git("pull", "--rebase", "-q"); git("push", "-q");
+    console.log("synced");
+  },
+  gen: () => {
+    for (const id of a.length ? a : S.listClients().map((c) => c.id)) { S.regenerate(id); console.log(`regenerated ${id}`); }
+  },
+};
+
+try {
+  if (!cmd) cmds.help();
+  else if (cmds[cmd]) cmds[cmd]();
+  else throw new S.HttpError(400, `unknown command or client "${cmd}". Run ./studio help`);
+} catch (e) {
+  console.error(e.status ? e.message : e);
+  process.exit(1);
+}

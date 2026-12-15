@@ -42,6 +42,16 @@ def job_dir(client_id: str, job_id: str) -> Path:
     return client_dir(client_id) / "jobs" / _validate_id(job_id, "job")
 
 
+AUDIO_EXT = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac"}
+
+
+def audio_input(p: Path) -> Path | None:
+    """The job's audio-only recording (voice note / voiceover), when there's no video: input/voice.* first, else the only audio file."""
+    files = sorted(f for f in (p / "input").glob("*") if f.suffix.lower() in AUDIO_EXT)
+    named = [f for f in files if f.stem.lower() == "voice"]
+    return named[0] if named else (files[0] if len(files) == 1 else None)
+
+
 def source(p: Path) -> Path | None:
     """work/source.mov (tightened cut) wins, then work/assembled.mov (multi-clip merge), then raw input."""
     for rel in ("work/source.mov", "work/assembled.mov"):
@@ -157,6 +167,16 @@ def link_public(p: Path, cdir: Path) -> None:
             if dst.is_symlink():
                 dst.unlink()
             dst.symlink_to(os.path.relpath(ENGINE_ROOT / target, pub))
+    o_src, o_dst = cdir / "assets/outro", pub / "outro"  # the client's face sign-off (OutroKit / FaceReveal)
+    if o_src.exists() and (o_dst.is_symlink() or not o_dst.exists()):
+        if o_dst.is_symlink():
+            o_dst.unlink()
+        o_dst.symlink_to(os.path.relpath(o_src, pub))
+    i_dst = pub / "input"  # job photos and b-roll: staticFile("input/<name>")
+    if (p / "input").exists() and (i_dst.is_symlink() or not i_dst.exists()):
+        if i_dst.is_symlink():
+            i_dst.unlink()
+        i_dst.symlink_to(os.path.relpath(p / "input", pub))
     if cdir.exists():
         c_dst = pub / "client"
         if c_dst.is_symlink() or not c_dst.exists():

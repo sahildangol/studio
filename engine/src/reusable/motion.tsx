@@ -217,3 +217,36 @@ export const Arrow: React.FC<{
     </div>
   );
 };
+
+/**
+ * Black-and-white mood beat around any scene layer: grayscale + a touch of contrast + soft vignette,
+ * fading in over 0.3 s at `from` and snapping back to colour in 0.15 s at `to` (the "tara…" turn).
+ * Once per reel at most, 1.5–3 s, only on a loss / penalty / warning line. Keep captions and the lime
+ * hook card outside it (render them above). Pair with a music vacuum at `from` (audio.json "vacuums").
+ */
+export const MoodGrade: React.FC<{
+  t: number;
+  from: number;
+  to: number;
+  /** Edge darkening 0–1: ~0.38 on face/photo, ~0.15 on paper scenes (dark edges look muddy on paper). */
+  vignette?: number;
+  children: React.ReactNode;
+}> = ({ t, from, to, vignette = 0.38, children }) => {
+  const k = t < from || t > to + 0.15 ? 0 : Math.min(clamp01((t - from) / 0.3), clamp01((to + 0.15 - t) / 0.15));
+  return (
+    <div style={{ position: "absolute", inset: 0, filter: k > 0 ? `grayscale(${k}) contrast(${1 + 0.1 * k})` : undefined }}>
+      {children}
+      {k > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            background: "radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,1) 100%)",
+            opacity: k * vignette,
+          }}
+        />
+      ) : null}
+    </div>
+  );
+};

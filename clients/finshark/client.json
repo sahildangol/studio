@@ -1,0 +1,25 @@
+{
+  "id": "finshark",
+  "name": "FinShark",
+  "createdAt": "2026-12-15T10:17:04.289Z",
+  "updatedAt": "2026-12-15T10:17:04.289Z",
+  "stage": "lead",
+  "plan": {
+    "tier": null,
+    "term": "1m",
+    "reels": 0,
+    "posts": 0,
+    "price": 0,
+    "payment": "half",
+    "startedAt": null,
+    "proposal": null
+  },
+  "industry": null,
+  "language": null,
+  "platforms": [],
+  "presenter": null,
+  "approver": null,
+  "approverContact": null,
+  "driveFolder": null,
+  "notes": ""
+}

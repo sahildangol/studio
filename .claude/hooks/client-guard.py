@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Client isolation guard for studio chats.
 
-When $STUDIO_CLIENT is set (every chat the studio app starts), block any tool call that would
+When $STUDIO_CLIENT is set (every session `./studio <client>` starts), block any tool call that would
 read, write, list or search another client's folder. Without it (Sahil in a terminal) allow all.
 This guards against accidents and context leaks, not against a hostile user.
 """

@@ -169,18 +169,25 @@ if (!process.env.REMOTION_BRAND_TOKENS) {
   }
 }
 
-// For static `remotion bundle`, bake REMOTION_BRAND_TOKENS if present at bundle time.
-if (process.argv.includes("bundle") && process.env.REMOTION_BRAND_TOKENS) {
-  Config.overrideRspackConfig((config) => {
-    const { rspack } = require("@rspack/core");
-    return {
-      ...config,
-      plugins: [
-        ...(config.plugins ?? []),
-        new rspack.DefinePlugin({
-          __REEL_BRAND_TOKENS__: process.env.REMOTION_BRAND_TOKENS,
-        }),
-      ],
-    };
-  });
-}
+// One override (a second call would replace the first):
+// - job code and client series live under ../clients/, outside engine/: let bare imports (lucide-react …) resolve
+//   from engine/node_modules;
+// - for static `remotion bundle`, bake REMOTION_BRAND_TOKENS if present at bundle time.
+Config.overrideRspackConfig((config) => {
+  const engineModules = path.join(process.cwd(), "node_modules"); // remotion runs from engine/ (reel.py sets cwd)
+  const withModules = {
+    ...config,
+    resolve: { ...config.resolve, modules: [...(config.resolve?.modules ?? ["node_modules"]), engineModules] },
+  };
+  if (!(process.argv.includes("bundle") && process.env.REMOTION_BRAND_TOKENS)) return withModules;
+  const { rspack } = require("@rspack/core");
+  return {
+    ...withModules,
+    plugins: [
+      ...(withModules.plugins ?? []),
+      new rspack.DefinePlugin({
+        __REEL_BRAND_TOKENS__: process.env.REMOTION_BRAND_TOKENS,
+      }),
+    ],
+  };
+});

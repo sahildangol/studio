@@ -1,0 +1,40 @@
+{
+ "_note": "FinShark QC rules (content-rules.md): lime hook card on frame 0, share line + comment question at the end, format length caps.",
+ "hookCard": true,
+ "ending": {
+  "share line (pathaunus)": "pathau",
+  "comment question": "comment"
+ },
+ "caps": [
+  [
+   "how-to",
+   90,
+   "How-to"
+  ],
+  [
+   "price day",
+   80,
+   "Price day"
+  ],
+  [
+   "alert",
+   80,
+   "Alert"
+  ],
+  [
+   "company",
+   80,
+   "Company"
+  ],
+  [
+   "recap",
+   50,
+   "Daily recap"
+  ],
+  [
+   "explainer",
+   80,
+   "Event explainer"
+  ]
+ ]
+}

@@ -22,6 +22,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 from _job import ENGINE_ROOT, job_dir
@@ -75,7 +76,19 @@ def spoken_text(p: Path) -> str:
         s = re.sub(r"\[[^\]]*\]", " ", s)
         s = re.sub(r"[*_>`]", "", s)
         lines.append(s)
-    return " ".join(" ".join(lines).split())
+    text = " ".join(" ".join(lines).split())
+    tail = json.loads((p / "work/voice.json").read_text()).get("tail") if (p / "work/voice.json").exists() else None
+    # shared outro clips (scripts/reel.py CTA / SIGNOFF): their words are heard but not in the episode script
+    of = p.parents[1] / "assets/outro/outro.json"  # the client's own sign-off (clients/<id>/assets/outro/)
+    outro = json.loads(of.read_text()) if of.exists() else {}
+    extra = {"outro": [outro.get("cta", {}).get("text", ""), outro.get("signoff", {}).get("text", "")],
+             "signoff": [outro.get("signoff", {}).get("text", "")]}.get(tail if isinstance(tail, str) else "", [])
+    extra = [x for x in extra if x]
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    for line in extra:
+        if norm(line) not in norm(text):
+            text += " " + line
+    return text
 
 
 def silences(wav: Path) -> list[tuple[float, float]]:
@@ -175,6 +188,15 @@ def main() -> int:
     sil = silences(wav)
     text = spoken_text(p)
     tokens = text.split()
+    # Cache: same audio + same wording + same onsets + same aligner → the words cannot change. Skips the
+    # two-model alignment (the slowest step) when only the picture changed (crop, grade, scenes).
+    import hashlib
+    key = hashlib.sha1(wav.read_bytes() + text.encode() + ((work / "onsets.json").read_bytes() if (work / "onsets.json").exists() else b"")
+                       + Path(__file__).read_bytes()).hexdigest()
+    stamp = work / "align/cache.key"
+    if "--force" not in sys.argv and stamp.exists() and stamp.read_text() == key and (work / "words.json").exists() and (work / "captions.ts").exists():
+        print("align: audio + wording unchanged → kept words.json / captions.ts (cache; --force to redo)")
+        return 0
 
     def in_pause(w: dict) -> bool:
         m = (w["start"] + w["end"]) / 2
@@ -331,6 +353,7 @@ def main() -> int:
 
     words = apply_onsets(work, words)
     write_outputs(work, words, heard, in_pause, args.client, args.job)
+    stamp.write_text(key)
     pinned = sum(1 for w in words if w.get("pinned"))
     inside = sum(1 for w in words if in_pause(w))
     print(f"words {len(words)} · re-aligned windows {len(wins)} · numbers pinned {pinned} · words in pauses {inside} · flagged clauses {(work / 'align/flagged.txt').read_text()}")
