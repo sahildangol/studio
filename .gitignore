@@ -9,7 +9,8 @@ dist/
 engine/out/
 # Client text data (briefs, scripts, jobs, billing, log) is pushed so the team's work reaches the dashboard.
 # Media never goes to git: raw footage, renders and working files live in Drive.
-clients/*/jobs/*/input/
+clients/*/jobs/*/input/*
+!clients/*/jobs/*/input/*.md
 clients/*/jobs/*/work/
 clients/*/jobs/*/output/
 *.mp4

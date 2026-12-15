@@ -12,9 +12,11 @@ explain, voice that is clear. Work autonomously; never ask mid-run. Run engine c
 ## Workflow (no plan files, no QC loops — the user reviews the final)
 
 1. `python3 scripts/reel.py status --client <id> --job <job>` (`new --client <id> --job <job>`
-   scaffolds a missing job without modifying `job.json`).
-2. Read `clients/<client>/brand/tokens.json`, `brand.md`, and `voice.md` for brand/tone, then
-   `clients/<client>/jobs/<job>/input/brief.md` for episode treatment only (headings first).
+   scaffolds a missing job without modifying `job.json`). Then, from the studio root:
+   `./studio set <id> <job> editing`. `input/script.md` and `input/brief.md` come from the `script` skill.
+2. Read `clients/<client>/brand/tokens.json`, `brand.md`, and `voice.md` for brand/tone, any client
+   skill listed in the session prompt that covers edits (series format, fixed outro, partner card),
+   then `clients/<client>/jobs/<job>/input/brief.md` for episode treatment only (headings first).
 3. `python3 scripts/reel.py prep --client <id> --job <job>` → `work/manifest.json`, graded
    `work/public/face.mp4`, `work/words.json`, `work/captions.ts`, `work/script_check.md`.
    Then `python3 scripts/reel.py tighten --client <id> --job <job>` with `work/tighten.json`
@@ -46,8 +48,12 @@ explain, voice that is clear. Work autonomously; never ask mid-run. Run engine c
    row + licence row.
 10. Final reply ≤12 lines: output path, wording changes vs script, deviations, open doubts,
     any premium-standard item you could not meet and why, music credit if CC BY.
-11. When the user approves the final: `python3 scripts/reel.py clean --client <id> --job <job>`
-    (drops face plate, alignment audio, mix and drafts; keeps inputs, `job.json`, code, timings, cues and `output/final.mp4`).
+    Record the length (it decides reel units: up to 90 s = 1, up to 3 min = 2):
+    `./studio set <id> <job> --minutes <duration in minutes>`.
+11. Revision requests: `./studio set <id> <job> revision --revisions <n>` (2 rounds are included; more are billed).
+12. When the user approves the final: `./studio set <id> <job> delivered`, then
+    `python3 scripts/reel.py clean --client <id> --job <job>` (drops face plate, alignment audio,
+    mix and drafts; keeps inputs, `job.json`, code, timings, cues and `output/final.mp4`).
 
 ## Timing (non-negotiable)
 

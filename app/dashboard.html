@@ -61,11 +61,12 @@ async function load() {
     [rs(d.money.pending), "pending this month"],
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
 
-  $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Profile"], d.list.map((c) =>
+  $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Median views", "Profile"], d.list.map((c) =>
     `<tr><td>${esc(c.name)}</td><td><span class="tag">${esc(c.stage)}</span></td>
      <td>${esc(c.plan)}${c.proposal ? ` · <span class="mute" title="${esc(c.proposal)}">proposal</span>` : ""}</td>
      <td class="n">${c.price ? rs(c.price) : "–"}</td><td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td>
      <td class="n">${c.openJobs}</td><td class="n ${c.total && c.paid >= c.total ? "ok" : ""}">${c.total ? `${rs(c.paid)} / ${rs(c.total)}` : "–"}</td>
+     <td class="n">${c.medianViews === null ? "–" : Number(c.medianViews).toLocaleString("en-US")}</td>
      <td class="n ${c.completeness < 100 ? "mute" : ""}">${c.completeness}%</td></tr>`));
 
   $("pipeline").innerHTML = table(["Client", "Job", "Status", "Due"], d.pipeline.map((j) =>

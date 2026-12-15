@@ -5,9 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { CLIENTS, appendLog, readJSON, regenerate, status } from "../../app/server/lib/store.js";
 
-const TRACKED = /^(research\/[^/]+\.md|scripts\/[^/]+\.md|jobs\/[^/]+\/(job\.json|[^/]+\.md)|intake\.json|notes\.md|client\.json|billing\/[^/]+\.json)$/;
+const TRACKED = /^(research\/[^/]+\.md|scripts\/[^/]+\.md|jobs\/[^/]+\/(job\.json|[^/]+\.md|input\/[^/]+\.md)|intake\.json|notes\.md|skills\/[^/]+\.md|client\.json|billing\/[^/]+\.json)$/;
 
-function titleOf(abs, rel) {
+function titleOf(abs, rel, id) {
+  const job = rel.match(/^jobs\/([^/]+)\/(?!job\.json)/)?.[1];
+  if (job) return `${readJSON(path.join(CLIENTS, id, "jobs", job, "job.json"), {}).title || job}: ${path.basename(rel, ".md")}`;
   if (rel.endsWith(".md")) {
     const t = fs.readFileSync(abs, "utf8");
     return t.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1] || t.match(/^#\s+(.+)$/m)?.[1] || path.basename(rel, ".md");
@@ -25,7 +27,7 @@ try {
   const rel = rest.join("/");
   if (!id || id.startsWith("..") || !TRACKED.test(rel) || !fs.existsSync(abs)) process.exit(0);
 
-  const entry = { title: titleOf(abs, rel), path: rel };
+  const entry = { title: titleOf(abs, rel, id), path: rel };
   const job = rel.match(/^jobs\/([^/]+)\//)?.[1];
   if (job) Object.assign(entry, { job, status: readJSON(path.join(CLIENTS, id, "jobs", job, "job.json"), {}).status || null });
   appendLog(id, entry);

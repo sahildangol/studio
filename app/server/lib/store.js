@@ -224,7 +224,8 @@ export function regenerate(id) {
 }
 
 // ---------- jobs ----------
-export const JOB_STATUSES = ["idea", "research", "script", "client-approval", "footage", "editing", "revision", "delivered"];
+export const JOB_STATUSES = ["idea", "research", "script", "client-approval", "footage", "editing", "revision", "delivered", "posted"];
+const DONE = new Set(["delivered", "posted"]); // both count against the plan; posted = live on the platforms
 export function listJobs(id) {
   const d = path.join(clientDir(id), "jobs");
   if (!fs.existsSync(d)) return [];
@@ -255,8 +256,8 @@ export function patchJob(id, jobId, patch) {
   const { id: _i, clientId: _c, createdAt: _t, ...rest } = patch || {};
   if (rest.status && !JOB_STATUSES.includes(rest.status)) throw new HttpError(400, `status must be one of ${JOB_STATUSES.join(", ")}`);
   for (const k of ["due", "publish"]) if (rest[k] && !DATE_RE.test(rest[k])) throw new HttpError(400, "dates must be YYYY-MM-DD");
-  if (rest.status === "delivered" && job.status !== "delivered") rest.deliveredAt = now();
-  if (rest.status && rest.status !== "delivered") rest.deliveredAt = null;
+  if (DONE.has(rest.status) && !job.deliveredAt) rest.deliveredAt = now();
+  if (rest.status && !DONE.has(rest.status)) rest.deliveredAt = null;
   const changed = rest.status && rest.status !== job.status;
   Object.assign(job, rest, { updatedAt: now() });
   writeJSON(file, job);
@@ -330,13 +331,43 @@ export function appendLog(id, entry) {
   return true;
 }
 
+// ---------- post stats ----------
+// clients/<id>/stats.jsonl: one line per check of one post {at, job, platform, views, watchPct, hold2sPct, fypPct, follows, saves}.
+export const STAT_FIELDS = ["views", "watchPct", "hold2sPct", "fypPct", "follows", "saves"];
+export function addStat(id, job, platform, values) {
+  const dir = clientDir(id);
+  if (!fs.existsSync(path.join(dir, "jobs", path.basename(job), "job.json"))) throw new HttpError(404, `no job ${job}`);
+  if (!/^[a-z]+$/.test(platform || "")) throw new HttpError(400, "platform: tiktok, instagram, facebook, youtube");
+  const row = { at: now(), job, platform };
+  for (const k of STAT_FIELDS) if (values[k] !== undefined) {
+    const n = Number(values[k]);
+    if (!Number.isFinite(n) || n < 0) throw new HttpError(400, `${k} must be a number`);
+    row[k] = n;
+  }
+  fs.appendFileSync(path.join(dir, "stats.jsonl"), JSON.stringify(row) + "\n");
+  return row;
+}
+export function readStats(id) {
+  const file = path.join(CLIENTS, id, "stats.jsonl");
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : [];
+}
+/** Median of the latest view count of the client's last 5 measured posts (any platform, summed per job). */
+export function medianViews(id) {
+  const latest = new Map();
+  for (const s of readStats(id)) if (s.views !== undefined) latest.set(`${s.job}|${s.platform}`, s);
+  const perJob = new Map();
+  for (const s of latest.values()) perJob.set(s.job, (perJob.get(s.job) || 0) + s.views);
+  const v = [...perJob.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5).map(([, n]) => n).sort((a, b) => a - b);
+  return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2)) : null;
+}
+
 // ---------- status block ----------
 export function status(id) {
   const dir = path.join(CLIENTS, id);
   const c = readJSON(path.join(dir, "client.json"));
   const m = month();
   const jobs = fs.existsSync(path.join(dir, "jobs")) ? listJobs(id) : [];
-  const done = jobs.filter((j) => j.status === "delivered" && j.deliveredAt && j.deliveredAt.slice(0, 7) === m);
+  const done = jobs.filter((j) => DONE.has(j.status) && j.deliveredAt && j.deliveredAt.slice(0, 7) === m);
   const P = PRICING();
   const videosUsed = done.length;
   const reelsUsed = done.reduce((s, j) => s + unitsOf(j.minutes, P), 0);
@@ -344,7 +375,7 @@ export function status(id) {
   const pays = b?.payments || [];
   const paid = pays.filter((p) => p.status === "paid").reduce((s, p) => s + p.amount, 0);
   const total = b?.price || c.plan?.price || 0;
-  const openJobs = jobs.filter((j) => j.status !== "delivered").map((j) => ({ id: j.id, title: j.title, status: j.status, due: j.due || null, publish: j.publish || null }));
+  const openJobs = jobs.filter((j) => !DONE.has(j.status)).map((j) => ({ id: j.id, title: j.title, status: j.status, due: j.due || null, publish: j.publish || null }));
   const last = readLog(id, 5).reverse();
   const plan = c.plan || {};
   const label = planLabel(plan);
@@ -382,7 +413,7 @@ export function overview() {
     }
     reelsUsed += c.status.reelsUsed; reelsCap += c.status.reelsCap;
     for (const j of listJobs(c.id)) {
-      if (j.status === "delivered") { if (j.deliveredAt?.slice(0, 7) === m) delivered++; }
+      if (DONE.has(j.status)) { if (j.deliveredAt?.slice(0, 7) === m) delivered++; }
       else pipeline.push({ ...tag, jobId: j.id, title: j.title, status: j.status, due: j.due || null, overdue: !!j.due && j.due < today, updatedAt: j.updatedAt });
       const date = j.publish || j.due;
       if (date) calendar.push({ ...tag, jobId: j.id, title: j.title, status: j.status, date, kind: j.publish ? "publish" : "due" });
@@ -396,5 +427,5 @@ export function overview() {
     reels: { used: reelsUsed, cap: reelsCap, delivered }, pipeline, due, calendar, recent: recent.slice(0, 30),
     list: clients.map((c) => ({ id: c.id, name: c.name, stage: c.stage, plan: planLabel(c.plan), price: c.plan?.price || 0,
       proposal: c.plan?.proposal || null, completeness: c.completeness.pct, reelsUsed: c.status.reelsUsed, reelsCap: c.status.reelsCap,
-      openJobs: c.status.openJobs.length, paid: c.status.payments.paid, total: c.status.payments.total })) };
+      openJobs: c.status.openJobs.length, paid: c.status.payments.paid, total: c.status.payments.total, medianViews: medianViews(c.id) })) };
 }

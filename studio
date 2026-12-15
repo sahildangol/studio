@@ -15,11 +15,12 @@ const HELP = `studio <command>
   sync                                  commit your work, pull the team's, push (do it when you finish)
   new-client "<name>"
   job <client> "<title>" [--due YYYY-MM-DD] [--publish YYYY-MM-DD] [--priority]
-  set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N]
+  set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N] [--link platform=url ...]
                                         statuses: ${S.JOB_STATUSES.join(" ")}
   stage <client> <lead|free-edit|proposal|active|paused|ended>
   plan <client> <basic|standard|premium|custom> [--term 1m|3m] [--payment full|half] [--start YYYY-MM-DD]
                                         custom also takes [--price N] [--reels N] [--posts N] [--proposal <link or path>]
+  stat <client> <job> <platform> [--views N] [--watch %] [--hold %] [--fyp %] [--follows N] [--saves N]
   pay <client> [--month YYYY-MM] [--label Upfront|Midway] [--method esewa] [--amount N]
   quote <reels> [--long N] [--rush N] [--revisions N]   (--long = 3-min videos, --rush = 24 h priority reels)
   intake <client> <answers.json>        merge intake answers, regenerate brand/voice/summary
@@ -30,7 +31,9 @@ const { values: o, positionals: [cmd, ...a] } = parseArgs({ allowPositionals: tr
   revisions: { type: "string" }, term: { type: "string" }, payment: { type: "string" }, start: { type: "string" },
   price: { type: "string" }, reels: { type: "string" }, posts: { type: "string" }, proposal: { type: "string" },
   month: { type: "string" }, label: { type: "string" }, method: { type: "string" }, amount: { type: "string" },
-  long: { type: "string" }, rush: { type: "string" },
+  long: { type: "string" }, rush: { type: "string" }, link: { type: "string", multiple: true },
+  views: { type: "string" }, watch: { type: "string" }, hold: { type: "string" }, fyp: { type: "string" },
+  follows: { type: "string" }, saves: { type: "string" },
 } });
 const need = (n, usage) => { if (a.length < n) throw new S.HttpError(400, `usage: studio ${usage}`); };
 const pick = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
@@ -41,7 +44,12 @@ function openClaude(id) {
   S.status(id);
   const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : "");
   const recent = S.readLog(id, 10).map((e) => `- ${e.at.slice(0, 10)} ${e.who}: ${e.title}${e.status ? ` [${e.status}]` : ""} (${e.path})`).join("\n");
-  const prompt = `Studio client for this session: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n## Recent activity\n${recent || "- none"}\n`;
+  // Client-only skills: clients/<id>/skills/*.md, first line = when to use it. Listed here, opened only when needed.
+  const sk = path.join(dir, "skills");
+  const local = fs.existsSync(sk) ? fs.readdirSync(sk).filter((f) => f.endsWith(".md")).map((f) =>
+    `- clients/${id}/skills/${f}: ${fs.readFileSync(path.join(sk, f), "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"))?.trim() || ""}`).join("\n") : "";
+  const prompt = `Studio client for this session: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
+    `## Recent activity\n${recent || "- none"}\n` + (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "");
   const r = spawnSync("claude", ["--append-system-prompt", prompt], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
   process.exit(r.status ?? 1);
 }
@@ -61,7 +69,16 @@ const cmds = {
   set: () => {
     need(2, "set <client> <job> [<status>]");
     const num = (v) => (v === undefined ? undefined : Number(v));
-    const j = S.patchJob(a[0], a[1], pick({ status: a[2], due: o.due, publish: o.publish, minutes: num(o.minutes), revisions: num(o.revisions) }));
+    let links;
+    if (o.link) {
+      links = { ...(S.listJobs(a[0]).find((j) => j.id === a[1])?.links || {}) };
+      for (const l of o.link) {
+        const [k, ...v] = l.split("=");
+        if (!/^[a-z]+$/.test(k) || !/^https?:\/\//.test(v.join("="))) throw new S.HttpError(400, `--link must be platform=https://...`);
+        links[k] = v.join("=");
+      }
+    }
+    const j = S.patchJob(a[0], a[1], pick({ status: a[2], due: o.due, publish: o.publish, minutes: num(o.minutes), revisions: num(o.revisions), links }));
     console.log(`${j.id}  ${j.title}  [${j.status}]${j.due ? ` due ${j.due}` : ""}`);
   },
   stage: () => {
@@ -78,6 +95,11 @@ const cmds = {
     const c = S.patchClient(a[0], { plan }).client;
     S.appendLog(a[0], { title: `Plan: ${S.planLabel(c.plan)} ${rs(c.plan.price)}`, path: "client.json" });
     console.log(`${a[0]}: ${S.planLabel(c.plan)}, ${c.plan.reels} reels + ${c.plan.posts} posts, ${rs(c.plan.price)}/month excl. TDS, ${c.plan.payment}`);
+  },
+  stat: () => {
+    need(3, "stat <client> <job> <platform>");
+    const r = S.addStat(a[0], a[1], a[2], pick({ views: o.views, watchPct: o.watch, hold2sPct: o.hold, fypPct: o.fyp, follows: o.follows, saves: o.saves }));
+    console.log(JSON.stringify(r));
   },
   pay: () => {
     need(1, "pay <client>");

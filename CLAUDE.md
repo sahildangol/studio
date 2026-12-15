@@ -15,5 +15,16 @@ Data model: `schema/README.md`.
   (`log.jsonl`) and refreshes `status.md`. Don't write status or log lines yourself.
 - Job stage changes: `./studio set $STUDIO_CLIENT <job> <status>` (or edit `jobs/<id>/job.json` `status`). New job:
   `./studio job $STUDIO_CLIENT "<title>" --due YYYY-MM-DD`.
+- Respect the plan: if `status.md` shows the month's reels are used up, say so before starting a new video.
 - Keep context small: the system prompt already has summary and status. Open other files only when the task needs them.
+
+## Phases (shared skills in `.claude/skills/`; a client's own skills in `clients/<id>/skills/` override them)
+| Phase | Skill | Writes |
+|---|---|---|
+| Brand setup | `onboard` | `intake.json` (via `./studio intake`), `research/*-brand-extract.md` |
+| Plan | `plan-month` | `research/<YYYY-MM>-plan.md` + jobs with due/publish dates |
+| Research + script | `script` | `jobs/<job>/research.md`, `input/script.md`, `input/brief.md` |
+| Edit | `edit-video` (+ `remotion-best-practices`, `ffmpeg-skill`) | `jobs/<job>/output/final.mp4` |
+| Post | `post` | live posts + links on the job |
+| Analytics | `analytics` | `stats.jsonl` (via `./studio stat`), `research/<YYYY-MM>-review.md` |
 - Keep replies short: say what was saved and where. Don't paste files back.
