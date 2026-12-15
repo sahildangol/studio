@@ -35,8 +35,14 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
   - Keep natural pauses: `voice.json` `"pauses": "keep"`; joins between kept takes leave ≈ 0.5 s (sentence) / 0.35 s (comma).
   - Retakes: check every kept range with large-v3 in both `hi` and `en` passes; the native pass hides false starts
     ("Bajar bhau… Bajar bhau"); the English pass shows them. Cut stalls > 0.8 s inside a line by hand in `vo_keep.json`.
-  - Named companies: their real logos (official site, upscaled into `work/public/`) on white cards from frame 0 of the
-    hook, below the chin and above the captions, each pulsing as its name is spoken; reuse them on body cards.
+  - Named companies: their real logos (official site, upscaled into `work/public/`) as floating circular `LogoOrb`s
+    (`engine/src/reusable/LogoOrb.tsx`) from frame 0 at chest height beside the face; glow on the spoken name, ✓ on the
+    approval word, number chips + `RisingBlocks` on the stake word; at the wipe they fly into the first paper scene
+    (dock on a card or float away). Draw them in a layer above hook + first scene. Reuse them in body scenes.
+  - Hook must feel busy-but-clean: a new element every ~1.5–2 s across the 10 s face hook (orbs → glow → ✓ → chips/blocks
+    → wipe), each with a soft SFX. A face with a single word behind it is "boring".
+  - Music: upbeat light bed (`wallpaper.mp3` liked over calm piano), `duck_ratio` 2 + `duck_release_ms` 300 in
+    `audio.json` so the bed stays present under the voice; the hook audio gets DeepFilterNet too (`work/head_df.wav`).
   - Hook framing: less headroom. Shift the auto crop down about 110 px and tighten it about 6 % (e.g. `940:1671:440:650`
     on a 2160×3840 clip). Zooms: 2 slow pulses (1.05–1.06, hold 1.3–1.6 s), never planPunches' faster defaults.
   - Music must be audible: start `boost` high (0.6) and let QC lower it to the 11 dB gap. Never deliver a bed QC set

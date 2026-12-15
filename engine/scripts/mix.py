@@ -15,6 +15,7 @@ Inputs (all in clients/<client>/jobs/<job>/work/):
                level = phrase leveller (default on): evens takes recorded at different levels.
                voice_chain = "clean" for AI/studio voices (no denoise/exciter/de-esser).
                gate = dB (e.g. -10) word-keyed pause gate on the voice: pulls room noise down between phrases.
+               duck_ratio / duck_release_ms = lighter, smoother ducking under the voice (defaults: tokens 4 / 420).
                music_in = seconds into the track where the bed starts (line its lift up with the edit).
                vacuums = real times of reveal words; the bed drops to near-silence in the
                measured pause before each one and punches back on the word.
@@ -262,8 +263,8 @@ def main() -> int:
     # Mix: token music filters, gain, duck; limiter; two-pass loudnorm; peak guard
     gain = AUDIO["musicGain"] * float(cfg.get("boost", 1.0))
     graph = (f"[0:a]asplit=2[v][sc];[1:a]highpass=f={AUDIO['musicHighPassHz']},lowpass=f={AUDIO['musicLowPassHz']},volume={gain}[m];"
-             f"[m][sc]sidechaincompress=threshold={EDITOR['musicDuckThreshold']}:ratio={AUDIO['duckRatio']}:"
-             f"attack={EDITOR['musicDuckAttackMs']}:release={EDITOR['musicDuckReleaseMs']}[d];"
+             f"[m][sc]sidechaincompress=threshold={EDITOR['musicDuckThreshold']}:ratio={cfg.get('duck_ratio', AUDIO['duckRatio'])}:"
+             f"attack={EDITOR['musicDuckAttackMs']}:release={cfg.get('duck_release_ms', EDITOR['musicDuckReleaseMs'])}[d];"
              f"[v][d][2:a]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.78:level=false[o]")
     pre = tmp / "premaster.wav"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-filter_threads", THREADS, "-i", str(voice), "-i", str(tmp / "music.wav"), "-i", str(tmp / "sfx.wav"),

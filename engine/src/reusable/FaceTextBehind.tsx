@@ -26,7 +26,9 @@ export const FaceTextBehind: React.FC<{
   punches?: Punch[];
   target?: { x: number; y: number };
   cut?: string;
-}> = ({ t, from, word, wordY = 360, size, color = colors.white, pill, pillY = 1150, at = -0.3, track = true, punches = [], target = { x: 540, y: 800 }, cut = "face_cut.webm" }) => {
+  /** Extra layer drawn behind the head (after the word, before the cutout), e.g. a news-reference logo collage. */
+  behind?: React.ReactNode;
+}> = ({ behind, t, from, word, wordY = 360, size, color = colors.white, pill, pillY = 1150, at = -0.3, track = true, punches = [], target = { x: 540, y: 800 }, cut = "face_cut.webm" }) => {
   const fs = size ?? Math.min(300, Math.floor(1700 / Math.max(4, word.length)));
   const k = springIn(t, at, 110, 17); // rises from behind the head as the subject is spoken
   const pk = springIn(t, -0.2, 170, 15);
@@ -39,6 +41,7 @@ export const FaceTextBehind: React.FC<{
         whiteSpace: "nowrap", textShadow: "0 8px 36px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18)" }}>
         {word}
       </div>
+      {behind}
       <FacePlate {...plate} src={cut} transparent />
       {pill ? (
         <div style={{ position: "absolute", left: 540, top: pillY, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * pk})`, opacity: Math.min(1, pk * 1.5),

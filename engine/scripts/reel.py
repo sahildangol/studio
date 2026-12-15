@@ -220,24 +220,32 @@ def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None
         black_plate(vo, out)
         return
 
-    def clip(i: int, c: dict, tag: str) -> str:  # one on-camera range → framed 1080x1920 video + matched audio
+    def clip(i: int, c: dict, tag: str, ai: int | None = None) -> str:  # one on-camera range → framed 1080x1920 video + matched audio
         a, b = c["in"], c["out"]
         crop = f"crop={c['crop']}," if c.get("crop") else ""
+        # ai = a pre-cut, already denoised wav of this range (head_df.wav), else the clip's own audio track
+        src_a = f"[{ai}:a]asetpts=PTS-STARTPTS," if ai is not None else f"[{i}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,"
         return (f"[{i}:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},{crop}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{tag}];"
-                f"[{i}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"{src_a}{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
                 f"afade=t=in:d=0.01,afade=t=out:st={b - a - 0.05:.3f}:d=0.05[a{tag}];")
 
     inputs = ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-i", str(vo)]
     graph = "[0:v]setsar=1,format=yuv420p[vn];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[an];"
     order = ["n"]
+    head_df = p / "work/head_df.wav"
     if head:
         inputs += ["-i", str(p / "input" / head["file"])]
-        graph += clip(2, head, "h")
         order.insert(0, "h")
     if tail:
         inputs += ["-i", str(tail_file)]
         graph += clip(len(order) + 1, tail, "t")
         order.append("t")
+    if head:  # the hook gets the memo's DeepFilterNet clean-up when cmd_vo made head_df.wav
+        ai = None
+        if head_df.exists():
+            inputs += ["-i", str(head_df)]
+            ai = inputs.count("-i") - 1
+        graph += clip(2, head, "h", ai)
     graph += "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
@@ -308,6 +316,14 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
                 break
             chain = f"{chain},{fix}"
             sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
+    hcfg = vcfg.get("head")
+    head_df = p / "work/head_df.wav"
+    head_df.unlink(missing_ok=True)
+    if hcfg and DF_PY.exists():  # same neural denoise for the on-camera hook as for the memo
+        raw = p / "work/head_raw.wav"
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(hcfg["in"]), "-to", str(hcfg["out"]), "-i", str(p / "input" / hcfg["file"]),
+            "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(raw)])
+        sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(raw), str(head_df)])
     tail_chain = TAIL_CHAIN
     if prof:  # face clips get the same clarity offsets as the memo target
         clar = sh([PY, str(ROOT / "scripts/voice_match.py"), "clarity", "-", "-"], capture_output=True, text=True).stdout.strip()
