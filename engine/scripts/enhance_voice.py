@@ -15,4 +15,5 @@ from df.enhance import enhance, init_df, load_audio, save_audio  # noqa: E402
 
 model, state, _ = init_df(log_level="ERROR")
 audio, _ = load_audio(sys.argv[1], sr=state.sr())
-save_audio(sys.argv[2], enhance(model, state, audio, atten_lim_db=30), state.sr())
+atten = float(sys.argv[3]) if len(sys.argv) > 3 else 30.0  # optional cap (dB); quiet rooms sound more natural at 15–20
+save_audio(sys.argv[2], enhance(model, state, audio, atten_lim_db=atten), state.sr())

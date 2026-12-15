@@ -22,17 +22,17 @@ Insurance company le aba 100 rupaiya bhanda mahango IPO lyauna paauchhan.
 
 ## Script (voice memo: everything below the hook)
 
-Maanau tapai hareka IPO ma 10 kitta bharera bank ma 1,000 rupaiya rakhnu hunchha, kinaki kitta ko 100 rupaiya parthyo.
+Maanau tapai hareka IPO ma 10 kitta Bharna ko lagi bank ma 1,000 rupaiya rakhnu hunchha, kinaki kitta ko 100 rupaiya parthyo.
 
 Yo 100 lai face value bhanincha. Naafa kamaune company ko asli mulya badhi hune bhayekole, tiniharu 100 bhanda mahango, arthat premium ma, share bechna chahanchhan.
 
 Insurance company lai bhane kanun le 100 mai bechna lagauthyo.
 
-Tara Mangsir ma sarkar le adhyadesh lyayera Insurance Act nai badlidiyo. Aba SEBON le jati bhau approve garchha, insurance company le teti mai share bechna paauchha.
+Tara Mangsir ma sarkar le adhyadesh lyayera Insurance Act nai badaldiyo. Aba SEBON le jati bhau approve garchha, insurance company le teti mai share bechna paauchha.
 
-Ani sabai bhanda mahatwapurna kura, maanau SEBON le kitta ko 150 rupaiya approve garyo bhane, 10 kitta ko 1,500 block hunchha, ani bank ma 1,000 matra bhaye form nai pugdaina. Tesaile insurance ko IPO bharnu aghi bhau herera teti paisa rakhnus.
+Ani sabai bhanda mahatwapurna kura, maanau SEBON le kitta ko 150 rupaiya approve garyo bhane, 10 kitta ko 1,500 bhau hunchha, ani bank ma 1,000 matra bhaye form bharna nai pugdaina. Tesaile insurance ko IPO bharnu aghi bhau herera teti paisa rakhnus.
 
-Yo video tyo sathi lai pathaunus jasle IPO ma sadhai 1,000 matra rakhchha. Premium ma aaye pani tapai bharnu hunchha? Comment ma lekhnus.
+Yo video tyo sathi lai pathaunus jasle IPO bharna sadhai 1,000 matra rakhchha. Premium ma aaye pani tapai bharnu hunchha ta? Comment ma lekhnus.
 
 On screen: "150" scene labelled **udaharan** (example, no real IPO price yet); ScreenshotZoom on the ShareSansar ordinance news at "Insurance Act nai badlidiyo".
 

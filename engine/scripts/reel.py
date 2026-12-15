@@ -285,9 +285,11 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", str(PROFILE["threads"]), "-i", str(src), "-filter_complex", graph,
         "-map", "[out]", "-c:a", "pcm_s16le", str(cut)])
     prof = voice_profile(cdir)
+    vcfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
     if DF_PY.exists():  # neural denoise, then tonal chain
         den = p / "work/voice_df.wav"
-        sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(cut), str(den)])
+        # voice.json "denoise_db": suppression cap (default 30); lower keeps a quiet room's voice natural
+        sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(cut), str(den)] + ([str(vcfg["denoise_db"])] if "denoise_db" in vcfg else []))
         chain, src_audio = VO_EQ, den
         if prof:  # match the memo to the client's lav voice (same tone as their face clips)
             fir = sh([PY, str(ROOT / "scripts/voice_match.py"), "eq", str(den), str(prof)], capture_output=True, text=True).stdout.strip()
@@ -297,7 +299,6 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
         if prof:
             print(f"WARNING vo: {rel_display(DF_PY)} missing → RNNoise only, NO match to {rel_display(prof)} (QC voice will fail). "
                   "Set it up: see engine/README.md (.venv-df line).", file=sys.stderr)
-    vcfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
     capped = 0 if vcfg.get("pauses") == "keep" else cap_pauses(src_audio)
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
     if prof and DF_PY.exists():  # 2nd pass: de-ess/compression can pull a band > 2 dB off the target (QC ±3)

@@ -31,6 +31,17 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
   with the share line + comment question. The template's `SignOff` grows the clip out of the last paper scene
   (`FaceReveal`) with `OutroShareFollow` (`../series/outro/OutroKit.tsx`): friends + family share card on "share",
   FinShark follow tap on "follow", hearts on "dhanyabaad"; its SFX come from `outro.json` automatically. Never rebuild it.
+- **Sahil, 15 Dec 2026 (job 2026-12-002):**
+  - Keep natural pauses: `voice.json` `"pauses": "keep"`; joins between kept takes leave ≈ 0.5 s (sentence) / 0.35 s (comma).
+  - Retakes: check every kept range with large-v3 in both `hi` and `en` passes; the native pass hides false starts
+    ("Bajar bhau… Bajar bhau"); the English pass shows them. Cut stalls > 0.8 s inside a line by hand in `vo_keep.json`.
+  - Named companies: their real logos (official site, upscaled into `work/public/`) on white cards from frame 0 of the
+    hook, below the chin and above the captions, each pulsing as its name is spoken; reuse them on body cards.
+  - Hook framing: less headroom. Shift the auto crop down about 110 px and tighten it about 6 % (e.g. `940:1671:440:650`
+    on a 2160×3840 clip). Zooms: 2 slow pulses (1.05–1.06, hold 1.3–1.6 s), never planPunches' faster defaults.
+  - Music must be audible: start `boost` high (0.6) and let QC lower it to the 11 dB gap. Never deliver a bed QC set
+    below 0.15; that means room noise was measured as "music" (check `.venv-df` and the `gate`).
+  - SFX: a soft whoosh on every scene change, object sounds at −1…−4 dB (−5…−8 was inaudible).
 - **Two cuts:** `final.mp4` (TikTok, opens on the hook line), `final_ig.mp4` (own encode, no TikTok watermark),
   `cover.jpg` = the hook frame. Run the 11-point checklist in `content-rules.md` on the cut.
 
