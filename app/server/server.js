@@ -26,6 +26,7 @@ const jobDir = (id, job) => path.join(S.CLIENTS, id, "jobs", job);
 const need = (ok, status, msg) => { if (!ok) throw new S.HttpError(status, msg); };
 const json = (res, code, body) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(body)); };
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+const mtime = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
 
 function clientPage(id) {
   const d = S.clientDetail(id);
@@ -36,7 +37,8 @@ function jobPage(id, job) {
   const j = S.listJobs(id).find((x) => x.id === job);
   need(j, 404, "no such job");
   const files = Object.fromEntries(Object.entries(FILES).map(([k, rel]) => [k, read(path.join(jobDir(id, job), rel))]));
-  return { clientId: id, clientName: S.clientDetail(id).client.name, statuses: S.JOB_STATUSES, job: j, files };
+  const mtimes = Object.fromEntries(Object.entries(FILES).map(([k, rel]) => [k, mtime(path.join(jobDir(id, job), rel))]));
+  return { clientId: id, clientName: S.clientDetail(id).client.name, statuses: S.JOB_STATUSES, job: j, files, mtimes };
 }
 function body(req) {
   return new Promise((resolve, reject) => {
@@ -79,10 +81,13 @@ async function handle(req, res) {
     const j = S.listJobs(id).find((x) => x.id === job);
     need(j, 404, "no such job");
     need(typeof b.text === "string", 400, "text required");
-    S.writeText(path.join(jobDir(id, job), FILES[name]), b.text.endsWith("\n") ? b.text : b.text + "\n");
+    const file = path.join(jobDir(id, job), FILES[name]);
+    // Someone (Claude, a teammate, another tab) saved since this page loaded: refuse instead of overwriting their work.
+    need(b.force || b.mtime === undefined || b.mtime === mtime(file), 409, "This file changed since you opened it. Copy your edits, reload, and apply them again.");
+    S.writeText(file, b.text.endsWith("\n") ? b.text : b.text + "\n");
     S.appendLog(id, { job, title: `Edited ${name}: ${j.title}`, path: `jobs/${job}/${FILES[name]}` });
     S.status(id);
-    return json(res, 200, { ok: true });
+    return json(res, 200, { ok: true, mtime: mtime(file) });
   }
   if (req.method === "PATCH" && (m = p.match(new RegExp(`^/api/job/${ID}/${ID}$`)))) {
     need(isClient(m[1]), 404, "no such client");

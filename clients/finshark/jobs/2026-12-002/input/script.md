@@ -25,19 +25,19 @@ Purana shareholder lai matra milne thap share, arthat right share, Prabhu Insura
 
 ## Script (voice memo: everything below the hook)
 
-Maanau Hari dai sanga Prabhu Insurance ko 100 kitta share cha. Company lai thap paisa chahida, naya manche bhanda pahila purana shareholder lai nai thap share kinne mauka dinchha. Yaslai right share bhanincha. Bajar bhau 100 bhanda dherai mathi bhaye pani, right share kitta ko 100 mai paainchha. Hari dai jhandai 43 kitta thap paunuhunchha, ani Mandakini ma 100 kitta bhaye 66.
+Maanau Hari dai sanga Prabhu Insurance ko 100 kitta share cha. Company lai thap paisa chahida, naya manche bhanda pahila purana shareholder lai nai thap share kinne mauka dinchha. Yaslai right share bhanincha. Bajar bhau 100 bhanda dherai mathi bhaye pani, right share kitta ko 100 mai paainchha. Hari dai le aba jhandai 43 kitta thap paunuhunchha, ani Mandakini ko 66 share.
 
-Tara Poush 7 ko book close samma jasko demat ma Prabhu ko share thiyo, unle matra yo mauka paunchhan.
+Tara book close ko din samma jasko demat ma share thiyo, unle matra yo mauka paunchhan, jastai Prabhu ko lagi Poush 7.
 
-Issue khulepachhi Meroshare ko My ASBA ma gaera Apply for Issue bhitra yo right share chhannus, ani kitta, bank ra CRN halera transaction PIN le apply garnus. Paisa turuntai katdaina, pahila block matra hunchha.
+Issue khulepachhi Meroshare ko My ASBA ma gaera Apply for Issue bhitra yo right share chhannus, ani kitta, bank ra CRN halera transaction PIN rakhi apply garnuhos. Paisa turuntai katdaina, pahila block matra hunchha.
 
 Ani sabai bhanda mahatwapurna kura, naya share thapiyepachhi bhau milayera ghatchha. Tesaile nabhare Hari dai ko share ko mulya matra ghatchha, ani unko bhag lilami ma gayera arkai le kinchha.
 
-Yo share bhayeka sathi lai pathaunus. Tapai le kahile right share bharnu bhayeko cha? Comment ma lekhnus.
+Yo share bhayeka sathi lai pathaunus. Tapai le kahile right share bharnu bhayeko cha? Comment ma lekhnuhola.
 
 ## What changed from v1
 - **Why apply, made concrete:** the market price is far above Rs 100 (PRIN Rs 599.90, MHL Rs 527 on 10 Dec), yet the right share costs Rs 100. Spoken without a number, because the price moves before posting.
-- **Book close still true after Poush 7:** "Poush 7 ma cha … pugisakeko hunu parchha" would be stale by the time the issue opens (always after book close). Now: "whoever held the share on Poush 7 gets it".
+- **Book close still true after Poush 7:** "Poush 7 ma cha … pugisakeko hunu parchha" would be stale by the time the issue opens (always after book close). Now a general rule that covers both companies ("whoever held the share on book-close day gets it"), with Prabhu's Poush 7 as the example. Mandakini's book-close date isn't published yet (checked 15 Dec), so no date is spoken for it.
 - **"Paisa katdaina" fixed:** under ASBA the money is blocked first and debited on allotment, so "it isn't taken" was misleading. Now "not taken right away, only blocked first".
 - Trimmed 13 words to stay under the 90 s how-to cap.
 

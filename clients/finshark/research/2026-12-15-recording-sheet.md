@@ -39,18 +39,18 @@ Demat number dina thik ho, tara password, PIN ra OTP chai jasle sodhe pani nadin
 
 Demat number khojiraheko sathi lai yo pathaunus. Tapai ko pahilo IPO kun thiyo? Comment ma lekhnus.
 
-**2026-12-002 · Right share: Prabhu 43%, Mandakini 66%** (~162 words, ~70 s)
+**2026-12-002 · Right share: Prabhu 43%, Mandakini 66%** (~165 words, ~72 s)
 ⚠ check on the day: Rs 100 a unit and the opening dates (dated hook)
 
-Maanau Hari dai sanga Prabhu Insurance ko 100 kitta share cha. Company lai thap paisa chahida, naya manche bhanda pahila purana shareholder lai nai thap share kinne mauka dinchha. Yaslai right share bhanincha. Bajar bhau 100 bhanda dherai mathi bhaye pani, right share kitta ko 100 mai paainchha. Hari dai jhandai 43 kitta thap paunuhunchha, ani Mandakini ma 100 kitta bhaye 66.
+Maanau Hari dai sanga Prabhu Insurance ko 100 kitta share cha. Company lai thap paisa chahida, naya manche bhanda pahila purana shareholder lai nai thap share kinne mauka dinchha. Yaslai right share bhanincha. Bajar bhau 100 bhanda dherai mathi bhaye pani, right share kitta ko 100 mai paainchha. Hari dai le aba jhandai 43 kitta thap paunuhunchha, ani Mandakini ko 66 share.
 
-Tara Poush 7 ko book close samma jasko demat ma Prabhu ko share thiyo, unle matra yo mauka paunchhan.
+Tara book close ko din samma jasko demat ma share thiyo, unle matra yo mauka paunchhan, jastai Prabhu ko lagi Poush 7.
 
-Issue khulepachhi Meroshare ko My ASBA ma gaera Apply for Issue bhitra yo right share chhannus, ani kitta, bank ra CRN halera transaction PIN le apply garnus. Paisa turuntai katdaina, pahila block matra hunchha.
+Issue khulepachhi Meroshare ko My ASBA ma gaera Apply for Issue bhitra yo right share chhannus, ani kitta, bank ra CRN halera transaction PIN rakhi apply garnuhos. Paisa turuntai katdaina, pahila block matra hunchha.
 
 Ani sabai bhanda mahatwapurna kura, naya share thapiyepachhi bhau milayera ghatchha. Tesaile nabhare Hari dai ko share ko mulya matra ghatchha, ani unko bhag lilami ma gayera arkai le kinchha.
 
-Yo share bhayeka sathi lai pathaunus. Tapai le kahile right share bharnu bhayeko cha? Comment ma lekhnus.
+Yo share bhayeka sathi lai pathaunus. Tapai le kahile right share bharnu bhayeko cha? Comment ma lekhnuhola.
 
 **2026-12-003 · Insurance IPO aba Rs 100 bhanda mahango?** (~173 words, ~75 s)
 ⚠ check before posting: any SEBON premium procedure or named insurance IPO

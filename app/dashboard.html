@@ -91,7 +91,7 @@ const cHref = (id) => `#/c/${encodeURIComponent(id)}`;
 const jHref = (id, job) => `#/c/${encodeURIComponent(id)}/j/${encodeURIComponent(job)}`;
 const DONE = new Set(["delivered", "posted"]);
 
-function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.style.background = bad ? "var(--bad)" : ""; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.style.background = bad ? "var(--bad)" : ""; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), bad ? 6000 : 2200); }
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: opts.body ? { "content-type": "application/json", "x-studio": "1" } : {} });
   const d = await r.json().catch(() => ({}));
@@ -207,7 +207,7 @@ function profile(id, a, all) {
 let dirty = {};
 async function job(id, jobId, file) {
   const d = await api(`/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}`);
-  const j = d.job, files = d.files;
+  const j = d.job, files = d.files, mtimes = d.mtimes;
   crumbs([`<a href="${cHref(id)}">${esc(d.clientName)}</a>`, `<b>${esc(j.id)}</b>`]);
   $("stamp").textContent = "";
   dirty = {};
@@ -243,8 +243,8 @@ async function job(id, jobId, file) {
   $("ed").oninput = () => { text[file] = $("ed").value; const was = !!dirty[file]; dirty[file] = text[file] !== files[file]; $("save").disabled = !dirty[file]; if (was !== dirty[file]) tabs(); };
   const save = async () => {
     if (!dirty[file]) return;
-    try { await send("PUT", `/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}/file/${file}`, { text: fm[file] + text[file] });
-      files[file] = text[file]; dirty[file] = false; show(); toast(`${names[file]} saved`);
+    try { const r = await send("PUT", `/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}/file/${file}`, { text: fm[file] + text[file], mtime: mtimes[file] });
+      mtimes[file] = r.mtime; files[file] = text[file]; dirty[file] = false; show(); toast(`${names[file]} saved`);
     } catch (e) { toast(e.message, true); }
   };
   $("save").onclick = save;
@@ -252,13 +252,15 @@ async function job(id, jobId, file) {
   show();
 }
 
+window.addEventListener("focus", () => { if (/\/j\//.test(location.hash) && !unsaved()) route(); });
+
 // ---------- routing ----------
 let timer, lastHash = location.hash;
 const unsaved = () => Object.values(dirty).some(Boolean);
 window.addEventListener("beforeunload", (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ""; } });
 async function route() {
   if (unsaved() && !confirm("You have unsaved changes. Leave anyway?")) { history.replaceState(null, "", lastHash); return; }
-  dirty = {}; lastHash = location.hash; clearInterval(timer);
+  const same = lastHash === location.hash; dirty = {}; lastHash = location.hash; clearInterval(timer);
   const h = location.hash.replace(/^#/, "");
   let m;
   try {
@@ -266,7 +268,7 @@ async function route() {
     else if ((m = h.match(/^\/c\/([a-z0-9-]+)(?:\/(jobs|profile|activity))?$/))) await client(m[1], m[2] || "jobs");
     else { await overview(); timer = setInterval(() => overview().catch(() => {}), 30000); }
   } catch (e) { $("view").innerHTML = `<div class="card empty">${esc(e.message)} · <a href="#/" style="color:var(--accent)">back to Studio</a></div>`; }
-  window.scrollTo(0, 0);
+  if (!same) window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 route();

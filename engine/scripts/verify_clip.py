@@ -24,18 +24,21 @@ def main() -> int:
     parser.add_argument("--model", default="small")
     args = parser.parse_args()
 
+    import numpy as np
     from faster_whisper import WhisperModel
 
-    with tempfile.TemporaryDirectory() as tmp:
-        clip = Path(tmp) / "clip.wav"
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-ss", str(args.start), "-t", str(args.duration), "-i", str(args.input), "-vn", "-ac", "1", "-ar", "16000", str(clip)],
-            check=True,
-        )
+    # Decode with ffmpeg to raw 16 kHz mono float PCM and pass the array: faster-whisper's own
+    # PyAV decoder breaks on PyAV >= 15 (open() lost metadata_errors).
+    pcm = subprocess.run(
+        ["ffmpeg", "-v", "error", "-ss", str(args.start), "-t", str(args.duration), "-i", str(args.input), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+        check=True, capture_output=True,
+    ).stdout
+    clip = np.frombuffer(pcm, dtype=np.float32)
+    if True:
         model = WhisperModel(args.model, device="cpu", compute_type="int8")
         for language in (None, "en"):
             segments, _ = model.transcribe(
-                str(clip),
+                clip,
                 language=language,
                 vad_filter=False,
                 word_timestamps=True,
