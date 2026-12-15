@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio</title>
+<style>
+  :root { --bg:#f6f6f3; --card:#fff; --ink:#1c1c1a; --mute:#6b6b66; --line:#e4e4de; --accent:#b8860b; --bad:#c0392b; --ok:#2e7d4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --card:#1e1e1c; --ink:#ececea; --mute:#9a9a94; --line:#2e2e2b; --accent:#e0b040; --bad:#ef6f5e; --ok:#5fbf86; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width:1200px; margin:0 auto; padding:20px 16px 40px; }
+  header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:16px; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; } .kpi span { color:var(--mute); font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:12px; }
+  .wide { grid-column:1/-1; }
+  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:500; font-size:12px; border-top:0; } td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:99px; border:1px solid var(--line); font-size:12px; white-space:nowrap; }
+  .bad { color:var(--bad); } .ok { color:var(--ok); } .mute { color:var(--mute); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--mute); }
+  .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:6px 0; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Studio</h1><span class="mute" id="stamp"></span></header>
+  <section class="kpis" id="kpis"></section>
+  <section class="grid">
+    <div class="card wide"><h2>Clients</h2><div class="scroll" id="clients"></div></div>
+    <div class="card"><h2>Pipeline · by due date</h2><div class="scroll" id="pipeline"></div></div>
+    <div class="card"><h2>Calendar · all clients</h2><div class="scroll" id="calendar"></div></div>
+    <div class="card"><h2>Payments due this month</h2><div class="scroll" id="due"></div></div>
+    <div class="card"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const rs = (n) => "Rs " + Number(n || 0).toLocaleString("en-US");
+const dot = (c) => `<span class="dot" style="background:${/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "var(--mute)"}"></span>`;
+const table = (head, rows) => rows.length
+  ? `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table>` : `<div class="empty">Nothing here.</div>`;
+const when = (iso) => { const d = new Date(iso); return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" }) + " " + d.toTimeString().slice(0,5); };
+
+async function load() {
+  let d;
+  try { d = await (await fetch("/api/overview")).json(); } catch { $("stamp").textContent = "server not reachable"; return; }
+  if (d.error) { $("stamp").textContent = d.error; return; }
+  $("stamp").textContent = `${d.month} · updated ${new Date().toTimeString().slice(0,5)}`;
+  const active = d.clients.byStage.active || 0;
+  $("kpis").innerHTML = [
+    [`${active} / ${d.clients.total}`, "active clients / all"],
+    [`${d.reels.delivered}`, `reels delivered this month${d.reels.cap ? ` · ${d.reels.used} of ${d.reels.cap} plan reels` : ""}`],
+    [`${d.pipeline.length}`, `open jobs${d.pipeline.filter((j) => j.overdue).length ? ` · <span class="bad">${d.pipeline.filter((j) => j.overdue).length} overdue</span>` : ""}`],
+    [rs(d.money.paid), `paid of ${rs(d.money.billed)} billed`],
+    [rs(d.money.pending), "pending this month"],
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Profile"], d.list.map((c) =>
+    `<tr><td>${esc(c.name)}</td><td><span class="tag">${esc(c.stage)}</span></td>
+     <td>${esc(c.plan)}${c.proposal ? ` · <span class="mute" title="${esc(c.proposal)}">proposal</span>` : ""}</td>
+     <td class="n">${c.price ? rs(c.price) : "–"}</td><td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td>
+     <td class="n">${c.openJobs}</td><td class="n ${c.total && c.paid >= c.total ? "ok" : ""}">${c.total ? `${rs(c.paid)} / ${rs(c.total)}` : "–"}</td>
+     <td class="n ${c.completeness < 100 ? "mute" : ""}">${c.completeness}%</td></tr>`));
+
+  $("pipeline").innerHTML = table(["Client", "Job", "Status", "Due"], d.pipeline.map((j) =>
+    `<tr><td>${dot(j.color)}${esc(j.clientName)}</td><td>${esc(j.title)} <span class="mute">${esc(j.jobId)}</span></td>
+     <td><span class="tag">${esc(j.status)}</span></td><td class="n ${j.overdue ? "bad" : ""}">${esc(j.due || "–")}</td></tr>`));
+
+  const upcoming = d.calendar.filter((x) => x.date >= d.today);
+  $("calendar").innerHTML = table(["Date", "Client", "Job", ""], upcoming.slice(0, 40).map((x) =>
+    `<tr><td class="n">${esc(x.date)}</td><td>${dot(x.color)}${esc(x.clientName)}</td><td>${esc(x.title)}</td>
+     <td><span class="tag">${x.kind === "publish" ? "post" : "due"}</span> <span class="mute">${esc(x.status)}</span></td></tr>`));
+
+  $("due").innerHTML = table(["Client", "Payment", "Amount"], d.due.map((p) =>
+    `<tr><td>${dot(p.color)}${esc(p.clientName)}</td><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td></tr>`));
+
+  $("recent").innerHTML = table(["When", "Who", "Client", "What"], d.recent.map((e) =>
+    `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${dot(e.color)}${esc(e.clientName)}</td>
+     <td>${esc(e.title)}${e.status ? ` <span class="tag">${esc(e.status)}</span>` : ""}</td></tr>`));
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

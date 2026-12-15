@@ -5,13 +5,16 @@ __pycache__/
 *.pyc
 dist/
 .remotion/
-# client data stays local, never pushed
-clients/*/
-!clients/_template/
-# synced so the demo device has this client's notes and memory (chat logs stay local)
-!clients/online-securities/
-clients/online-securities/chats/
-engine/out/
-app/server/.chat-index.json
-app/server/.usage.json
 *.tsbuildinfo
+engine/out/
+# Client text data (briefs, scripts, jobs, billing, log) is pushed so the team's work reaches the dashboard.
+# Media never goes to git: raw footage, renders and working files live in Drive.
+clients/*/jobs/*/input/
+clients/*/jobs/*/work/
+clients/*/jobs/*/output/
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.mp3
+*.aac

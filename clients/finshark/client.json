@@ -1,0 +1,25 @@
+{
+  "id": "finshark",
+  "name": "Finshark",
+  "createdAt": "2026-12-04T04:51:32.110Z",
+  "updatedAt": "2026-12-04T06:04:59.568Z",
+  "stage": "lead",
+  "plan": {
+    "tier": "custom",
+    "term": "1m",
+    "reels": 8,
+    "posts": 0,
+    "price": 0,
+    "payment": "full",
+    "startedAt": null,
+    "proposal": null
+  },
+  "industry": "Creator / educator",
+  "language": "Romanized Nepali",
+  "platforms": [],
+  "presenter": "No one or Sahil",
+  "approver": "Sahil Dangol",
+  "approverContact": "9762415667",
+  "driveFolder": null,
+  "notes": ""
+}

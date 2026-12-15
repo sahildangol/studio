@@ -17,7 +17,7 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 - `input/` — raw recordings, `script.md`, `brief.md` (read-only; never edited).
 - `work/` — `remotion/` (`index.ts`, `Root.tsx`, `Video.tsx`), `public/` (symlinks + `face.mp4`), `words.json`, `captions.ts`, `mix.wav`, `sheet.jpg`.
 - `output/final.mp4` — final rendered and muxed vertical reel.
-- `job.json` — owned by the studio app; `reel.py` never creates or overwrites it.
+- `job.json` — owned by the `studio` command; `reel.py` never creates or overwrites it.
 
 ## Brand Token Resolution
 1. `clients/<client-id>/brand/tokens.json` (shape: `schema/tokens.example.json`; any field may be missing or empty).

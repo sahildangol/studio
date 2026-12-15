@@ -1,18 +1,22 @@
 # Studio
 
-Per-client content system: one folder per client, persistent Claude chats per client, edit engine, price calculator.
+Internal content system: one folder per client, worked on with Claude Code in the terminal, plus a read-only dashboard.
+Needs Node 22+ and the `claude` CLI.
 
 ```bash
-./start.sh          # builds the UI if needed, serves http://localhost:4317 and opens it
+./studio finshark        # open Claude for one client, then ask in plain words: "research gold vs FD", "write script for 2026-12-003"
+./studio status          # one line per client
+./studio dash            # dashboard: clients, pipeline, calendar, payments, activity (http://localhost:4317)
+./studio sync            # when you finish: commit, pull the team's work, push
+./studio help            # every command (jobs, plans, payments, quotes, intake)
 ```
 
 | Path | What |
 |---|---|
-| `clients/<id>/` | everything about one client (see `schema/README.md`) |
-| `schema/intake.json` | the brand questionnaire (form + printable version + generated files) |
-| `docs/intake-questionnaire.md` | printable questionnaire (`node app/server/scripts/questionnaire.js` to refresh) |
-| `pricing.json` | calculator rates, copied from `buisness/plan/packages.md` |
-| `engine/` | edit engine copied from reels, per-client brand (`engine/ENGINE.md`) |
-| `.claude/` | skills, settings, `email-guard.py`, `client-guard.py` |
-| `app/server/` | Node API + chat manager (each chat = one `claude` session on your subscription) |
-| `app/web/` | React UI |
+| `clients/<id>/` | everything about one client (see `schema/README.md`); text is in git, media is in Drive |
+| `pricing.json` | plans and rates, from `~/business/pitch/pricing-plan-v3.html` (the source of truth) |
+| `schema/intake.json` | brand questionnaire; `docs/intake-questionnaire.md` is the printable copy (`node app/server/scripts/questionnaire.js`) |
+| `engine/` | edit engine, per-client brand (`engine/ENGINE.md`) |
+| `app/server/lib/` | data layer (`store.js`) and price calculator (`pricing.js`); check with `node app/server/test.mjs` |
+| `app/dashboard.html` | the dashboard page |
+| `.claude/` | skills, settings, hooks: `log.mjs` (activity log), `client-guard.py`, `email-guard.py` |

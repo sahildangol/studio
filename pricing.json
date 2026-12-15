@@ -1,20 +1,31 @@
 {
-  "source": "Client PDF ~/buisness/pitch/pricing-plan.html (the source of truth). Custom per-reel rates are internal (packages.md).",
+  "source": "Client PDF ~/business/pitch/pricing-plan-v3.html (v3, 2026-12-15) is the source of truth. Custom per-reel rates are internal (~/business/plan/packages.md).",
   "currency": "NPR",
+  "tdsPct": 15,
+  "tdsNote": "Prices are what I receive. The client deducts 15% TDS and pays it to IRD, so their total = price / 0.85.",
   "reel": { "unitSeconds": 90, "maxSeconds": 180, "longUnits": 2, "note": "Up to 90 sec = 1 reel; up to 3 min = 2 reels" },
   "revisionsIncluded": 2,
   "extraRevision": 500,
   "priorityPct": 30,
-  "roundTo": 2500,
+  "roundTo": 500,
   "payment": {
     "full": { "label": "100% upfront", "split": [ { "label": "Upfront", "pct": 100 } ] },
     "half": { "label": "50% upfront + 50% midway", "split": [ { "label": "Upfront", "pct": 50 }, { "label": "Midway", "pct": 50 } ] }
   },
-  "packages": {
-    "basic":    { "reels": 4,  "edit": 7500,  "full": 12500, "extras": { "edit": [], "full": [] } },
-    "standard": { "reels": 8,  "edit": 12500, "full": 20000, "extras": { "edit": [], "full": ["Content calendar"] } },
-    "premium":  { "reels": 12, "edit": 17500, "full": 27500, "extras": { "edit": ["Priority queue"], "full": ["Content calendar", "Priority queue"] } }
+  "terms": {
+    "1m": { "label": "1-month trial", "note": "Cancel with 7 days' notice, effective next month" },
+    "3m": { "label": "3-month growth plan", "note": "Price locked 3 months, +3 extra videos over the term" }
   },
-  "single": { "edit": 2200, "full": 3500 },
-  "custom": { "basis": "premium", "note": "More than 12 reels a month: every reel at the Premium per-reel rate (Premium price / 12 reels), total rounded up to the roundTo step." }
+  "packages": {
+    "basic":    { "reels": 4,  "posts": 2, "price": 13500, "extras": [] },
+    "standard": { "reels": 8,  "posts": 4, "price": 22000, "extras": ["Monthly topic call"] },
+    "premium":  { "reels": 12, "posts": 6, "price": 30500, "extras": ["Monthly topic call", "Priority queue"] }
+  },
+  "single": 3500,
+  "custom": {
+    "note": "More than 12 reels: per-reel rate by volume plus one graphic post per 2 reels, total rounded up to roundTo.",
+    "rates": [ { "from": 13, "perReel": 2200 }, { "from": 25, "perReel": 2100 } ],
+    "perPost": 500,
+    "reelsPerPost": 2
+  }
 }
