@@ -1,23 +1,21 @@
 # Studio
 
-Internal content system: one folder per client, worked on with Claude Code in the terminal, plus a read-only dashboard.
-Needs Node 22+ and the `claude` CLI. First time on a machine: run `./studio <client>` once and accept the trust prompt.
-Until then Claude ignores the studio's permission list and the logging hook, so it asks about every step.
+Internal content system for client reels: research, scripts, editing, posting and analytics, one folder per client,
+plus a read-only dashboard of clients, deadlines, the calendar and payments.
 
-```bash
-./studio finshark        # open Claude for one client, then ask in plain words: "research gold vs FD", "write script for 2026-12-003"
-./studio status          # one line per client
-./studio dash            # dashboard: clients, pipeline, calendar, payments, activity (http://localhost:4317)
-./studio sync            # when you finish: commit, pull the team's work, push
-./studio help            # every command (jobs, plans, payments, quotes, intake)
-```
+**How to use it:** open Claude Code (or another coding agent) in this folder and ask in plain words, e.g.
+"plan FinShark's January", "write the script for the demat video", "client approved, they record tomorrow",
+"mark the upfront payment paid", "open the dashboard". The agent runs the studio commands, follows the skills and
+keeps the dashboard data current. `CLAUDE.md` is its rulebook.
+
+Setup on a new machine: Node 22+, ffmpeg, and the engine's Python environments (`engine/README.md`). Open Claude Code
+here once and accept the trust prompt; until then it ignores the studio's permission list and logging hook.
 
 | Path | What |
 |---|---|
-| `clients/<id>/` | everything about one client (see `schema/README.md`); text is in git, media is in Drive |
+| `clients/<id>/` | one client: profile, brand, skills, series, jobs, billing, activity log (`schema/README.md`); text is in git, footage is in Drive |
+| `.claude/skills/` | the shared skill for each phase; a client's own skills live in `clients/<id>/skills/` |
+| `engine/` | the reel editor (`engine/ENGINE.md`) |
+| `studio` | agent tool: jobs, plans, payments, quotes, intake, context, sync, dashboard (`./studio help`) |
 | `pricing.json` | plans and rates, from `~/business/pitch/pricing-plan-v3.html` (the source of truth) |
-| `schema/intake.json` | brand questionnaire; `docs/intake-questionnaire.md` is the printable copy (`node app/server/scripts/questionnaire.js`) |
-| `engine/` | edit engine, per-client brand (`engine/ENGINE.md`) |
-| `app/server/lib/` | data layer (`store.js`) and price calculator (`pricing.js`); check with `node app/server/test.mjs` |
-| `app/dashboard.html` | the dashboard page |
-| `.claude/` | skills, settings, hooks: `log.mjs` (activity log), `client-guard.py`, `email-guard.py` |
+| `app/` | dashboard page + data layer (`app/server/lib/store.js`, `pricing.js`; check: `node app/server/test.mjs`) |

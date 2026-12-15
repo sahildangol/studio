@@ -7,9 +7,10 @@ import { parseArgs } from "node:util";
 import * as S from "./app/server/lib/store.js";
 import { quote } from "./app/server/lib/pricing.js";
 
-const HELP = `studio <command>
+const HELP = `studio <command>   (agent tools: Claude runs these for the team; people just ask in plain words)
 
   <client> [claude args]                open Claude for one client (e.g. ./studio finshark, or ./studio finshark -p "…")
+  context <client>                      load one client before working on it: summary, status, activity, its skills
   status                                every client, one line each
   dash                                  dashboard on http://localhost:4317
   sync                                  commit your work, pull the team's, push (do it when you finish)
@@ -43,7 +44,8 @@ const need = (n, usage) => { if (a.length < n) throw new S.HttpError(400, `usage
 const pick = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 const rs = (n) => `Rs ${Number(n).toLocaleString("en-US")}`;
 
-function openClaude(id, extra = []) {
+/** Everything an agent needs to start work on one client: summary, status, recent activity, client skills, series. */
+function contextText(id) {
   const dir = S.clientDir(id);
   S.status(id);
   const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : "");
@@ -52,14 +54,20 @@ function openClaude(id, extra = []) {
   const sk = path.join(dir, "skills");
   const local = fs.existsSync(sk) ? fs.readdirSync(sk).filter((f) => f.endsWith(".md")).map((f) =>
     `- clients/${id}/skills/${f}: ${fs.readFileSync(path.join(sk, f), "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"))?.trim() || ""}`).join("\n") : "";
-  const prompt = `Studio client for this session: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
-    `## Recent activity\n${recent || "- none"}\n` + (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "");
-  const r = spawnSync("claude", ["--append-system-prompt", prompt, ...extra], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
+  const series = fs.existsSync(path.join(dir, "series/registry.json")) ? `\nSeries components: clients/${id}/series/registry.json (this client only).\n` : "";
+  return `Studio client: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
+    `## Recent activity\n${recent || "- none"}\n` +
+    (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "") + series;
+}
+
+function openClaude(id, extra = []) {
+  const r = spawnSync("claude", ["--append-system-prompt", contextText(id), ...extra], { cwd: S.STUDIO, stdio: "inherit", env: { ...process.env, STUDIO_CLIENT: id } });
   process.exit(r.status ?? 1);
 }
 
 const cmds = {
   help: () => console.log(HELP),
+  context: () => { need(1, "context <client>"); console.log(contextText(a[0])); },
   status: () => {
     for (const c of S.listClients()) console.log(`${c.id.padEnd(20)} ${c.status.line}`);
   },
