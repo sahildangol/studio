@@ -5,31 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio</title>
 <style>
-  :root { --bg:#f6f6f3; --card:#fff; --ink:#1c1c1a; --mute:#6b6b66; --line:#e4e4de; --accent:#b8860b; --bad:#c0392b; --ok:#2e7d4f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --card:#1e1e1c; --ink:#ececea; --mute:#9a9a94; --line:#2e2e2b; --accent:#e0b040; --bad:#ef6f5e; --ok:#5fbf86; } }
+  :root { --bg:#f3f4f1; --card:#fff; --ink:#17211c; --mute:#5d6560; --line:#e2e5df; --head:#eef1ec; --hover:#f7f9f5;
+          --accent:#2f6f4f; --bad:#c62828; --ok:#1e7d45; --shadow:0 1px 2px rgba(23,33,28,.06), 0 4px 14px rgba(23,33,28,.05); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111412; --card:#1b1f1c; --ink:#eef1ec; --mute:#a3aba5; --line:#2d332f;
+          --head:#222824; --hover:#232a25; --accent:#7df527; --bad:#ff6b5e; --ok:#5fd38d; --shadow:none; } }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, system-ui, sans-serif; }
-  main { max-width:1200px; margin:0 auto; padding:20px 16px 40px; }
-  header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:16px; }
-  h1 { font-size:20px; margin:0; } h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
-  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  .kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; } .kpi span { color:var(--mute); font-size:12px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:12px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:28px 24px 56px; }
+  header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:22px; }
+  h1 { font-size:28px; margin:0; letter-spacing:-.01em; }
+  h2 { font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin:0 0 14px;
+       padding-bottom:10px; border-bottom:2px solid var(--line); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+  .kpi, .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow); }
+  .kpi { border-left:6px solid var(--k, var(--accent)); }
+  .kpi:nth-child(1) { --k:#2e7d32; } .kpi:nth-child(2) { --k:#1565c0; } .kpi:nth-child(3) { --k:#ef6c00; }
+  .kpi:nth-child(4) { --k:#6a1b9a; } .kpi:nth-child(5) { --k:#c62828; }
+  .kpi b { display:block; font-size:34px; line-height:1.15; font-variant-numeric:tabular-nums; color:var(--k, var(--ink)); }
+  .kpi span { color:var(--mute); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:16px; }
   .wide { grid-column:1/-1; }
-  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
-  th { color:var(--mute); font-weight:500; font-size:12px; border-top:0; } td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .tag { display:inline-block; padding:1px 7px; border-radius:99px; border:1px solid var(--line); font-size:12px; white-space:nowrap; }
-  .bad { color:var(--bad); } .ok { color:var(--ok); } .mute { color:var(--mute); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--mute); }
-  .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:6px 0; }
-  a { color:inherit; }
-  .back { text-decoration:none; color:var(--mute); } .back:hover { color:var(--ink); }
-  .sw { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; } .sw div { text-align:center; font-size:12px; color:var(--mute); }
-  .sw i { display:block; width:64px; height:44px; border-radius:8px; border:1px solid var(--line); margin-bottom:4px; }
-  dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0; } dt { color:var(--mute); } dd { margin:0; }
-  ul.l { margin:0; padding-left:18px; } .logo { width:56px; height:56px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
-  .head { display:flex; align-items:center; gap:14px; margin-bottom:16px; } .head h1 { margin:0; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { text-align:left; padding:10px 12px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.04em; background:var(--head); border-top:0; }
+  th:first-child { border-radius:8px 0 0 8px; } th:last-child { border-radius:0 8px 8px 0; }
+  tr:hover td { background:var(--hover); }
+  td:has(> .dot) { white-space:nowrap; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tag { display:inline-block; padding:3px 11px; border-radius:99px; font-size:13px; font-weight:600; white-space:nowrap;
+         background:var(--tb, #e8ebe6); color:var(--tc, #3c4540); }
+  /* client stages */
+  .t-lead { --tb:#eceff1; --tc:#455a64; } .t-free-edit { --tb:#e3f2fd; --tc:#1565c0; } .t-proposal { --tb:#fff3e0; --tc:#e65100; }
+  .t-active { --tb:#e8f5e9; --tc:#1b5e20; } .t-paused { --tb:#fff8e1; --tc:#8d6e00; } .t-ended { --tb:#fbe9e7; --tc:#b71c1c; }
+  /* job statuses, in pipeline order */
+  .t-idea { --tb:#eceff1; --tc:#455a64; } .t-research { --tb:#ede7f6; --tc:#4527a0; } .t-script { --tb:#e3f2fd; --tc:#1565c0; }
+  .t-client-approval { --tb:#fff3e0; --tc:#e65100; } .t-footage { --tb:#e0f7fa; --tc:#00695c; } .t-editing { --tb:#f3e5f5; --tc:#7b1fa2; }
+  .t-revision { --tb:#fce4ec; --tc:#ad1457; } .t-delivered { --tb:#e8f5e9; --tc:#1b5e20; } .t-posted { --tb:#1b5e20; --tc:#fff; }
+  .t-post { --tb:#e8f5e9; --tc:#1b5e20; } .t-due { --tb:#fff3e0; --tc:#e65100; }
+  @media (prefers-color-scheme: dark) { .tag { filter:saturate(1.1); background:color-mix(in srgb, var(--tc, #888) 22%, transparent); color:color-mix(in srgb, var(--tc, #ccc) 35%, #fff); } }
+  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); font-weight:600; } .mute { color:var(--mute); }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; vertical-align:middle; background:var(--mute); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--line); }
+  .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:8px 0; font-style:italic; }
+  a { color:inherit; } td a { color:var(--accent); font-weight:600; text-decoration:none; } td a:hover { text-decoration:underline; }
+  .back { text-decoration:none; color:var(--mute); font-size:15px; } .back:hover { color:var(--ink); }
+  h1 .back { color:var(--ink); font-size:28px; }
+  .sw { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:16px; } .sw div { text-align:center; font-size:13px; color:var(--mute); }
+  .sw i { display:block; width:84px; height:58px; border-radius:10px; border:1px solid var(--line); margin-bottom:6px; box-shadow:var(--shadow); }
+  .sw b { display:block; color:var(--ink); font-size:14px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:8px 18px; margin:0; font-size:15px; }
+  dt { color:var(--mute); font-weight:600; } dd { margin:0; }
+  ul.l { margin:0; padding-left:20px; } ul.l li { margin:2px 0; }
+  .logo { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid var(--brand, var(--line)); }
+  .head { display:flex; align-items:center; gap:18px; margin-bottom:20px; padding:20px 22px; background:var(--card);
+          border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); border-top:6px solid var(--brand, var(--accent)); }
+  .head h1 { margin:0 0 6px; } .head .mute { font-size:15px; }
 </style>
 </head>
 <body>
@@ -39,10 +68,10 @@
   <section class="kpis" id="kpis"></section>
   <section class="grid">
     <div class="card wide"><h2>Clients</h2><div class="scroll" id="clients"></div></div>
-    <div class="card"><h2>Pipeline · by due date</h2><div class="scroll" id="pipeline"></div></div>
+    <div class="card wide"><h2>Pipeline · by due date</h2><div class="scroll" id="pipeline"></div></div>
     <div class="card"><h2>Calendar · all clients</h2><div class="scroll" id="calendar"></div></div>
     <div class="card"><h2>Payments due this month</h2><div class="scroll" id="due"></div></div>
-    <div class="card"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
+    <div class="card wide"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
   </section>
   </div>
   <div id="detail" hidden></div>
@@ -51,6 +80,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const rs = (n) => "Rs " + Number(n || 0).toLocaleString("en-US");
+const tag = (v, label) => `<span class="tag t-${esc(String(v).toLowerCase().replace(/[^a-z-]/g, ""))}">${esc(label ?? v)}</span>`;
 const dot = (c) => `<span class="dot" style="background:${/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "var(--mute)"}"></span>`;
 const table = (head, rows) => rows.length
   ? `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table>` : `<div class="empty">Nothing here.</div>`;
@@ -71,7 +101,7 @@ async function load() {
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
 
   $("clients").innerHTML = table(["Client", "Stage", "Plan", "Price/mo", "Reels", "Open", "Paid", "Median views", "Profile"], d.list.map((c) =>
-    `<tr><td><a href="#/c/${encodeURIComponent(c.id)}">${esc(c.name)}</a></td><td><span class="tag">${esc(c.stage)}</span></td>
+    `<tr><td><a href="#/c/${encodeURIComponent(c.id)}">${esc(c.name)}</a></td><td>${tag(c.stage)}</td>
      <td>${esc(c.plan)}${c.proposal ? ` · <span class="mute" title="${esc(c.proposal)}">proposal</span>` : ""}</td>
      <td class="n">${c.price ? rs(c.price) : "–"}</td><td class="n">${c.reelsUsed}${c.reelsCap ? ` / ${c.reelsCap}` : ""}</td>
      <td class="n">${c.openJobs}</td><td class="n ${c.total && c.paid >= c.total ? "ok" : ""}">${c.total ? `${rs(c.paid)} / ${rs(c.total)}` : "–"}</td>
@@ -80,19 +110,19 @@ async function load() {
 
   $("pipeline").innerHTML = table(["Client", "Job", "Status", "Due"], d.pipeline.map((j) =>
     `<tr><td>${dot(j.color)}${esc(j.clientName)}</td><td>${esc(j.title)} <span class="mute">${esc(j.jobId)}</span></td>
-     <td><span class="tag">${esc(j.status)}</span></td><td class="n ${j.overdue ? "bad" : ""}">${esc(j.due || "–")}</td></tr>`));
+     <td>${tag(j.status)}</td><td class="n ${j.overdue ? "bad" : ""}">${esc(j.due || "–")}</td></tr>`));
 
   const upcoming = d.calendar.filter((x) => x.date >= d.today);
   $("calendar").innerHTML = table(["Date", "Client", "Job", ""], upcoming.slice(0, 40).map((x) =>
     `<tr><td class="n">${esc(x.date)}</td><td>${dot(x.color)}${esc(x.clientName)}</td><td>${esc(x.title)}</td>
-     <td><span class="tag">${x.kind === "publish" ? "post" : "due"}</span> <span class="mute">${esc(x.status)}</span></td></tr>`));
+     <td>${tag(x.kind === "publish" ? "post" : "due")} ${tag(x.status)}</td></tr>`));
 
   $("due").innerHTML = table(["Client", "Payment", "Amount"], d.due.map((p) =>
     `<tr><td>${dot(p.color)}${esc(p.clientName)}</td><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td></tr>`));
 
   $("recent").innerHTML = table(["When", "Who", "Client", "What"], d.recent.map((e) =>
     `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${dot(e.color)}${esc(e.clientName)}</td>
-     <td>${esc(e.title)}${e.status ? ` <span class="tag">${esc(e.status)}</span>` : ""}</td></tr>`));
+     <td>${esc(e.title)}${e.status ? ` ${tag(e.status)}` : ""}</td></tr>`));
 }
 // ---------- one client: #/c/<id> ----------
 const list = (v) => Array.isArray(v) ? (v.length ? `<ul class="l">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") : esc(v);
@@ -120,8 +150,8 @@ async function loadClient(id) {
 
   $("detail").innerHTML = `
     <p><a class="back" href="#/">← All clients</a></p>
-    <div class="head">${logo ? `<img class="logo" src="${logo}" alt="">` : ""}
-      <div><h1>${esc(c.name)}</h1><span class="tag">${esc(c.stage)}</span> <span class="mute">${esc(d.planLabel)} · profile ${d.completeness.pct}%</span></div></div>
+    <div class="head" style="${hex(a.color_primary) ? `--brand:${a.color_primary}` : ""}">${logo ? `<img class="logo" src="${logo}" alt="">` : ""}
+      <div><h1>${esc(c.name)}</h1>${tag(c.stage)} <span class="mute">${esc(d.planLabel)} · profile ${d.completeness.pct}%</span></div></div>
     <section class="kpis">${[
       [`${st.reelsUsed}${st.reelsCap ? ` / ${st.reelsCap}` : ""}`, "reels delivered this month"],
       [`${st.openJobs.length}`, `open jobs${d.jobs.some((j) => j.due && j.due < d.today && !["delivered","posted"].includes(j.status)) ? ' · <span class="bad">overdue</span>' : ""}`],
@@ -129,7 +159,7 @@ async function loadClient(id) {
       [d.medianViews === null ? "–" : Number(d.medianViews).toLocaleString("en-US"), "median views, last 5 posts"],
     ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("")}</section>
     <section class="grid">
-      ${card("Brand", (colors.length ? `<div class="sw">${colors.map(([n, v, src]) => `<div><i style="background:${v}"></i>${n}<br>${esc(v)}${src ? ` <span title="from the ${a.theme || "light"} theme">·</span>` : ""}</div>`).join("")}</div>` : "") +
+      ${card("Brand", (colors.length ? `<div class="sw">${colors.map(([n, v, src]) => `<div><i style="background:${v}"></i><b>${n}</b>${esc(v)}${src ? ` <span title="from the ${a.theme || "light"} theme">·</span>` : ""}</div>`).join("")}</div>` : "") +
         dl([["Heading font", a.font_heading], ["Body font", a.font_body], ["Theme", a.theme], ["Logo", a.logo_placement],
             ["Captions", [a.caption_style, a.caption_case, a.caption_language].filter(Boolean).join(" · ")], ["Motion", a.motion],
             ["Music / SFX", [a.music_mood, a.sfx].filter(Boolean).join(" · ")], ["Sign-off", a.intro_outro]]))}
@@ -148,13 +178,13 @@ async function loadClient(id) {
         (pays.length ? table(["Payment", "Amount", "Status"], pays.map((p) => `<tr><td>${esc(p.label)}</td><td class="n">${rs(p.amount)}</td><td class="${p.status === "paid" ? "ok" : ""}">${esc(p.status)}${p.paidAt ? ` <span class="mute">${esc(p.paidAt.slice(0,10))}</span>` : ""}</td></tr>`)) : `<div class="empty">No billing this month.</div>`))}
       ${card("Their own skills", d.skills.length ? table(["Skill", "Use for"], d.skills.map((k) => `<tr><td>${esc(k.title)}</td><td class="mute">${esc(k.about.slice(0, 160))}${k.about.length > 160 ? "…" : ""}</td></tr>`)) : `<div class="empty">Nothing yet.</div>`)}
       ${card("Jobs", table(["Job", "Status", "Due", "Publish", "Links"], d.jobs.map((j) =>
-        `<tr><td>${esc(j.title)} <span class="mute">${esc(j.id)}</span></td><td><span class="tag">${esc(j.status)}</span></td>
+        `<tr><td>${esc(j.title)} <span class="mute">${esc(j.id)}</span></td><td>${tag(j.status)}</td>
          <td class="n ${j.due && j.due < d.today && !["delivered","posted"].includes(j.status) ? "bad" : ""}">${esc(j.due || "–")}</td><td class="n">${esc(j.publish || "–")}</td>
          <td>${Object.entries(j.links || {}).filter(([, u]) => /^https?:\/\//.test(u)).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join(" · ") || "–"}</td></tr>`)), true)}
       ${card("Post stats · latest check", table(["Job", "Platform", "Views", "Watch %", "Hold 2 s", "FYP %", "Follows", "Saves"], [...latest.values()].reverse().map((s) =>
         `<tr><td>${esc(jobTitle[s.job] || s.job)}</td><td>${esc(s.platform)}</td>${["views","watchPct","hold2sPct","fypPct","follows","saves"].map((k) => `<td class="n">${s[k] ?? "–"}</td>`).join("")}</tr>`)), true)}
       ${card("Recent activity", table(["When", "Who", "What"], d.log.map((e) =>
-        `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${esc(e.title)}${e.status ? ` <span class="tag">${esc(e.status)}</span>` : ""}</td></tr>`)))}
+        `<tr><td class="n mute">${when(e.at)}</td><td>${esc(e.who)}</td><td>${esc(e.title)}${e.status ? ` ${tag(e.status)}` : ""}</td></tr>`)))}
       ${card("Profile gaps", d.completeness.missing.length ? list(d.completeness.missing.map((m) => `${m.label} (${m.section})`)) : `<div class="empty ok">Profile complete.</div>`)}
     </section>`;
 }
