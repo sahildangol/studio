@@ -9,7 +9,7 @@ Inputs (all in clients/<client>/jobs/<job>/work/):
                optional "dur" (s) + "fadeout" (s, default 0.25) trim a cue, e.g. an ambience bed that stops on cue
                types are listed in assets/audio/sfx/README.md
   audio.json   optional {"music": "thinking_music.mp3", "vacuums": [37.6, 121.5],
-               "keys": [[t, gain], …], "boost": 1.0, "level": true,
+               "keys": [[t, gain] | ["^word", gain, dt], …] (bed level, default 0.72), "boost": 1.0, "level": true,
                "outro": 0, "fade": 1.2}  outro = seconds of tail after the footage (voice padded with silence),
                fade = length of the final music fade (ends at footage + outro); defaults = old behaviour.
                level = phrase leveller (default on): evens takes recorded at different levels.
@@ -244,7 +244,10 @@ def main() -> int:
     ref = float(np.median(energy[energy > 0]))
     music *= np.clip(np.sqrt(ref / np.maximum(energy, ref * 0.05)), 0.5, 2.0)[:, None]
     music *= 10 ** ((-13.0 - 20 * np.log10(float(np.sqrt((music ** 2).mean())) + 1e-9)) / 20)
-    keys = [(0.0, 0.0), (0.3, 0.72)] + [tuple(k) for k in cfg.get("keys", [])] + [(total - fade, 0.5 if fade <= 1.2 else 0.62), (total, 0.0)]
+    # keys: [t, gain] or word-anchored ["^regex", gain, dt] (onset + dt), so a re-cut voice re-times the envelope
+    ukeys = [(onset(words, k[0]) + (float(k[2]) if len(k) > 2 else 0.0), float(k[1])) if isinstance(k[0], str) else (float(k[0]), float(k[1]))
+             for k in cfg.get("keys", [])]
+    keys = [(0.0, 0.0), (0.3, 0.72)] + ukeys + [(total - fade, 0.5 if fade <= 1.2 else 0.62), (total, 0.0)]
     for v in cfg.get("vacuums", []):
         nxt = min((w for w in words if w["start"] >= v - 0.05), key=lambda w: w["start"], default=None)
         if not nxt or nxt["i"] == 0:

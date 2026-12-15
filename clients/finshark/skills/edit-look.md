@@ -17,7 +17,16 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
   wall). No pill, lime band or other text on the face: captions carry the number.
 - **Calm camera:** smoothed tracking, subtle zoom pulses only on impactful words; never jumpy or shaky.
 - **Soft transitions:** paper wipes up over the hook, the outro grows out; no hard cuts.
-- **Natural pauses:** > 0.8 s → 0.55 s; ~0.5 s between the face hook and the memo, wipe inside it.
+- **Natural pauses:** keep the memo's own pauses (`work/voice.json` `"pauses": "keep"`); capping them to 0.55 s made 003
+  feel rushed (Sahil, 15 Dec). Cut only retakes and dead air before the first word; ~0.5 s between the face hook and the memo.
+- **Voice clean-up:** light denoise (`"denoise_db": 24` in voice.json; 30 sounded processed on his quiet-room memos), no
+  pause gate in `audio.json`.
+- **Hook engineering (15 Dec):** a bare face + word is "boring". Give the hook 2–3 timed beats on the spoken words: real
+  logos of the named companies as floating circular bubbles behind the head (`LogoCollage shape="circle"` via
+  FaceTextBehind `behind`, scatter out on the hand-off), the stake as a price tag that gets struck/changed on the twist word,
+  one SFX per beat.
+- **Music:** upbeat and fun under the body (e.g. `electro_cabello.mp3`), not the slow thoughtful beds; vacuums still
+  before the re-hook and the warning.
 - **Frame 1 (no face hook):** lime `HookCard` (`positive` #7df527) with the script card's 1–3 word label (max 6) in large
   ink Poppins Black + the one number, logo or notice; the label then shrinks into a small corner format chip
   (Alert / Price day / How-to) or dissolves. No series names or "Ep. N", ever.
@@ -47,6 +56,10 @@ format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads 
     on a 2160×3840 clip). Zooms: 2 slow pulses (1.05–1.06, hold 1.3–1.6 s), never planPunches' faster defaults.
   - Music must be audible: start `boost` high (0.6) and let QC lower it to the 11 dB gap. Never deliver a bed QC set
     below 0.15; that means room noise was measured as "music" (check `.venv-df` and the `gate`).
+  - Logo orbs bounce in on open (spring overshoot from 0, 0.14 s stagger, settled before the 0.5 s cover frame).
+  - Lift the music in the face hook: `audio.json` `keys` [[0.31, 1.45], ["^<last hook word>", 1.45, 0], ["^<first memo word>", 0.72, 0.15]]
+    (+6 dB under the hook), a soft `riser` into the wipe; then raise `boost` until QC's gap sits at ~11.5–12 dB.
+  - Natural pauses are sacred: never let `vo`, `tighten` or a gate shorten them; check gaps in words.json after every re-cut.
   - SFX: a soft whoosh on every scene change, object sounds at −1…−4 dB (−5…−8 was inaudible).
 - **Two cuts:** `final.mp4` (TikTok, opens on the hook line), `final_ig.mp4` (own encode, no TikTok watermark),
   `cover.jpg` = the hook frame. Run the 11-point checklist in `content-rules.md` on the cut.
