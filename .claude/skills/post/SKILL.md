@@ -35,6 +35,11 @@ Write them to `jobs/<job>/captions.md`, show them, and get a yes before posting.
 4. A disclaimer for money or health topics ("Educational only, not financial/medical advice"), or the client's own wording.
 5. **Hashtags:** about 8 on Instagram, about 7 on TikTok (include `#fyp`), about 5 on Facebook. Mix topic tags, a region
    tag and a format tag, plus the client's fixed tags.
+6. **Music credit, when the bed is CC BY** (check `work/audio.json` "music" against `engine/assets/audio/music/README.md`
+   and `engine/assets/licenses/README.md`): the last line on every platform is
+   `Music: <Artist> "<Track>" (<source>), CC BY 4.0`, e.g. `Music: Kevin MacLeod "Dreamer" (incompetech.com), CC BY 4.0`.
+   Without it the post isn't licensed, so don't post. A CC BY photo used in the reel gets the same kind of line
+   (`Photo: <author>, <licence>`). In-house tracks need nothing. If a client won't carry a credit, re-mix with an in-house track.
 Length: Instagram up to 2,200 characters (aim for about 700), TikTok short (about 350), Facebook medium.
 
 ## 3. Uploading the file

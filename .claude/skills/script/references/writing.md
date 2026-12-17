@@ -49,7 +49,9 @@ capital flows, gold → imports and buyers, central bank policy → loan rates) 
 - Target 30–50 s for news and tips, 75–85 s for a story explainer. Hard cap 90 s unless the client format says otherwise.
   At about 2.4 spoken words a second, 120–150 body words ≈ 55–65 s.
 - Cover: the question or number in big text, at most 6 words, a different colour from the last post.
-- Post caption: hook line, 2 lines of value, the comment question, 3–5 hashtags. Spell-checked.
+- Post caption: hook line, 2 lines of value, the comment question, 3–5 hashtags. Spell-checked. If the music or a
+  photo is CC BY, the last line is the credit (`Music: Kevin MacLeod "<Track>" (incompetech.com), CC BY 4.0`); the
+  `post` skill adds it once the track is known.
 - Ending: skills videos end with a save prompt, news videos with a follow prompt, unless the client has a fixed outro.
 
 ## Compliance (finance and health default)

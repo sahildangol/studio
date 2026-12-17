@@ -69,6 +69,29 @@
   .sw { display:inline-block; width:18px; height:18px; border-radius:5px; border:1px solid var(--line); vertical-align:-3px; margin-right:8px; }
   .checks { display:flex; flex-wrap:wrap; gap:6px 14px; } .checks label { display:flex; gap:6px; align-items:center; }
   .toggle { font-size:14px; color:var(--accent); background:none; border:0; cursor:pointer; padding:0; font:inherit; }
+  /* rendered markdown (job files) */
+  .tabs .seg { margin:0 0 6px auto; display:flex; gap:2px; align-self:center; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:2px; }
+  .tabs .seg button { border:0; margin:0; padding:4px 14px; border-radius:6px; font-size:14px; }
+  .tabs .seg button.on { background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .doc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px 34px; min-height:40vh; line-height:1.65; overflow-wrap:anywhere; }
+  .doc > :first-child { margin-top:0; }
+  .doc h1 { font-size:24px; margin:0 0 14px; } .doc h3 { font-size:17px; margin:24px 0 8px; } .doc h4, .doc h5, .doc h6 { font-size:15px; margin:20px 0 6px; }
+  .doc h2 { font-size:19px; font-weight:650; text-transform:none; letter-spacing:-.01em; color:var(--ink); margin:30px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .doc p { margin:0 0 12px; } .doc ul, .doc ol { margin:0 0 12px; padding-left:24px; } .doc li { margin:3px 0; } .doc li > ul, .doc li > ol { margin:2px 0; }
+  .doc .tw { overflow-x:auto; margin:0 0 18px; border:1px solid var(--line); border-radius:10px; }
+  .doc table { font-size:14.5px; line-height:1.5; overflow-wrap:break-word; }
+  .doc .tag { white-space:nowrap; }
+  .doc th { text-transform:none; letter-spacing:0; font-size:13px; color:var(--mute); background:var(--soft); padding:9px 12px; vertical-align:bottom; }
+  .doc td { padding:9px 12px; vertical-align:top; }
+  .doc code { font:13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); padding:1px 5px; border-radius:5px; }
+  .doc pre { background:var(--soft); padding:14px 16px; border-radius:10px; overflow-x:auto; margin:0 0 12px; } .doc pre code { padding:0; background:none; }
+  .doc blockquote { margin:0 0 12px; padding:2px 14px; border-left:3px solid var(--line); color:var(--mute); }
+  .doc hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
+  .doc a { color:var(--accent); text-decoration:underline; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.04em; padding:1px 7px; border-radius:6px; }
+  .t-face { background:#fef3c7; color:#92400e; } .t-voice { background:var(--accent-soft); color:var(--accent); }
+  @media (prefers-color-scheme: dark) { .t-face { background:#422006; color:#fcd34d; } }
+  @media (max-width: 760px) { .doc { padding:20px 18px; } }
   @media (max-width: 760px) { .stats { grid-template-columns:1fr 1fr; } .cols { grid-template-columns:1fr; } .row { grid-template-columns:1fr; gap:6px; } }
 </style>
 </head>
@@ -203,8 +226,65 @@ function profile(id, a, all) {
   });
 }
 
+// ---------- markdown → HTML (escape first, so file text can never inject markup) ----------
+function mdInline(s) {
+  const codes = [];
+  s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => /^(https?:|mailto:|#)/i.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+const mdCells = (l) => { let t = l.trim(); if (t.startsWith("|")) t = t.slice(1); if (t.endsWith("|") && !t.endsWith("\\|")) t = t.slice(0, -1);
+  return t.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|")); };
+const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/, TSEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const mdBlockStart = (l, next) => /^\s*(#{1,6}\s|```|>|([-*_])\s*\2\s*\2[\s\-*_]*$)/.test(l) || LIST.test(l) || (/^\s*\|/.test(l) && TSEP.test(next || ""));
+const tag = (h) => h.replace(/^(FACE|VOICE)\b/, (m) => `<span class="tag t-${m.toLowerCase()}">${m}</span>`);
+function md(src) {
+  const L = src.replace(/\r\n?/g, "\n").split("\n"), out = [];
+  for (let i = 0; i < L.length;) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if (/^\s*```/.test(l)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++;
+      out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`); continue; }
+    if ((m = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/))) { out.push(`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) { out.push("<hr>"); i++; continue; }
+    if (/^\s*\|/.test(l) && TSEP.test(L[i + 1] || "")) {
+      const head = mdCells(l), align = mdCells(L[i + 1]).map((c) => c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : "");
+      const st = (k) => align[k] ? ` style="text-align:${align[k]}"` : "";
+      const rows = []; i += 2;
+      while (i < L.length && /^\s*\|/.test(L[i])) rows.push(mdCells(L[i++]));
+      out.push(`<div class="tw"><table><tr>${head.map((c, k) => `<th${st(k)}>${mdInline(c)}</th>`).join("")}</tr>${rows.map((r) =>
+        `<tr>${head.map((_, k) => `<td${st(k)}>${tag(mdInline(r[k] ?? ""))}</td>`).join("")}</tr>`).join("")}</table></div>`);
+      continue;
+    }
+    if (/^\s*>/.test(l)) { const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, ""));
+      out.push(`<blockquote>${md(buf.join("\n"))}</blockquote>`); continue; }
+    if (LIST.test(l)) {
+      let html = ""; const stack = [];
+      while (i < L.length && L[i].trim() && (LIST.test(L[i]) || (stack.length && /^\s+\S/.test(L[i])))) {
+        const x = L[i++].match(LIST);
+        if (!x) { html += " " + mdInline(L[i - 1].trim()); continue; }
+        const ind = x[1].length, kind = /\d/.test(x[2]) ? "ol" : "ul";
+        while (stack.length > 1 && ind < stack.at(-1).ind) html += `</li></${stack.pop().kind}>`;
+        if (!stack.length || ind > stack.at(-1).ind) { html += `<${kind}>`; stack.push({ ind, kind }); } else html += "</li>";
+        html += "<li>" + mdInline(x[3]).replace(/^\[( |x)\]\s*/i, (_, c) => c.trim() ? "☑ " : "☐ ");
+      }
+      while (stack.length) html += `</li></${stack.pop().kind}>`;
+      out.push(html); continue;
+    }
+    const buf = [l.trim()]; i++;
+    while (i < L.length && L[i].trim() && !mdBlockStart(L[i], L[i + 1])) buf.push(L[i++].trim());
+    out.push(`<p>${buf.map(mdInline).join(" ")}</p>`);
+  }
+  return out.join("\n");
+}
+
 // ---------- job ----------
-let dirty = {};
+let dirty = {}, jobKey = null, mode = localStorage.getItem("studio.mode") === "edit" ? "edit" : "read";
+document.addEventListener("keydown", (e) => jobKey?.(e));
 async function job(id, jobId, file) {
   const d = await api(`/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}`);
   const j = d.job, files = d.files, mtimes = d.mtimes;
@@ -218,7 +298,9 @@ async function job(id, jobId, file) {
       <label>Due<input type="date" id="due" value="${esc(j.due || "")}"></label>
       <label>Publish<input type="date" id="publish" value="${esc(j.publish || "")}"></label>
     </div>
-    <div class="tabs" id="ftabs"></div>
+    <div class="tabs"><div id="ftabs" style="display:flex;gap:4px"></div>
+      <div class="seg"><button data-mode="read">Read</button><button data-mode="edit">Edit</button></div></div>
+    <article class="doc" id="doc" title="Double-click to edit"></article>
     <textarea class="editor" id="ed" spellcheck="false"></textarea>
     <div class="bar"><span class="sub" id="info"></span><button class="btn primary" id="save" disabled>Save</button></div>`;
   const patch = async (k, v) => { try { await send("PATCH", `/api/job/${encodeURIComponent(id)}/${encodeURIComponent(jobId)}`, { [k]: v }); toast("Saved"); } catch (e) { toast(e.message, true); } };
@@ -234,10 +316,16 @@ async function job(id, jobId, file) {
   const tabs = () => { $("ftabs").innerHTML = Object.keys(names).map((k) => `<button data-file="${k}" class="${k === file ? "on" : ""}">${names[k]}${dirty[k] ? `<span class="dot" title="Unsaved"></span>` : ""}</button>`).join("");
     document.querySelectorAll("[data-file]").forEach((b) => b.onclick = () => { text[file] = $("ed").value; file = b.dataset.file; show(); }); };
   const show = () => {
+    const view = text[file].trim() ? mode : "edit"; // nothing to read yet: open the editor
     $("ed").value = text[file]; tabs();
+    $("ed").style.display = view === "edit" ? "" : "none";
+    $("doc").style.display = view === "read" ? "" : "none";
+    if (view === "read") $("doc").innerHTML = md(text[file]);
+    document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === view));
     $("save").disabled = !dirty[file];
     const w = (text[file].match(/\S+/g) || []).length;
-    $("info").textContent = files[file] ? `${w} words · ⌘S to save` : `No ${file} yet. Start typing to create it.`;
+    $("info").textContent = !text[file].trim() ? `No ${file} yet. Start typing to create it.`
+      : view === "read" ? `${w} words · double-click or ⌘E to edit${dirty[file] ? " · unsaved changes" : ""}` : `${w} words · ⌘S to save · ⌘E to read`;
     history.replaceState(null, "", `${jHref(id, jobId)}/${file}`); lastHash = location.hash;
   };
   $("ed").oninput = () => { text[file] = $("ed").value; const was = !!dirty[file]; dirty[file] = text[file] !== files[file]; $("save").disabled = !dirty[file]; if (was !== dirty[file]) tabs(); };
@@ -248,7 +336,14 @@ async function job(id, jobId, file) {
     } catch (e) { toast(e.message, true); }
   };
   $("save").onclick = save;
-  $("ed").onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(); } };
+  const setMode = (m) => { mode = m; localStorage.setItem("studio.mode", m); show(); if (m === "edit") $("ed").focus(); };
+  document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => setMode(b.dataset.mode));
+  $("doc").ondblclick = () => setMode("edit");
+  jobKey = (e) => {
+    if (!(e.metaKey || e.ctrlKey)) return;
+    if (e.key === "s") { e.preventDefault(); save(); }
+    if (e.key === "e") { e.preventDefault(); setMode(mode === "edit" ? "read" : "edit"); }
+  };
   show();
 }
 
@@ -260,7 +355,7 @@ const unsaved = () => Object.values(dirty).some(Boolean);
 window.addEventListener("beforeunload", (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ""; } });
 async function route() {
   if (unsaved() && !confirm("You have unsaved changes. Leave anyway?")) { history.replaceState(null, "", lastHash); return; }
-  const same = lastHash === location.hash; dirty = {}; lastHash = location.hash; clearInterval(timer);
+  const same = lastHash === location.hash; dirty = {}; jobKey = null; lastHash = location.hash; clearInterval(timer);
   const h = location.hash.replace(/^#/, "");
   let m;
   try {
