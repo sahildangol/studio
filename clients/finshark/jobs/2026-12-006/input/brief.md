@@ -1,0 +1,24 @@
+# Brief: FinShark 006: IPO result kasari herne? Him Parbat
+
+Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/skills/edit-look.md` + `content-rules.md`.
+**Beats = the line table in `input/script.md`** (spoken line → on-screen text → visual). This brief doesn't repeat them.
+
+## Story
+Kismat haina, hisab → Bikash's 10 kitta → min 10 kitta rule → lots vs applicants → Not Allotted ≠ Rejected (FACE) → where to check (animated) → money released → share
+
+## Source recording
+- FACE (Sat 19 Dec, on camera): lines 1, 8, 9, 15
+- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14
+- Face clips between VOICE lines go in `work/voice.json` `"faces"` (engine support in progress; fallback: the re-hook as VOICE).
+- Sign-off: 2.2 s face clip (`tail: signoff`).
+
+## Assets
+AppFlowKit BrowserResultCheck + PhoneAppFlow (Menu → ReportScreen) · people-grid · share-kit ShareGrid · budget-kit (lock/coins)
+No screen recordings: app and web steps use AppFlowKit (original illustrated UI, "Simplified" chip, no real logos). Proof shown once as a real screenshot of the source notice.
+
+## Facts shown on screen
+Him Parbat 34,64,500 units (ShareSansar) · [LOTS]/[APPLICANTS]/[N] from the allotment notice
+Details and sources: `research.md`.
+
+## Notes
+70–90 s target (the line table header gives the estimate). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.

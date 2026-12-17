@@ -12,8 +12,10 @@
             > 0.8 s → 0.55 s ({"pauses": "keep"} in work/voice.json opts out), denoise (DeepFilterNet in .venv-df, else RNNoise)
             + EQ (matched to clients/<id>/brand/voice_profile.json when the client has one) → work/voice_clean.wav + plate.
             work/voice.json "head": {"file","in","out"[,"crop"]} prepends an on-camera hook from input/ (tight crop added
-            automatically); "tail": "signoff" appends the client's face sign-off (clients/<id>/assets/outro/outro.json)
-            or {"file","in","out"} any input/ clip. Pair with work/audio.json "voice_chain": "clean".
+            automatically); "faces": [{"file","in","out","after"|"at"[,"crop"]}] splices mid-narration face clips at the
+            end of "after" words (or "at" seconds) with the same clean-up and crop, writing work/faces.json; "tail":
+            "signoff" appends the client's face sign-off (clients/<id>/assets/outro/outro.json) or {"file","in","out"} any
+            input/ clip. Pair with work/audio.json "voice_chain": "clean".
   voice     no recording: AI voiceover (scripts/tts.py; work/tts_script.txt or input/script.md; ElevenLabs if
             ELEVENLABS_API_KEY in env or engine/.env, else local Kokoro) -> work/voiceover.wav + black work/assembled.mov;
             work/voice.json "tail": {"file": "input name", "in": s, "out": s} appends a real on-camera clip
@@ -38,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -193,13 +196,171 @@ def cap_pauses(wav: Path) -> int:
     return len(cuts)
 
 
+def _auto_crop(src: Path, at: float, label: str, strict: bool = True) -> str | None:
+    if not src.exists():
+        raise SystemExit(f"missing {rel_display(src)}")
+    res = subprocess.run([PY, "-I", str(ROOT / "scripts/face_track.py"), str(src), "--crop-at", str(at)],
+                         capture_output=True, text=True, env=GENTLE_ENV, preexec_fn=lambda: os.nice(PROFILE["nice"]))
+    if res.returncode == 0 and res.stdout.strip():
+        crop_val = res.stdout.strip()
+        print(f"{label} crop (auto, tight face): {crop_val}")
+        return crop_val
+    if strict:
+        raise SystemExit(res.stderr.strip() or f"auto-crop failed for {label}")
+    print(f"WARNING {label}: auto-crop skipped ({res.stderr.strip() or 'no face found'})", file=sys.stderr)
+    return None
+
+
+def _vo_silences(vo: Path) -> list[tuple[float, float]]:
+    det = sh(["ffmpeg", "-hide_banner", "-nostats", "-i", str(vo), "-af", "silencedetect=noise=-38dB:d=0.12", "-f", "null", "-"],
+             capture_output=True, text=True).stderr
+    return list(zip([float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", det)],
+                    [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]))
+
+
+def _transcribe_words(vo: Path) -> list[dict]:
+    code = (
+        "import json, sys\n"
+        "p = sys.argv[1]\n"
+        "try:\n"
+        "  import mlx_whisper\n"
+        "  r = mlx_whisper.transcribe(p, path_or_hf_repo='mlx-community/whisper-large-v3-mlx', language='en', word_timestamps=True, condition_on_previous_text=False)\n"
+        "  ws = [{'text': w['word'].strip(), 'start': float(w['start']), 'end': float(w['end'])} for s in r['segments'] for w in s.get('words', [])]\n"
+        "except Exception:\n"
+        "  try:\n"
+        "    from faster_whisper import WhisperModel\n"
+        "    segs, _ = WhisperModel('large-v3', device='auto', compute_type='int8').transcribe(p, language='en', word_timestamps=True, vad_filter=False, condition_on_previous_text=False)\n"
+        "    ws = [{'text': w.word.strip(), 'start': float(w.start), 'end': float(w.end)} for s in segs for w in s.words]\n"
+        "  except Exception:\n"
+        "    ws = []\n"
+        "print(json.dumps(ws))\n"
+    )
+    res = subprocess.run([PY, "-c", code, str(vo)], capture_output=True, text=True, env=GENTLE_ENV)
+    return json.loads(res.stdout) if res.returncode == 0 and res.stdout.strip().startswith("[") else []
+
+
+def _narration_words(p: Path) -> list[dict] | None:
+    wf = p / "work/words.json"
+    if not wf.exists():
+        return None
+    raw = json.loads(wf.read_text())
+    words = raw.get("words", raw) if isinstance(raw, dict) else raw
+    mf = p / "work/manifest.json"
+    black = (json.loads(mf.read_text()).get("black") or []) if mf.exists() else []
+    if not black:
+        return [{"text": w["text"], "start": float(w["start"]), "end": float(w["end"])} for w in words]
+    cum = [0.0]
+    for a, b in black:
+        cum.append(cum[-1] + (b - a))
+    out: list[dict] = []
+    for w in words:
+        mid = (w["start"] + w["end"]) / 2
+        k = next((i for i, (a, b) in enumerate(black) if a <= mid <= b), None)
+        if k is None:
+            k = next((i for i, (a, b) in enumerate(black) if a - 0.12 <= mid <= b + 0.12), None)
+        if k is None:
+            continue
+        span_len = black[k][1] - black[k][0]
+        out.append({
+            "text": w["text"],
+            "start": cum[k] + max(0.0, float(w["start"]) - black[k][0]),
+            "end": cum[k] + min(span_len, max(0.0, float(w["end"]) - black[k][0])),
+        })
+    return out
+
+
+def _find_after(words: list[dict], after: str, cursor: int) -> tuple[int, float, float | None] | None:
+    norm1 = lambda s: re.sub(r"^[^\w]+|[^\w]+$", "", s.lower())  # noqa: E731
+    norm2 = lambda s: re.sub(r"[^\w]", "", s.lower())  # noqa: E731
+    for norm in (norm1, norm2):
+        q = [t for t in (norm(x) for x in after.split()) if t]
+        if not q or len(words) < len(q):
+            continue
+        toks = [norm(w["text"]) for w in words]
+        hits = [i for i in range(len(toks) - len(q) + 1) if toks[i:i + len(q)] == q]
+        if hits:
+            idx = next((i for i in hits if i >= cursor), hits[0])
+            end_i = idx + len(q) - 1
+            nxt = float(words[end_i + 1]["start"]) if end_i + 1 < len(words) else None
+            return end_i, float(words[end_i]["end"]), nxt
+    return None
+
+
+def _silence_split(sil: list[tuple[float, float]], n_end: float, n_next: float | None, dur: float) -> float:
+    hi = min(n_end + 0.45, n_next if n_next is not None else dur)
+    for s0, s1 in sil:
+        if n_end - 0.08 <= s0 <= hi:
+            t = max(n_end, min(s0 + 0.08, (s0 + s1) / 2))
+            return min(t, n_next) if n_next is not None else min(t, dur)
+    return min(dur, max(0.0, n_end))
+
+
+def _resolve_faces(p: Path, cfg: dict, faces: list[dict], vo: Path, dur: float) -> tuple[list[dict], bool]:
+    dirty = False
+    narr_words = _narration_words(p)
+    sil: list[tuple[float, float]] | None = None
+    whisper_words: list[dict] | None = None
+    cursor = 0
+    resolved: list[dict] = []
+    for orig_idx, fc in enumerate(faces):
+        src = p / "input" / fc["file"]
+        if not src.exists():
+            raise SystemExit(f"missing {rel_display(src)}")
+        if float(fc["out"]) <= float(fc["in"]):
+            raise SystemExit(f'voice.json faces[{orig_idx}] out ({fc["out"]}) must be > in ({fc["in"]})')
+        if not fc.get("crop"):
+            crop_val = _auto_crop(src, float(fc["in"]), f"face[{orig_idx}]", strict=False)
+            if crop_val:
+                fc["crop"] = crop_val
+                dirty = True
+        after = str(fc["after"]).strip() if fc.get("after") is not None else ""
+        has_at = "at" in fc and fc["at"] is not None
+        split_t: float | None = None
+        if after and narr_words is not None:
+            hit = _find_after(narr_words, after, cursor)
+            if hit:
+                end_i, n_end, n_next = hit
+                cursor = end_i + 1
+                if sil is None:
+                    sil = _vo_silences(vo)
+                split_t = _silence_split(sil, n_end, n_next, dur)
+            elif has_at:
+                print(f'WARNING face[{orig_idx}] "after": {after!r} not in work/words.json; using "at": {fc["at"]}', file=sys.stderr)
+                split_t = float(fc["at"])
+            else:
+                raise SystemExit(f'voice.json faces[{orig_idx}] "after": {after!r} not found in work/words.json')
+        elif after and not has_at:
+            if whisper_words is None:
+                whisper_words = _transcribe_words(vo)
+            hit = _find_after(whisper_words, after, cursor)
+            if not hit:
+                raise SystemExit(f'voice.json faces[{orig_idx}] "after": {after!r} not found (run prep/align first or set "at" seconds)')
+            end_i, n_end, n_next = hit
+            cursor = end_i + 1
+            if sil is None:
+                sil = _vo_silences(vo)
+            split_t = _silence_split(sil, n_end, n_next, dur)
+        elif has_at:
+            split_t = float(fc["at"])
+        else:
+            raise SystemExit(f'voice.json faces[{orig_idx}] needs "after" or "at"')
+        if split_t < -0.05 or split_t > dur + 0.2:
+            raise SystemExit(f'voice.json faces[{orig_idx}] split time {split_t:.2f} s is outside narration 0–{dur:.2f} s')
+        resolved.append({"orig_idx": orig_idx, "cfg": fc, "at": min(dur, max(0.0, split_t))})
+    resolved.sort(key=lambda x: (x["at"], x["orig_idx"]))
+    return resolved, dirty
+
+
 def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None:
     """Narration wav → black 1080x1920 plate work/assembled.mov. work/voice.json "head": {"file","in","out"} prepends the
-    on-camera hook (input/ file); "tail": {"file","in","out"} (input/ file) or "signoff" (the client's face sign-off)
-    appends a real clip; chain = audio filter for those clips so they match an already-cleaned voice."""
+    on-camera hook (input/ file); "faces": [{"file","in","out","after"|"at"[,"crop"]}] splices mid-narration face clips
+    and writes work/faces.json with their assembled-timeline spans; "tail": {"file","in","out"} (input/ file) or "signoff"
+    (the client's face sign-off) appends a real clip; chain = audio filter for those clips so they match the voice."""
     W, H = TOK["canvas"]["width"], TOK["canvas"]["height"]
     out = p / "work/assembled.mov"
-    cfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    vjson = p / "work/voice.json"
+    cfg = json.loads(vjson.read_text()) if vjson.exists() else {}
+    faces = cfg.get("faces") or []
     tail, tail_file = cfg.get("tail"), None
     if tail in ("signoff", "outro"):
         oc = outro_cfg(cdir)
@@ -210,50 +371,158 @@ def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None
     elif tail:
         tail_file = p / "input" / tail["file"]
     head = cfg.get("head")
+    dirty = False
     if head and not head.get("crop"):  # tight face framing by default (written back so it can be tuned)
-        src = p / "input" / head["file"]
-        head["crop"] = sh([PY, "-I", str(ROOT / "scripts/face_track.py"), str(src), "--crop-at", str(head["in"])],
-                          capture_output=True, text=True).stdout.strip()
-        (p / "work/voice.json").write_text(json.dumps(cfg) + "\n")
-        print(f"head crop (auto, tight face): {head['crop']}")
+        crop_val = _auto_crop(p / "input" / head["file"], float(head["in"]), "head", strict=not faces)
+        if crop_val:
+            head["crop"] = crop_val
+            dirty = True
     dur = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(vo)], capture_output=True, text=True).stdout)
-    if not tail and not head:
-        black_plate(vo, out)
+    faces_path = p / "work/faces.json"
+    if not faces:
+        if dirty:
+            vjson.write_text(json.dumps(cfg) + "\n")
+        faces_path.unlink(missing_ok=True)
+        if not tail and not head:
+            black_plate(vo, out)
+            return
+
+    def clip(i: int, c: dict, tag: str, ai: int | None = None, n_frames: int | None = None) -> str:  # one on-camera range → framed 1080x1920 video + matched audio
+        a, b = float(c["in"]), float(c["out"])
+        crop = f"crop={c['crop']}," if c.get("crop") else ""
+        # ai = a pre-cut, already denoised wav of this range (head_df.wav / face_*_df.wav), else the clip's own audio track
+        src_a = f"[{ai}:a]asetpts=PTS-STARTPTS," if ai is not None else f"[{i}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,"
+        if n_frames is None:
+            return (f"[{i}:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},{crop}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{tag}];"
+                    f"{src_a}{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
+                    f"afade=t=in:d=0.01,afade=t=out:st={max(0.0, b - a - 0.05):.3f}:d=0.05[a{tag}];")
+        seg_dur = n_frames / FPS
+        n_samples = round(n_frames * 48000 / FPS)
+        fi, fo = min(0.01, seg_dur / 4), min(0.05, seg_dur / 4)
+        return (f"[{i}:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},{crop}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                f"tpad=stop_mode=clone:stop_duration=0.2,trim=end_frame={n_frames},setsar=1,format=yuv420p[v{tag}];"
+                f"{src_a}{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"apad,atrim=end_sample={n_samples},afade=t=in:d={fi:.4f},afade=t=out:st={max(0.0, seg_dur - fo):.4f}:d={fo:.4f}[a{tag}];")
+
+    if not faces:
+        inputs = ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-i", str(vo)]
+        graph = "[0:v]setsar=1,format=yuv420p[vn];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[an];"
+        order = ["n"]
+        head_df = p / "work/head_df.wav"
+        if head:
+            inputs += ["-i", str(p / "input" / head["file"])]
+            order.insert(0, "h")
+        if tail:
+            inputs += ["-i", str(tail_file)]
+            graph += clip(len(order) + 1, tail, "t")
+            order.append("t")
+        if head:  # the hook gets the memo's DeepFilterNet clean-up when cmd_vo made head_df.wav
+            ai = None
+            if head_df.exists():
+                inputs += ["-i", str(head_df)]
+                ai = inputs.count("-i") - 1
+            graph += clip(2, head, "h", ai)
+        graph += "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
+        if not (p / "work/grade.txt").exists():  # on-camera clips are already framed here: pass them through untouched
+            (p / "work/grade.txt").write_text(f"scale={W}:{H}:flags=lanczos,setsar=1\n")
+        if head:
+            print(f"head clip {head['file']} {head['in']}–{head['out']} s prepended ({head['out'] - head['in']:.2f} s)")
+        if tail:
+            print(f"tail clip {tail['file']} {tail['in']}–{tail['out']} s appended after the narration")
         return
 
-    def clip(i: int, c: dict, tag: str, ai: int | None = None) -> str:  # one on-camera range → framed 1080x1920 video + matched audio
-        a, b = c["in"], c["out"]
-        crop = f"crop={c['crop']}," if c.get("crop") else ""
-        # ai = a pre-cut, already denoised wav of this range (head_df.wav), else the clip's own audio track
-        src_a = f"[{ai}:a]asetpts=PTS-STARTPTS," if ai is not None else f"[{i}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,"
-        return (f"[{i}:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps={FPS},{crop}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{tag}];"
-                f"{src_a}{chain + ',' if chain else ''}aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"afade=t=in:d=0.01,afade=t=out:st={b - a - 0.05:.3f}:d=0.05[a{tag}];")
+    resolved, faces_dirty = _resolve_faces(p, cfg, faces, vo, dur)
+    if dirty or faces_dirty:
+        vjson.write_text(json.dumps(cfg) + "\n")
 
-    inputs = ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-i", str(vo)]
-    graph = "[0:v]setsar=1,format=yuv420p[vn];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[an];"
-    order = ["n"]
-    head_df = p / "work/head_df.wav"
-    if head:
-        inputs += ["-i", str(p / "input" / head["file"])]
-        order.insert(0, "h")
-    if tail:
-        inputs += ["-i", str(tail_file)]
-        graph += clip(len(order) + 1, tail, "t")
-        order.append("t")
-    if head:  # the hook gets the memo's DeepFilterNet clean-up when cmd_vo made head_df.wav
+    inputs = ["-i", str(vo)]
+    parts: list[str] = []
+    order = []
+    cur_frames = 0
+
+    def add_oncam(c: dict, src_path: Path, df_path: Path | None, tag: str) -> int:
+        nf = max(1, round((float(c["out"]) - float(c["in"])) * FPS))
+        vi = inputs.count("-i")
+        inputs.extend(["-i", str(src_path)])
         ai = None
-        if head_df.exists():
-            inputs += ["-i", str(head_df)]
-            ai = inputs.count("-i") - 1
-        graph += clip(2, head, "h", ai)
-    graph += "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
+        if df_path and df_path.exists():
+            ai = inputs.count("-i")
+            inputs.extend(["-i", str(df_path)])
+        parts.append(clip(vi, c, tag, ai, n_frames=nf))
+        order.append(tag)
+        return nf
+
+    if head:
+        cur_frames += add_oncam(head, p / "input" / head["file"], p / "work/head_df.wav", "h")
+
+    narr_slices: list[tuple[str, float, float, int]] = []
+    faces_out: list[dict] = []
+    prev_s = 0.0
+    for k, item in enumerate(resolved):
+        nf_narr = round((item["at"] - prev_s) * FPS)
+        if nf_narr > 0:
+            s_end = min(dur, prev_s + nf_narr / FPS)
+            tag_n = f"n{len(narr_slices)}"
+            narr_slices.append((tag_n, prev_s, s_end, nf_narr))
+            order.append(tag_n)
+            cur_frames += nf_narr
+            prev_s = s_end
+        fc = item["cfg"]
+        nf_face = add_oncam(fc, p / "input" / fc["file"], p / f"work/face_{item['orig_idx']}_df.wav", f"f{k}")
+        f_start = cur_frames / FPS
+        cur_frames += nf_face
+        f_end = cur_frames / FPS
+        entry = {
+            "file": fc["file"],
+            "in": float(fc["in"]),
+            "out": float(fc["out"]),
+            "at": round(item["at"], 3),
+            "start": round(f_start, 3),
+            "end": round(f_end, 3),
+        }
+        if "after" in fc:
+            entry["after"] = fc["after"]
+        if fc.get("crop"):
+            entry["crop"] = fc["crop"]
+        faces_out.append(entry)
+
+    rem = dur - prev_s
+    if rem > 0.01:
+        nf_last = max(1, math.ceil(rem * FPS - 1e-4))
+        tag_n = f"n{len(narr_slices)}"
+        narr_slices.append((tag_n, prev_s, dur, nf_last))
+        order.append(tag_n)
+
+    if tail:
+        add_oncam(tail, tail_file, None, "t")
+
+    narr_parts: list[str] = []
+    if len(narr_slices) > 1:
+        narr_parts.append(f"[0:a]asplit={len(narr_slices)}" + "".join(f"[rna{i}]" for i in range(len(narr_slices))) + ";")
+    for i, (tag_n, s0, s1, nf) in enumerate(narr_slices):
+        seg_dur = nf / FPS
+        n_samples = round(nf * 48000 / FPS)
+        fd = min(0.008, seg_dur / 4)
+        fades = (f",afade=t=in:d={fd:.4f}" if s0 > 0 else "") + (f",afade=t=out:st={max(0.0, seg_dur - fd):.4f}:d={fd:.4f}" if s1 < dur - 1e-4 else "")
+        src_na = f"[rna{i}]" if len(narr_slices) > 1 else "[0:a]"
+        narr_parts.append(
+            f"color=c=black:s={W}x{H}:r={FPS}:d={seg_dur + 0.1:.6f},trim=end_frame={nf},setsar=1,format=yuv420p[v{tag_n}];"
+            f"{src_na}atrim=start={s0:.6f}:end={s1:.6f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"apad,atrim=end_sample={n_samples}{fades}[a{tag_n}];"
+        )
+
+    graph = "".join(narr_parts + parts) + "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
     if not (p / "work/grade.txt").exists():  # on-camera clips are already framed here: pass them through untouched
         (p / "work/grade.txt").write_text(f"scale={W}:{H}:flags=lanczos,setsar=1\n")
+    faces_path.write_text(json.dumps(faces_out, indent=2, ensure_ascii=False) + "\n")
     if head:
         print(f"head clip {head['file']} {head['in']}–{head['out']} s prepended ({head['out'] - head['in']:.2f} s)")
+    for entry in faces_out:
+        print(f"face clip {entry['file']} {entry['in']}–{entry['out']} s spliced at {entry['start']:.2f}–{entry['end']:.2f} s (narration {entry['at']:.2f} s)")
     if tail:
         print(f"tail clip {tail['file']} {tail['in']}–{tail['out']} s appended after the narration")
 
@@ -265,6 +534,14 @@ def tone_fix(wav: Path, profile: Path, tol: float = 2.0) -> str:
             "d=t-np.array(vm.bands(vm.load(sys.argv[1]))); d-=np.median(d);"
             f"print(','.join(f'equalizer=f={{c:.0f}}:t=q:w=3:g={{max(-6,min(6,x)):.1f}}' for c,x in zip(vm.CENTRES,d) if 155<=c<=8100 and abs(x)>{tol}))")
     return sh([PY, "-c", code, str(wav), str(profile), str(ROOT / "scripts")], capture_output=True, text=True).stdout.strip()
+
+
+def _denoise_clip(src: Path, a: float, b: float, raw: Path, out: Path) -> None:
+    if not src.exists():
+        raise SystemExit(f"missing {rel_display(src)}")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(a), "-to", str(b), "-i", str(src),
+        "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(raw)])
+    sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(raw), str(out)])
 
 
 def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
@@ -320,11 +597,15 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
     hcfg = vcfg.get("head")
     head_df = p / "work/head_df.wav"
     head_df.unlink(missing_ok=True)
+    for stale in (p / "work").glob("face_[0-9]*_raw.wav"):
+        stale.unlink(missing_ok=True)
+    for stale in (p / "work").glob("face_[0-9]*_df.wav"):
+        stale.unlink(missing_ok=True)
     if hcfg and DF_PY.exists():  # same neural denoise for the on-camera hook as for the memo
-        raw = p / "work/head_raw.wav"
-        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(hcfg["in"]), "-to", str(hcfg["out"]), "-i", str(p / "input" / hcfg["file"]),
-            "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(raw)])
-        sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(raw), str(head_df)])
+        _denoise_clip(p / "input" / hcfg["file"], hcfg["in"], hcfg["out"], p / "work/head_raw.wav", head_df)
+    for i, fcfg in enumerate(vcfg.get("faces") or []):
+        if DF_PY.exists():
+            _denoise_clip(p / "input" / fcfg["file"], fcfg["in"], fcfg["out"], p / f"work/face_{i}_raw.wav", p / f"work/face_{i}_df.wav")
     tail_chain = TAIL_CHAIN
     if prof:  # face clips get the same clarity offsets as the memo target
         clar = sh([PY, str(ROOT / "scripts/voice_match.py"), "clarity", "-", "-"], capture_output=True, text=True).stdout.strip()

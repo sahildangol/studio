@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "Insurance IPO aba Rs 100 bhanda mahango? (Alert)",
   "createdAt": "2026-12-15T15:45:26.455Z",
-  "updatedAt": "2026-12-15T17:54:17.475Z",
-  "status": "editing",
+  "updatedAt": "2026-12-17T13:59:10.358Z",
+  "status": "delivered",
   "revisions": 0,
   "minutes": 1.28,
   "priority": false,
   "due": null,
-  "publish": null,
-  "deliveredAt": null,
+  "publish": "2026-12-19",
+  "deliveredAt": "2026-12-17T13:59:10.357Z",
   "output": null,
   "notes": ""
 }

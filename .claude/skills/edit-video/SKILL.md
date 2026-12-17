@@ -51,6 +51,7 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
    (raw seconds). Read every line against the script: each script line is said exactly once, the later complete take is
    kept, a DROP is really a repeat. Never keep a "stall" without reading what is said in it. No visuals before this.
 3. `work/voice.json`: `"head": {"file": "hook.mov", "in", "out"}` for an on-camera hook (tight crop added automatically),
+   `"faces": [{"file", "in", "out", "after"|"at"}]` for mid-narration face clips (same auto crop + denoise; writes `work/faces.json`),
    `"tail": "signoff"` for the client's face sign-off (`clients/<id>/assets/outro/`) or `{"file","in","out"}` for any
    input clip → `reel.py vo $J` (denoise + clear-voice EQ, matched to the client's `brand/voice_profile.json` when there is
    one; `"denoise_db"` caps suppression, 24 sounds natural, 30 can sound processed; the on-camera head clip gets the same

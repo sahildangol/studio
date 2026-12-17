@@ -6,8 +6,7 @@ Sources: video-editor `AGENTS.md` ("Default look") and `.claude/skills/edit-vide
 Script and format rules: `content-rules.md`. Phase and slot: `../research/current-values.md`.
 
 ## Analytics behind it (2026-12-12)
-Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Hold the
-format's length cap (Alert / Price day ≤ 60–80 s, How-to ≤ 90 s; QC reads `brand/qc.json`); cut, never pad.
+Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Length target 70–90 s (Sahil 17 Dec); data shows length isn't what lost views (top 20 % median 2:30), but every line must earn its place; hard cap 90 s.
 
 ## Default look (approved reel: 2026-12-002, Sahil 15 Dec: "the output is amazing now")
 Build to this on the first cut. Everything below is wired into `../template/` (`reel.py new` copies it) or the engine;
@@ -48,12 +47,20 @@ the per-episode work is the content, not the look.
 - **Sound:** swish on the orbs' bounce-in, soft pops on glows, sparkle on ✓, bubble + flutter on chips/blocks, a soft
   `riser` into the wipe, whoosh on the wipe. Music lifted ≈ +6 dB under the hook (automatic `hook_lift`).
 
+### Face segments (Sahil 17 Dec)
+- Every script's line table marks each line FACE or VOICE.
+- FACE = the hook, the mid-reel re-hook ("Ani sabai bhanda mahatwapurna kura…") and the verdict/share ending
+  (≈ 25–35 % of runtime). VOICE = the rest, covered by graphics.
+- Mid-reel face clips go in `work/voice.json` `"faces"` (engine support added Dec 2026). If it's unavailable, use
+  the re-hook as voice.
+- A full-face reel (e.g. 2026-12-008) uses `input/talking_head.*` with graphic cut-ins every 4–6 s.
+
 ### Body
 - **Paper, high contrast:** paper `#F7F8F4`, ink `#17211C`, large saturated objects (ink, positive, negative, gold);
   no pale low-contrast cards or abstract illustrations. Visual first: no label chips that repeat the captions; keep
   numbers, names of real things (SEBON), honesty labels (Udaharan) and ≤ 1 keyword per scene.
 - **Proof once:** the real notice/article (headless-Chrome screenshot of the source in the brief, ads cropped out,
-  marker on the number), or Sahil's screen recording. Never a mock-up of Meroshare or any app.
+  marker on the number), or Sahil's screen recording. App and website steps use AppFlowKit (`engine/src/reusable/AppFlowKit.tsx`): an original illustrated, simplified app UI in the FinShark paper style with a "Simplified" chip, never styled to look like the real app (no real logos, colours or layouts). Screen recordings only when Sahil asks (Sahil 17 Dec: keep screen recordings minimal).
 - **Signature build:** one recurring object (share blocks) carries the story: holdings → +right shares → price adjusts →
   unclaimed blocks to auction. One B&W `MoodGrade` beat (≤ 3 s) on the loss line, paired with a music vacuum.
 - **Transitions:** soft; body scenes crossfade 0.35 s (`Fade`), no Dip; never three same layouts in a row.
@@ -77,6 +84,7 @@ number, logo or notice; the label then shrinks into a small corner format chip o
 - **Sign-off:** `voice.json` `{"tail": "signoff"}` (template) appends the face clip (`../assets/outro/`); the script ends
   with the share line + comment question; the template's `SignOff` grows it out of the last scene with
   `OutroShareFollow` (`../series/outro/OutroKit.tsx`); its SFX come from `outro.json`. Never rebuild it.
+  The sign-off clip is ≤ 2.2 s (rules say 2.2 s; the 8.4 s outro is retired).
   `FaceReveal dur={1.0} settle={0}` (no upscale); ~0.8 s after the comment question before the sign-off.
 - **Two cuts:** `final.mp4` (TikTok), `final_ig.mp4` (own encode), `cover.jpg` = the 0.5 s hook frame (orbs settled).
   QC must say clean; run the 11-point checklist in `content-rules.md`.

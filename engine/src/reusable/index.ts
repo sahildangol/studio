@@ -18,3 +18,4 @@ export * from "./SensitivityCone";
 export * from "./CandlestickBoard";
 export * from "./HookDualityCard";
 export * from "./LockedDossierCard";
+export * from "./AppFlowKit";

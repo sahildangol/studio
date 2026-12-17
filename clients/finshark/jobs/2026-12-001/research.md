@@ -32,3 +32,16 @@ Assumed or to confirm: the menu label "My Details" (confirm on the screen record
 | Second pass | Re-read the whole script: no other figures. The scam line ("password, PIN, OTP") is general safety, not a claim | No change |
 
 Needs client sign-off: none.
+
+## v3 additions (17 Dec 2026)
+
+| Figure | Value | Source | As of |
+|---|---|---|---|
+| CRN | Number the bank (C-ASBA member) issues to apply for IPOs via Meroshare | C-ASBA registration practice; ShareSansar "Registered C-ASBA BFIs" list | ⚠ link one bank/CDSC page Saturday |
+| Client code | Number the broker issues for secondary-market trading | Broker account-opening practice | ⚠ link one broker page Saturday |
+| Sharing the BOID alone can't move shares | Selling or transferring needs Meroshare login + PIN/EDIS | CDSC/Meroshare process | general |
+
+| Was (v2) | Problem | Now |
+|---|---|---|
+| Hook "Tapai ko demat number kati ho, thaha cha?" | No stake, no curiosity gap | Hook A: "…broker ko naam samma bhanchha" (paid off at line 10) |
+| Screen recording of Meroshare | Sahil 17 Dec: keep screen recordings minimal | AppFlowKit illustrated flow |

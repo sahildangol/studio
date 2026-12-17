@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "Right share: Prabhu Insurance 43%, Mandakini 66%",
   "createdAt": "2026-12-15T15:45:26.419Z",
-  "updatedAt": "2026-12-15T17:31:19.536Z",
-  "status": "editing",
+  "updatedAt": "2026-12-17T13:59:10.312Z",
+  "status": "posted",
   "revisions": 0,
   "minutes": 1.45,
   "priority": false,
   "due": null,
-  "publish": null,
-  "deliveredAt": null,
+  "publish": "2026-12-16",
+  "deliveredAt": "2026-12-17T13:59:10.309Z",
   "output": null,
   "notes": ""
 }

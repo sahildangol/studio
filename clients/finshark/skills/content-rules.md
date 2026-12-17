@@ -14,7 +14,7 @@ recaps got a few hundred. So the hook decides everything, and the subject must b
 **Goal (unchanged).** Make Nepal financially literate and earn brand deals (banks, insurers, AMCs,
 brokers, wallets). Brand-safe: no buy/sell calls, source shown, no attacks on a named company.
 
-**Promise.** "What this means for your money, named and dated, in under 60 seconds." FinShark is
+**Promise.** "What this means for your money, named and dated, in about 90 seconds." FinShark is
 the only brand. No sub-brands or series names (Paisa Files, Gold Files, NEPSE Files, Market File)
 on screen, in the cover or in hashtags; only a small format label: Alert · Price day · How-to.
 
@@ -49,11 +49,11 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
 
 | Format | Trigger | Length (finished, incl. 2.2 s face) | `## Script` words |
 |---|---|---|---|
-| Alert | FPO / right share / mutual fund / debenture opening or result, dividend/bonus/book closure, quarterly result, SEBON/NRB/budget rule | 40–80 s | 90–180 |
-| Price day | Gold, silver, dollar or NEPSE number: why it moved + one prediction where a tested method exists (gold formula; scoreboard in current-values.md), else none | 40–80 s | 90–180 |
-| Company | One named listed company's real story from its own numbers: result, dividend/bonus, a price move on a named day with its reason, IPO/right/FPO pipeline. No buy/sell, no targets | 50–80 s | 110–180 |
-| How-to | A searched question, used as the title | ≤ 90 s, every step on screen; aim 70–85 s | ≤ 190 |
-| Event explainer | A concept tied to a named event this week | ≤ 80 s | ≤ 180 |
+| Alert | FPO / right share / mutual fund / debenture opening or result, dividend/bonus/book closure, quarterly result, SEBON/NRB/budget rule | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
+| Price day | Gold, silver, dollar or NEPSE number: why it moved + one prediction where a tested method exists (gold formula; scoreboard in current-values.md), else none | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
+| Company | One named listed company's real story from its own numbers: result, dividend/bonus, a price move on a named day with its reason, IPO/right/FPO pipeline. No buy/sell, no targets | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
+| How-to | A searched question, used as the title | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
+| Event explainer | A concept tied to a named event this week | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
 | Daily recap (if kept) | One named mover, never a generic summary | 30–50 s | 60–110 |
 
 Speech rate ≈ 2.3 words/s. Count words before saving. **The story comes first:** if it needs the words,
@@ -80,9 +80,20 @@ story, not short bursts of words").
 - **The FinShark touch:** the math on screen with our own example; honest caveat in one line;
   numbers rounded for speech, exact on screen.
 - Never "guaranteed", "risk-free", "best bank/company", or buy/sell advice.
-- Alt hook B for every script (TikTok A/B), same rules, swaps in without repeating the body.
+- Hooks A/B/C for every script (TikTok A/B uses A and B), same rules, swaps in without repeating the body.
 - For a banked script whose trigger date is still to come, add `## Dated hook (record on the day)`:
   one sentence recorded on the trigger day and spliced in front.
+
+## Script standard (Sahil 17 Dec: depth, complete story, people must learn something)
+
+- **Spine, every script (9 steps):** hook FACE ≤ 15 words with 2 levers → promise by 5 s → a person → the
+  wrong belief → the mechanism (why) with one worked rupee example → FACE re-hook with the key insight → what to
+  do (narrated, on AppFlowKit) → one honest caveat → FACE verdict + share line naming who + comment question.
+- **Line table** in every script.md: `# | FACE/VOICE | spoken line | on-screen text | visual/asset`.
+- **Learn check:** 2–3 things the viewer can say or do afterwards. If it can't be filled, the script isn't finished.
+- **Retention map:** where the viewer is likely to stay or leave, and what holds them at each point.
+- **Hooks A/B/C:** each with first-frame text and its levers.
+- **Word count:** state it. Draft to ~200 words from the start.
 
 ## Visual grammar: a toolbox, not a cage (user, 12 Dec: explore, attract clients and brands)
 
@@ -92,7 +103,7 @@ cards, abstract illustrations or intro cards.
 
 Pick per scene from the toolbox (`engine/src/reusable/MediaKit.tsx`, `HookCard.tsx`, paper kits):
 paper motion graphics · **real screenshots/notices** with zoom + highlight (`ScreenshotZoom`) ·
-**phone screen recordings** with zoom + tap rings (`ScreenRecording`) · **licensed photos and
+**illustrated app flows** (`AppFlowKit`); screen recordings only on request · **licensed photos and
 B-roll** with slow push/pan (`PhotoScene`; `engine/scripts/media.py fetch`, licence logged) · **text
 behind an object** (`TextBehind`; `engine/scripts/media.py cutout`) · **2.5D parallax** photos
 (`Parallax25D`) · **face hook** with tracked punch-ins (`FacePlate track punches`) · **B&W mood beat** on one

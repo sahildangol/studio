@@ -63,6 +63,10 @@ capital flows, gold → imports and buyers, central bank policy → loan rates) 
 A. Topic and angle · B. Hook A (recommended) and B · C. The complete spoken script in sections, with the
 approximate duration · D. Key facts with sources · E. Source links. Keep notes short and the script complete.
 
+Also a line table `# | FACE/VOICE | spoken line | on-screen text | visual` (FACE = on camera, VOICE = audio only,
+so the shoot and the edit know what to film), and a **Learn check**: 2–3 things the viewer can say or do after
+watching. If it can't be filled, the script isn't finished.
+
 ## Final checklist
 - [ ] Important claims verified twice, with sources opened and linked
 - [ ] Figures and calculations re-run
@@ -72,3 +76,5 @@ approximate duration · D. Key facts with sources · E. Source links. Keep notes
 - [ ] The local connection is there where relevant
 - [ ] No fabricated claims, no filler
 - [ ] Compliance and the client's off-limits rules respected
+- [ ] Learn check filled: the viewer learns something concrete
+- [ ] Every line tagged FACE or VOICE

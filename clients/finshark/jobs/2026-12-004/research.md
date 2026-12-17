@@ -36,3 +36,12 @@ ID number. Earlier work: `~/reels/content/batch-2026-12/scripts/09_health_insura
 
 Needs client sign-off: none. **⚠ On posting day:** confirm the e-portal shows the NID field, and that the renew flow
 and payment options are unchanged.
+
+## v3 additions (17 Dec 2026)
+
+| Was (v2) | Problem | Now |
+|---|---|---|
+| Hook "19 lakh … renew garenan" | A statistic about others, not the viewer's own deadline | Hook A on the dated NID rule; 19 lakh moves to the FACE re-hook |
+| One line on the NID rule | No exemptions, no "number not card" | Lines 5–6 add 16+, number not card, 90+ and severely disabled exempt (Ratopati, Beema Post) |
+| HIB e-portal screen recording | Screen recordings kept minimal | Illustrated portal form, payment names as text only (no logos) |
+| Second pass | 3,500 ÷ 12 = 291.7 → 292 ✓; 1,890,446 ≈ 19 lakh ✓ | OK. **Open the HIB notice itself Saturday 8am** (⚠ lines 1, 5, 6) |
