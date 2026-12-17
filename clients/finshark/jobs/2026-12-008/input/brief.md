@@ -8,7 +8,7 @@ First hour matters → Hari dai's 'code bhannus' call → what an OTP is → ban
 
 ## Source recording
 - FACE (Sat 19 Dec, on camera): lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 (whole reel)
-- Face clips between VOICE lines go in `work/voice.json` `"faces"` (engine support in progress; fallback: the re-hook as VOICE).
+- Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
 - Sign-off: 2.2 s face clip (`tail: signoff`).
 
 ## Assets
@@ -20,4 +20,4 @@ No screen recordings: app and web steps use AppFlowKit (original illustrated UI,
 Details and sources: `research.md`.
 
 ## Notes
-70–90 s target (the line table header gives the estimate). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.
+Script 184 words ≈ 75 s on paper, ≈ 85–90 s recorded (cap: 185 words). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.

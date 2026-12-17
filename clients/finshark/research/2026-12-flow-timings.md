@@ -19,3 +19,7 @@ Stages: research+script → client-approval (Sahil as the client) → footage (s
 - Shoot minutes per reel when 7 reels are batched (face day + voice day ÷ 7).
 - Edit minutes per reel, first cut and revisions, vs the 1.5 h assumption.
 - Then update `packages.md` unit economics with the measured numbers.
+
+| Date | Job(s) | Stage | Who | Minutes | Notes |
+|---|---|---|---|---|---|
+| 17 Dec | all 7 | client-approval round 1 (Sahil's feedback) | Sahil + Claude | ≈ 25 (est.) | Two changes: (1) gold 005 repeated his formula video, so it became a scoreboard that references it; (2) scripts must be ≤ 185 words because his delivery adds ≈ 10–15 s. Lesson for real clients: check the client's back catalogue before scripting, and time against their real pace (FinShark: 2.45 words/s from jobs 002–003) |

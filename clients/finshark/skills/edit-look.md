@@ -6,7 +6,7 @@ Sources: video-editor `AGENTS.md` ("Default look") and `.claude/skills/edit-vide
 Script and format rules: `content-rules.md`. Phase and slot: `../research/current-values.md`.
 
 ## Analytics behind it (2026-12-12)
-Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Length target 70–90 s (Sahil 17 Dec); data shows length isn't what lost views (top 20 % median 2:30), but every line must earn its place; hard cap 90 s.
+Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Length: scripts ≤ 185 words (≈ 75 s on paper), because Sahil's delivery adds ≈ 10–15 s, so they land ≈ 85–90 s recorded (Sahil 17 Dec: "keep the script under 80 s, when I speak it becomes 90"); data shows length isn't what lost views (top 20 % median 2:30), but every line must earn its place; hard cap 90 s.
 
 ## Default look (approved reel: 2026-12-002, Sahil 15 Dec: "the output is amazing now")
 Build to this on the first cut. Everything below is wired into `../template/` (`reel.py new` copies it) or the engine;

@@ -10,7 +10,7 @@ sources: research.md
 ---
 # Demat number kasari herne? Ani 16 digit le ke bhanchha (How-to)
 
-Format: How-to · Trigger: searched question "demat number kasari herne" / "how to see demat account number" (TikTok Studio, 12 Dec) · Hook: FACE, **re-shot Sat 19 Dec** (the 13 Dec hook is retired) · First-frame label: **DEMAT NUMBER?** + "130• •••• •••• ••••" · Length: ≈ 206 words ≈ 86 s + 2.2 s sign-off · Slot: W4 evergreen, evening (Tue 12 Jan 2027 7pm) · Face mode: FACE hook / re-hook / ending · Experiment: 16-digit split on the animated app (no screen recording) · Caption search phrase: demat number kasari herne · Checklist: 11/11
+Format: How-to · Trigger: searched question "demat number kasari herne" / "how to see demat account number" (TikTok Studio, 12 Dec) · Hook: FACE, **re-shot Sat 19 Dec** (the 13 Dec hook is retired) · First-frame label: **DEMAT NUMBER?** + "130• •••• •••• ••••" · Length: ≈ 177 words ≈ 72 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Tue 5 Jan 2027 7pm · Face mode: FACE hook / re-hook / ending · Experiment: 16-digit split on the animated app (no screen recording) · Caption search phrase: demat number kasari herne · Checklist: 11/11
 
 ## Hooks
 
@@ -25,18 +25,16 @@ Format: How-to · Trigger: searched question "demat number kasari herne" / "how 
 | # | Mode | Spoken line | On-screen text | Visual / asset |
 |---|---|---|---|---|
 | 1 | FACE | Tapai ko demat number le tapai ko broker ko naam samma bhanchha. Kasari, hernus. | DEMAT NUMBER? | Face hook; blurred 16 boxes beside the face |
-| 2 | VOICE | Number kaha bhetne, 16 digit le ke bhanchha, ani kun number dina hunchha, yo video ma. | – | Paper wipe → phone in hand |
-| 3 | VOICE | Maanau Sita pahilo patak share kinna broker ma khata kholna janu bhayo, ani counter ma demat number sodhyo. | "Demat number?" | Counter with a speech bubble; Sita (disc) |
-| 4 | VOICE | Unlai 16 digit ko number kaha chha, thaha chhaina. | – | 16 empty boxes with "?" |
-| 5 | VOICE | Dherai lai lagchha, demat number, CRN ra client code eutai ho, tara yi farak hun. | 3 number ≠ eutai | Three cards stacked, then split apart |
-| 6 | VOICE | Demat number lai BOID pani bhanchhan, share rakhne khata ko number. | BOID = share ko khata | Card 1 glows: a demat box with share blocks |
-| 7 | VOICE | CRN chai IPO bharna bank le dine number ho, ani client code chai share kinbech garna broker le dine number ho. | CRN = bank · client code = broker | Cards 2 and 3 glow with bank / broker icons |
-| 8 | VOICE | Herna, Meroshare ma login garera My Details ma janus, tyaha BOID lekheko 16 digit nai demat number ho. | My Details → BOID | AppFlowKit: Login → Menu → DetailsScreen |
-| 9 | FACE | Ani sabai bhanda mahatwapurna kura, yo number le aafno kahani aafai bhanchha. | – | Face, push-in |
-| 10 | FACE | Sabai ko number 130 bata suru hunchha, jun CDSC ko code ho. Tyaspachhi ko 5 digit le tapai ko DP chinauchha, ani antim 8 digit tapai ko client ID ho. | 130 · DP · client ID | Face; cut-in DetailsScreen highlights the 3 groups in turn |
-| 11 | VOICE | Demat number dina darr manu pardaina, yo le matra kasaile share bechna sakdaina. | BOID dina thik | Green tick on the BOID card |
-| 12 | VOICE | Tara password, PIN ra OTP chai jasle sodhe pani nadinus. | PASSWORD · PIN · OTP ✕ | B&W MoodGrade beat; three locks with a red ✕ |
-| 13 | FACE | Demat number khojiraheko sathi lai yo pathaunus. Tapai ko DP code kun number bata suru hunchha? Comment ma lekhnus. | Tapai ko DP code? | Face → 2.2 s sign-off |
+| 2 | VOICE | Kaha bhetne ra yo number le ke bhanchha, hernus. | – | Paper wipe → phone in hand |
+| 3 | VOICE | Maanau Sita broker ma khata kholna janu bhayo, counter ma demat number sodhyo, tara unlai thaha thiyena. | "Demat number?" | Counter with a speech bubble; Sita (disc) |
+| 4 | VOICE | Dherai lai lagchha, demat number, CRN ra client code eutai ho, tara yi farak hun. | 3 number ≠ eutai | Three cards stacked, then split apart |
+| 5 | VOICE | Demat number lai BOID pani bhanchhan, share rakhne khata ko number. | BOID = share ko khata | Card 1 glows: a demat box with share blocks |
+| 6 | VOICE | CRN chai IPO bharna bank le dine number ho, ani client code chai share kinbech garna broker le dine number ho. | CRN = bank · client code = broker | Cards 2 and 3 glow with bank / broker icons |
+| 7 | VOICE | Herna, Meroshare ma login garera My Details ma janus, tyaha BOID lekheko 16 digit nai demat number ho. | My Details → BOID | AppFlowKit: Login → Menu → DetailsScreen |
+| 8 | FACE | Ani sabai bhanda mahatwapurna kura, yo number le aafno kahani aafai bhanchha. | – | Face, push-in |
+| 9 | FACE | Sabai ko number 130 bata suru hunchha, jun CDSC ko code ho. Tyaspachhi ko 5 digit le tapai ko DP chinauchha, ani antim 8 digit tapai ko client ID ho. | 130 · DP · client ID | Face; cut-in DetailsScreen highlights the 3 groups in turn |
+| 10 | VOICE | BOID dina darr chhaina, tara password, PIN ra OTP kasailai nadinus. | BOID dina thik | Green tick on the BOID card |
+| 11 | FACE | Demat number khojiraheko sathi lai yo pathaunus. Tapai ko DP code kun number bata suru hunchha? Comment ma lekhnus. | Tapai ko DP code? | Face → 2.2 s sign-off |
 ## Learn check
 1. Where the demat number is (Meroshare → My Details → BOID) and that it's the 16-digit BOID.
 2. How to read it: 130 (CDSC) + 5-digit DP code + 8-digit client ID.

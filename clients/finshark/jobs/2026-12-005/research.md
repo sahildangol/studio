@@ -1,7 +1,7 @@
-# Research: Bholi sun kati? (2026-12-005)
+# Research: Sun ko anuman milyo? Scoreboard (2026-12-005)
 
-**Question:** "What will one tola of gold cost tomorrow, and why does the Nepal price move?"
-**Angle:** a usable formula + an honest scoreboard + the dollar twist most viewers don't know.
+**Question:** "Did FinShark's gold guess come true, and what moved the price?"
+**Angle (v2, Sahil 17 Dec):** the formula was already a full video (`~/reels/projects/video_006`), so this is a recurring scoreboard that only *references* it: guess vs actual, the running average, which input moved, the next guess. Every other week.
 
 ## Key facts
 
@@ -14,7 +14,8 @@
 | NRB USD buying | 154.48 (12 Oct 2026) → 147.05 (17 Dec 2026), −4.81% | [NRB forex API](https://www.nrb.org.np/forex/) | 17 Dec 2026 |
 | Gold, FENEGOSIDA | Rs 2,14,250 per 10 g (≈ Rs 2,49,897/tola by conversion), 2 Poush | [fenegosida.org](https://www.fenegosida.org/) | 17 Dec 2026, 10:40 |
 | Dollar effect | 4.81% × Rs 2,49,897 ≈ Rs 12,019 a tola at constant world price → "12 hajar jati" | python | 17 Dec 2026 |
-| Day-of inputs [X] [Y] [Z] [USD] [RATE] [ANUMAN] | FENEGOSIDA tola rate, NRB buy rate, spot gold USD/oz | **fill Mon 21 Dec 8pm** | – |
+| Per-episode inputs [X] [Y] [Z] [N] [AVG] [A] [B] [C] [ANUMAN] | last posted guess; FENEGOSIDA tola rate; own scoreboard log; world gold and NRB USD change since the last guess; new guess from the formula | **fill the evening before posting (first: Mon 11 Jan 2027)** | – |
+| Scoreboard log | 11 Dec +0.33%, 13 Dec −0.51% so far; keep logging every guess in `research/current-values.md` so [N] and [AVG] are real | own log | 13 Dec 2026 |
 
 ## Estimated or assumed
 - The Rs 12,000 dollar effect holds world gold constant (said as "bidesh ko bhau usai rahe pani"). It's a mechanism example, not what actually happened since October.

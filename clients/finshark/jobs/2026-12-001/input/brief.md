@@ -7,9 +7,9 @@ Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/sk
 Your number names your broker → Sita at the counter → 3 numbers mixed up (BOID/CRN/client code) → find it (animated) → 130 | DP | client ID (FACE) → safe vs never share → share
 
 ## Source recording
-- FACE (Sat 19 Dec, on camera): lines 1, 9, 10, 13
-- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 7, 8, 11, 12
-- Face clips between VOICE lines go in `work/voice.json` `"faces"` (engine support in progress; fallback: the re-hook as VOICE).
+- FACE (Sat 19 Dec, on camera): lines 1, 8, 9, 11
+- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 7, 10
+- Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
 - Sign-off: 2.2 s face clip (`tail: signoff`).
 
 ## Assets
@@ -21,4 +21,4 @@ BOID 16 digits = 130 + 5-digit DP + 8-digit client ID (Onlinekhabar share shiksh
 Details and sources: `research.md`.
 
 ## Notes
-70–90 s target (the line table header gives the estimate). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.
+Script 177 words ≈ 72 s on paper, ≈ 85–90 s recorded (cap: 185 words). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.

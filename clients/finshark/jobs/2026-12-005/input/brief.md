@@ -1,24 +1,24 @@
-# Brief: FinShark 005: Bholi sun kati? Formula anuman + scoreboard
+# Brief: FinShark 005: Sun ko anuman milyo? Scoreboard
 
 Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/skills/edit-look.md` + `content-rules.md`.
 **Beats = the line table in `input/script.md`** (spoken line → on-screen text → visual). This brief doesn't repeat them.
 
 ## Story
-Bholi kati? → hijo ko scoreboard → Gita's belief → 3 inputs × 0.375 → dollar twist (FACE) → today's anuman → honest error → share + guess
+Milyo ki milena? → last guess vs actual → formula referenced (not explained) → running average → why it moved (world gold vs dollar) → dollar did-you-know → next guess → caveat → your guess in the comments
 
 ## Source recording
-- FACE (Sat 19 Dec, on camera): lines 1, 7, 8, 13
-- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 9, 10, 11, 12
-- Face clips between VOICE lines go in `work/voice.json` `"faces"` (engine support in progress; fallback: the re-hook as VOICE).
+- FACE (Sat 19 Dec, on camera): lines 1, 5, 6, 10
+- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 7, 8, 9
+- Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
 - Sign-off: 2.2 s face clip (`tail: signoff`).
 
 ## Assets
-PredictionScoreboard (new, FinShark series) · equation-dock-bar · gold-finance-primitives · media-kit ScreenshotZoom (FENEGOSIDA, NRB) · kinetic-headline
+PredictionScoreboard (new, FinShark series; reused every episode: guess card → actual flip, running table) · equation-dock-bar · gold-finance-primitives · media-kit ScreenshotZoom (FENEGOSIDA rate, once) · kinetic-headline
 No screen recordings: app and web steps use AppFlowKit (original illustrated UI, "Simplified" chip, no real logos). Proof shown once as a real screenshot of the source notice.
 
 ## Facts shown on screen
-FENEGOSIDA tola rate (day-of) · NRB USD buy (day-of) · spot USD/oz (day-of) · 154.48 → 147.05 (NRB) · 0.77% / 3% (own test)
+Last guess [X] vs FENEGOSIDA actual [Y] · [N] guesses, average miss [AVG]% (own log) · world gold [A]% and NRB USD [B]% change since the last guess · 154.48 → 147.05 (NRB) · next guess [ANUMAN]
 Details and sources: `research.md`.
 
 ## Notes
-70–90 s target (the line table header gives the estimate). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.
+Script 152 words ≈ 62 s on paper, ≈ 85–90 s recorded (cap: 185 words). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.

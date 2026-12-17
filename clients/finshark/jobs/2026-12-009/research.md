@@ -23,7 +23,7 @@
 ## Estimated or assumed
 - AED, QAR and SAR are pegged to the US dollar (long-standing pegs). **Screenshot each central bank's page or a reliable reference for the B-roll before editing.**
 - Remit companies' rates differ from NRB's reference rate (stated generally, no figure).
-- All rates are **re-pulled on 4 Jan 2027** and every number in the script recomputed. Line 1 and lines 4–5 are ⚠.
+- All rates are **re-pulled on 7 Jan 2027** and every number in the script recomputed. Line 1 and lines 4–5 are ⚠.
 
 ## Fact check
 

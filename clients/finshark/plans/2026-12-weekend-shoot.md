@@ -72,6 +72,7 @@ ShareSansar lists one general-public IPO since September (Him Parbat, 4–9 Dec)
 so the whole category is down, not just you. The plan still treats "Alert" as the weekly event reel.
 
 **3. TikTok stopped showing you to new people after the 149-day gap. [Data for the symptom, hypothesis for the cause]**
+**Sahil 17 Dec:** two months of consistent posting since 17 Oct haven't lifted views, so the gap can't be the main cause any more. Treat this as a symptom of cause 1 (content: topics, and scripts told as fact lists instead of one connected story), not a separate cause.
 Hits got 92–98% of views from For You and under 1% from your profile. The recent concept posts get 57–88%
 from For You and **10–29% from people opening your profile**: mostly existing followers, not new viewers.
 Followers are flat for a year. The likely causes are the five-month silence, then a burst of off-promise posts
@@ -465,6 +466,21 @@ call screen (use a contact saved as "Bank", no real number). Rs 100 notes.
 
 The 7am/7pm test alternates weekly. December's 7am posts all underperformed, so the next week is a 7pm week.
 Every dated reel is re-checked on posting day, and a stale trigger is swapped, not posted.
+
+**Re-planned 17 Dec (Sahil: two uploads a week; strongest and most time-sensitive first).** Old order kept below for the record.
+
+| Week · slot | Post 1 | Post 2 |
+|---|---|---|
+| Sat 19 Dec (already scheduled) | 003 Insurance IPO premium, 7am | – |
+| **W1 20–26 Dec · 7pm** | **Tue 22 Dec**: 004 Swasthya bima, NID rule (live since 16 Dec; NID topics are the hottest in the niche) | **Him Parbat result day**, else **Thu 24 Dec**: 006 IPO result. If the result isn't out by 24 Dec, post 008 instead and move 006 to result day |
+| **W2 27 Dec – 2 Jan · 7am** | **Mon 28 Dec**: 008 Online thagi, 1247 | **Fri 1 Jan (Poush 17)**: 007 NIC Asia right share, opening day |
+| **W3 3–9 Jan · 7pm** | **Tue 5 Jan**: 001 Demat number (proven search topic, 371K) | **Fri 8 Jan**: 009 Dirham/riyal (re-pull NRB rates 7 Jan) |
+| **W4 10–16 Jan · 7am** | **Tue 12 Jan**: 005 Gold scoreboard #1 (then every other week) | next batch |
+
+Keep two edited reels in hand at all times, so a busy week never becomes another gap.
+Check after Fri 1 Jan (four posts): 2-second hold, average watch and For You share against December (watch ≈ 6–10 s, For You 57–88%). If they haven't moved, fix the hooks and first frames before changing topics.
+
+Old order (superseded):
 
 | Week | Event reel | Evergreen reel |
 |---|---|---|

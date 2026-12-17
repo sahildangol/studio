@@ -2,52 +2,51 @@
 id: 2026-12-005-script
 clientId: finshark
 jobId: 2026-12-005
-title: Bholi sun kati? Formula anuman + scoreboard
+title: Sun ko anuman milyo? Scoreboard
 status: draft
-version: 1
+version: 2
 createdAt: 2026-12-17
 sources: research.md
 ---
-# Bholi ek tola sun kati? (Price day)
+# Sun ko anuman milyo? Weekly scoreboard (Price day, recurring)
 
-Format: Price day · Trigger: daily gold rate (FENEGOSIDA) + NRB dollar; scoreboard of the last prediction · Hook: FACE, shot Sat 19 Dec · First-frame label: **BHOLI SUN: Rs ?** · Length: ≈ 210 words ≈ 88 s + 2.2 s sign-off · Slot: Tue 22 Dec 7pm (numbers recorded Mon 21 Dec, 8pm) · Face mode: FACE hook / re-hook / ending, VOICE body · Experiment: scoreboard reveal in the first 10 s · Caption search phrase: gold rate prediction nepal · Checklist: 11/11 once the [ ] numbers are filled and re-run on the day
+Format: recurring gold scoreboard (Sahil 17 Dec: not a re-run of the formula video; the formula is only referenced) · Trigger: last time's posted guess vs FENEGOSIDA's actual rate · Hook: FACE · First-frame label: **ANUMAN vs ASLI** · Length: ≈ 150 words ≈ 61 s on paper (≈ 70–75 s recorded, incl. 2.2 s sign-off) · Slot: Tue 12 Jan 2027 7am (first), then every other week · Face mode: FACE hook / re-hook / ending · Experiment: accountability series, the same layout every time so viewers recognise it · Caption search phrase: sun ko bhau aaja · Fill every [ ] the evening before posting (python, `research.md`) and record those lines that evening.
+
+Lines 1, 3, 5, 9 and 10 stay word for word every episode, so they're recorded once (Sat 19 Dec) and reused. Lines 2, 4, 6, 7 and 8 are re-recorded each time with the new numbers.
 
 ## Hooks
 
 | | Spoken (FACE) | First-frame text | Levers |
 |---|---|---|---|
-| **A (recommended)** | Bholi ek tola sun kati parchha? Aajai thaha paune euta tarika chha. | **BHOLI SUN: Rs ?** | Direct "tapai" question + curiosity gap |
-| B | Pachhillo choti mero sun ko anuman [Z] percent matra chukyo. Aaja ko anuman yo ho. | **ANUMAN vs ASLI** | Specific number + proof (use only if [Z] ≤ 1) |
-| C | Sun ko bhau ko pachhadi tin wata number chhan. Tyo bujhe bholi ko bhau aajai thaha hunchha. | **3 NUMBER = BHOLI KO BHAU** | Curiosity gap + pattern break |
+| **A (recommended)** | Pachhillo patak maile sun ko bhau anuman gareko thiye. Milyo ki milena, aaja hisab dinchhu. | **ANUMAN vs ASLI** | Curiosity gap + accountability (admits misses) |
+| B ⚠ | Maile bhaneko Rs [X], pasal ma aayo Rs [Y]. Formula kati milyo? | **Rs [X] vs Rs [Y]** | Specific numbers + curiosity |
+| C | Sun ko bhau anuman garchhu, ani galat bhaye pani yahi dekhauchhu. | **GALAT BHAYE PANI** | Pattern break (honesty) + series |
 
-## Script (FACE = on camera Saturday · VOICE = audio only · ⚠ = fill/re-check on the recording day)
+## Script (FACE = on camera · VOICE = audio only · ⚠ = fill and recompute before recording)
 
 | # | Mode | Spoken line | On-screen text | Visual / asset |
 |---|---|---|---|---|
-| 1 | FACE | Bholi ek tola sun kati parchha? Aajai thaha paune euta tarika chha. | BHOLI SUN: Rs ? | Face hook, gold orbs (generic coin icons) bounce in |
-| 2 | VOICE ⚠ | Pahila hijo ko hisab: maile Rs [X] bhaneko thiye, asli Rs [Y] aayo, farak [Z] percent. | farak [Z]% | PredictionScoreboard row flips; FENEGOSIDA rate ScreenshotZoom |
-| 3 | VOICE | Maanau Gita didi lai Magh ma bihe ko lagi dui tola sun kinnu chha, ani unlai lagchha bhau pasal le tokchhan. | – | Person (Gita, coloured disc) + two tola bars |
-| 4 | VOICE | Tara sun bidesh bata aaunchha, tesaile bhau tin kura le banchha. | 3 kura | Globe → Nepal arrow |
-| 5 | VOICE | Bidesh ko ek ounce ko dollar bhau, Rastra Bank ko dollar rate, ani bhansar sahit ko kharcha, yo tinai gunda yaha ko bhau aaunchha. | $ × rate × kharcha | Three tiles drop into EquationBar |
-| 6 | VOICE | Ek tola bhaneko 0.375 ounce ho, tesaile hisab sajilo chha. | 1 tola = 0.375 oz | Tola bar splits against an ounce bar |
-| 7 | FACE | Ani sabai bhanda mahatwapurna kura, bidesh ma bhau najhare pani dollar sasto bhaye Nepal ma sun sasto hunchha. | – | Face, push-in on "dollar sasto" |
-| 8 | FACE | October dekhi dollar 154 bata 147 ma jharyo, jhandai 5 percent, tesaile bidesh ko bhau usai rahe pani ek tola 12 hajar jati sasto parthyo. | $ 154 → 147 · −12,000 (udaharan) | Face; NRB chip; kinetic −12,000 |
-| 9 | VOICE ⚠ | Aaja bidesh ma ek ounce [USD] dollar chha, dollar [RATE] rupaiya. | [USD] · [RATE] | EquationBar fills with today's numbers |
-| 10 | VOICE ⚠ | Yo sabai gunda, bholi ko mero anuman ek tola Rs [ANUMAN] ho. | BHOLI: Rs [ANUMAN] | Kinetic number on lime |
-| 11 | VOICE | Yo anuman matra ho, ausat farak 0.77 percent, chad-parba ma 3 percent samma. | anuman · ausat 0.77% | Scoreboard history rows |
-| 12 | VOICE | Tesaile Gita didi le yo tin number roj hernu bhayo bhane, bhau kina badhyo ya ghatyo, aafai bujhnu hunchha. | – | Gita + three tiles ticking daily |
-| 13 | FACE | Sun kinne yojana bhayeka sathi lai pathaunus. Bholi ko bhau tapai ko anuman ma kati? Comment ma lekhnus. | Tapai ko anuman? | Face → 2.2 s sign-off |
-## Learn check (what the viewer can say or do after watching)
-1. Nepal's gold price = world price (USD/oz) × NRB dollar × duty and costs, and 1 tola = 0.375 oz.
-2. Gold in Nepal can get cheaper even when world gold doesn't move, because the dollar fell ~5% since October (≈ Rs 12,000 a tola at today's level).
-3. How far off the FinShark anuman has been (scoreboard), so they treat it as an estimate.
+| 1 | FACE | Pachhillo patak maile sun ko bhau anuman gareko thiye. Milyo ki milena, aaja hisab dinchhu. | ANUMAN vs ASLI | Face hook; generic gold-coin orbs |
+| 2 | VOICE ⚠ | Mero anuman thiyo ek tola Rs [X], FENEGOSIDA ko asli bhau aayo Rs [Y], arthat [Z] percent farak. | Rs [X] → Rs [Y] · [Z]% | Scoreboard: guess card flips to actual, gap marker |
+| 3 | VOICE | Yo anuman purano video ko formula bata aauchha: bidesh ko bhau, dollar rate ra bhansar sahit ko kharcha. | formula: purano video | Three input chips, "purano video" sticker (formula not re-explained) |
+| 4 | VOICE ⚠ | Ahile samma [N] patak ma ausat farak [AVG] percent chha, ani har patak yo scoreboard yahi dekhauchhu. | [N] patak · ausat [AVG]% | Scoreboard table grows one row |
+| 5 | FACE | Ani sabai bhanda mahatwapurna kura, bhau kina [badhyo/ghatyo]? | KINA? | Face, push-in |
+| 6 | FACE ⚠ | Bidesh ma sun [A] percent [badhyo/ghatyo], ani dollar [B] percent [badhyo/ghatyo], tesaile Nepal ma [C] percent. | bidesh [A]% · dollar [B]% → Nepal [C]% | Face; cut-in: two arrows add up to one |
+| 7 | VOICE ⚠ | Yaad garnus, October dekhi dollar 154 bata 147 jharyo, jasle garda bidesh ko bhau usai rahe pani ek tola jhandai 12 hajar sasto hunthyo. | $ 154 → 147 = −Rs 12,000 | Dollar coin shrinks, gold price drops |
+| 8 | VOICE ⚠ | Aba arko anuman: ek tola Rs [ANUMAN]. | ANUMAN: Rs [ANUMAN] | New guess card sealed with a date stamp |
+| 9 | VOICE | Yo anuman matra ho, chad-parba ma farak 3 percent samma pugeko chha. | anuman matra | Small caveat chip |
+| 10 | FACE | Sun kinne yojana bhayeka sathi lai pathaunus. Tapai ko anuman kati? Comment ma lekhnus, arko patak milauchhau. | Tapai ko anuman? | Face → 2.2 s sign-off |
+
+## Learn check
+1. How close a simple, public formula gets to the real price (this time's miss and the running average).
+2. What moved the price this time: world gold or the dollar, and by how much each.
+3. That a falling dollar alone makes gold cheaper in Nepal (≈ Rs 12,000 a tola since October). Swap line 7 for the current "did you know" each episode.
 
 ## Retention map
-- 0–3 s open loop: "bholi kati?" → paid off at line 12 (≈ 60 s); the scoreboard (line 3) is a mini payoff at ≈ 10 s.
-- Re-hook (FACE) at ≈ 35 s: the dollar twist most viewers don't know.
-- Visual change every 2–3 s: tiles, equation, face cut-ins, scoreboard.
+- 0–3 s: "milyo ki milena?" → answered at line 2 (≈ 6 s); the "why" (line 5) is the second open loop.
+- Re-hook at ≈ 25 s; the new guess at ≈ 50 s keeps people to the end.
 
 ## Caption
-Bholi sun ko bhau kati? 🪙 Formula ko anuman: Rs [ANUMAN]/tola. Hijo: anuman Rs [X], asli Rs [Y] ([Z]%). Dollar sasto hunda sun pani sasto hunchha, kina? Video ma. Tapai ko anuman? 👇 Educational only, not investment advice.
-#GoldPriceNepal #SunKoBhau #GoldRatePrediction #FinShark #NepalFinance
-Instagram cover: "Bholi sun kati?"
+Sun ko anuman milyo? 🪙 Anuman Rs [X], asli Rs [Y] ([Z]%). Yo patak bhau [badhyo/ghatyo] kinaki [driver]. Arko anuman: Rs [ANUMAN]. Tapai ko anuman? 👇 Anuman matra, educational only, not investment advice.
+#GoldPriceNepal #SunKoBhau #FinShark #NepalFinance #FENEGOSIDA
+Instagram cover: "Anuman vs asli"

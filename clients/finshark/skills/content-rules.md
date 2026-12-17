@@ -49,11 +49,11 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
 
 | Format | Trigger | Length (finished, incl. 2.2 s face) | `## Script` words |
 |---|---|---|---|
-| Alert | FPO / right share / mutual fund / debenture opening or result, dividend/bonus/book closure, quarterly result, SEBON/NRB/budget rule | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
-| Price day | Gold, silver, dollar or NEPSE number: why it moved + one prediction where a tested method exists (gold formula; scoreboard in current-values.md), else none | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
-| Company | One named listed company's real story from its own numbers: result, dividend/bonus, a price move on a named day with its reason, IPO/right/FPO pipeline. No buy/sell, no targets | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
-| How-to | A searched question, used as the title | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
-| Event explainer | A concept tied to a named event this week | 70–90 s (hard cap 90 incl. 2.2 s sign-off) | ≈ 170–210 |
+| Alert | FPO / right share / mutual fund / debenture opening or result, dividend/bonus/book closure, quarterly result, SEBON/NRB/budget rule | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
+| Price day | Gold, silver, dollar or NEPSE number: why it moved + one prediction where a tested method exists (gold formula; scoreboard in current-values.md), else none | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
+| Company | One named listed company's real story from its own numbers: result, dividend/bonus, a price move on a named day with its reason, IPO/right/FPO pipeline. No buy/sell, no targets | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
+| How-to | A searched question, used as the title | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
+| Event explainer | A concept tied to a named event this week | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
 | Daily recap (if kept) | One named mover, never a generic summary | 30–50 s | 60–110 |
 
 Speech rate ≈ 2.3 words/s. Count words before saving. **The story comes first:** if it needs the words,
@@ -93,7 +93,7 @@ story, not short bursts of words").
 - **Learn check:** 2–3 things the viewer can say or do afterwards. If it can't be filled, the script isn't finished.
 - **Retention map:** where the viewer is likely to stay or leave, and what holds them at each point.
 - **Hooks A/B/C:** each with first-frame text and its levers.
-- **Word count:** state it. Draft to ~200 words from the start.
+- **Word count:** state it. Draft to ≤ 185 words from the start (≈ 75 s on paper; Sahil's delivery lands it ≈ 85–90 s). Repeat formats (scoreboard) ≈ 150. Never re-explain a topic an earlier FinShark video already covered: reference it ("purano video ma") and add what's new.
 
 ## Visual grammar: a toolbox, not a cage (user, 12 Dec: explore, attract clients and brands)
 
