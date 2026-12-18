@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -264,6 +265,51 @@ export function patchJob(id, jobId, patch) {
   if (changed) appendLog(id, { job: job.id, title: job.title, status: job.status, path: `jobs/${job.id}/job.json` });
   status(id);
   return job;
+}
+
+// ---------- client feedback ----------
+const FEEDBACK_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+function feedbackDir(client) {
+  if (process.env.STUDIO_CLIENT && process.env.STUDIO_CLIENT !== client)
+    throw new HttpError(403, "feedback belongs to the active client");
+  return path.join(clientDir(client), "feedback");
+}
+
+export function listFeedback(client) {
+  const dir = feedbackDir(client);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((file) => file.endsWith(".json") && FEEDBACK_ID.test(file.slice(0, -5)))
+    .map((file) => readForUpdate(path.join(dir, file)))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+}
+
+export function addFeedback(client, job, note) {
+  const dir = feedbackDir(client);
+  if (!/^\d{4}-\d{2}-\d{3,}$/.test(job) || !fs.existsSync(path.join(dir, "..", "jobs", job, "job.json")))
+    throw new HttpError(404, "no such job for this client");
+  if (typeof note !== "string" || !note.trim()) throw new HttpError(400, "feedback text required");
+  const entry = { id: randomUUID(), job, note: note.trim(), createdAt: now() };
+  writeJSON(path.join(dir, `${entry.id}.json`), entry);
+  appendLog(client, { job, title: "Feedback recorded", path: `feedback/${entry.id}.json` });
+  return entry;
+}
+
+export function resolveFeedback(client, id, resolution, rule) {
+  const dir = feedbackDir(client);
+  if (!FEEDBACK_ID.test(id)) throw new HttpError(404, "no such feedback for this client");
+  if (typeof resolution !== "string" || !resolution.trim()) throw new HttpError(400, "describe the change and how you checked it");
+  if (rule !== undefined && typeof rule !== "string") throw new HttpError(400, "standing preference must be text");
+  const file = path.join(dir, `${id}.json`);
+  const entry = readForUpdate(file, null);
+  if (!entry) throw new HttpError(404, "no such feedback for this client");
+  entry.resolution = resolution.trim();
+  entry.resolvedAt = now();
+  if (rule !== undefined) entry.rule = rule.trim() || null;
+  writeJSON(file, entry);
+  appendLog(client, { job: entry.job, title: "Feedback resolved", path: `feedback/${id}.json` });
+  return entry;
 }
 
 // ---------- billing ----------

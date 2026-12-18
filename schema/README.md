@@ -34,6 +34,16 @@ paths relative to the client folder. Generated from it: `brand/tokens.json`, `br
 Create with `./studio job`, move with `./studio set`. `due` = delivery deadline, `publish` = calendar date. Job folder
 also holds `input/`, `work/`, `output/` (owned by the engine, not in git).
 
+## clients/<id>/feedback/<feedback-id>.json — table `feedback`
+
+`{ "id": "<UUID>", "job": "2026-12-001", "note": "…", "createdAt": "…", "resolvedAt": "…", "resolution": "…", "rule": "…" }`
+
+`resolvedAt` and `resolution` appear when the revision is checked. An optional `rule` is a confirmed standing preference read by this client's context. `rule: null` clears it. The feedback command validates the client and job, and writes each record individually so requests on separate jobs do not overwrite each other. Feedback does not change the job stage or revision count.
+
+## .studio/meetings/<id>.json — local meeting log
+
+Each record has an `id`, `version`, `updatedAt`, and `actions` (each with `text`, `due`, and `done`). Open and closed meetings also have a `title`, `date`, and `notes`. Rejection deletes the file or replaces it with a `reference` record containing only the user-entered reference and selected open actions. Membership in this log does not constitute a client record. Files are excluded from git.
+
 ## clients/<id>/billing/<YYYY-MM>.json — table `billing`
 ```json
 { "month": "2026-12", "package": "Standard", "price": 22000,

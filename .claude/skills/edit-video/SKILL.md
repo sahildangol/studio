@@ -74,7 +74,8 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
 10. Final reply ≤ 12 lines: output paths, wording changes vs script, deviations, open doubts, QC result, cover text.
     Then paste-ready **Instagram + TikTok captions** (search phrase first, comment question, the client's disclaimer,
     music credit if CC BY, hashtags). Record the length: `./studio set <id> <job> --minutes <duration in minutes>`.
-11. Revision requests: `./studio set <id> <job> revision --revisions <n>` (2 rounds included). When the user approves:
+11. Use the client feedback workflow in `CLAUDE.md` for revision requests. Set the actual revision round with
+    `./studio set <id> <job> revision --revisions <n>` (2 rounds included). When the user approves:
     `./studio set <id> <job> delivered`, then `reel.py clean $J`.
 
 ## Face hook (when `voice.json` has a `head`)

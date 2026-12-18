@@ -24,6 +24,27 @@
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--mute); }
   .scroll { overflow-x:auto; } .empty { color:var(--mute); padding:6px 0; }
   a { color:inherit; }
+  .meeting-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  .meeting-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .meeting-heading h2 { margin:0; }
+  .meeting-log td { overflow-wrap:anywhere; }
+  .meeting-log button, .meeting-dialog button { font:inherit; cursor:pointer; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+  .meeting-log button, .meeting-log time { white-space:nowrap; }
+  .meeting-log button.primary, .meeting-dialog button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .meeting-dialog button.danger { color:var(--bad); border-color:var(--bad); }
+  .meeting-dialog { border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); width:min(570px,calc(100vw - 24px)); padding:20px; }
+  .meeting-dialog::backdrop { background:#0006; }
+  .meeting-dialog form, .meeting-fields { display:grid; gap:12px; }
+  .meeting-dialog h2, .meeting-dialog p { margin:0; }
+  .meeting-dialog label { display:block; }
+  .meeting-dialog [hidden] { display:none; }
+  .meeting-dialog input:not([type=checkbox]), .meeting-dialog textarea, .meeting-dialog select { width:100%; font:inherit; padding:6px 8px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; }
+  .meeting-dialog textarea { resize:vertical; }
+  .meeting-action { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,auto) auto auto; gap:8px; align-items:end; margin-bottom:8px; }
+  .meeting-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+  .meeting-log [role=status]:empty, .meeting-dialog [role=alert]:empty { display:none; }
+  @media (max-width:720px) { .meeting-layout { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:440px) { .meeting-action { grid-template-columns:1fr 1fr; } .meeting-action label:first-child { grid-column:1/-1; } }
 </style>
 </head>
 <body>
@@ -31,6 +52,14 @@
   <header><h1>Studio</h1><span class="mute" id="stamp"></span></header>
   <section class="kpis" id="kpis"></section>
   <section class="grid">
+    <section class="card wide meeting-log" id="meeting-log" aria-labelledby="meetings-heading">
+      <div class="meeting-heading"><h2 id="meetings-heading">Meetings</h2><button type="button" class="primary" id="meeting-add">Log meeting</button></div>
+      <div class="meeting-layout">
+        <div><h2>Follow-ups</h2><div class="scroll" id="meeting-followups"></div></div>
+        <div><h2>Meeting log</h2><div class="scroll" id="meeting-entries"></div></div>
+      </div>
+      <p id="meeting-status" role="status" class="mute"></p>
+    </section>
     <div class="card wide"><h2>Clients</h2><div class="scroll" id="clients"></div></div>
     <div class="card"><h2>Pipeline · by due date</h2><div class="scroll" id="pipeline"></div></div>
     <div class="card"><h2>Calendar · all clients</h2><div class="scroll" id="calendar"></div></div>
@@ -38,6 +67,39 @@
     <div class="card"><h2>Recent activity</h2><div class="scroll" id="recent"></div></div>
   </section>
 </main>
+<dialog class="meeting-dialog" id="meeting-editor" aria-labelledby="meeting-editor-title">
+  <form id="meeting-form">
+    <h2 id="meeting-editor-title">Log meeting</h2>
+    <div class="meeting-fields" id="meeting-details">
+      <label>Meeting title<input name="title" maxlength="200" required></label>
+      <label>Meeting date<input name="date" type="date"></label>
+      <label>Notes<textarea name="notes" rows="5" maxlength="20000"></textarea></label>
+      <label>Status<select name="status"><option value="open">Open</option><option value="closed">Closed</option></select></label>
+    </div>
+    <label id="meeting-reference-field" hidden>Retained reference<textarea name="reference" rows="4" maxlength="2000"></textarea></label>
+    <div><h2>Follow-ups</h2><div id="meeting-action-fields"></div><button type="button" id="meeting-add-action">Add follow-up</button></div>
+    <p role="alert" class="bad"></p>
+    <div class="meeting-actions"><button type="button" data-close-dialog>Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog class="meeting-dialog" id="meeting-rejection" aria-labelledby="meeting-reject-title">
+  <form id="meeting-reject-form">
+    <h2 id="meeting-reject-title">Reject meeting</h2>
+    <p id="meeting-reject-description">Permanently remove the meeting title, date and notes. Add a short reference or select only the open follow-ups you need to keep.</p>
+    <label>Reference to keep<textarea name="reference" rows="3" maxlength="2000"></textarea></label>
+    <div id="meeting-keep-actions"></div>
+    <p role="alert" class="bad"></p>
+    <div class="meeting-actions"><button type="button" data-close-dialog>Cancel</button><button type="submit" class="danger">Remove meeting</button></div>
+  </form>
+</dialog>
+<template id="meeting-action-template">
+  <div class="meeting-action">
+    <label>Next action<input name="action" maxlength="1000"></label>
+    <label>Due date<input name="due" type="date"></label>
+    <label><input name="done" type="checkbox"> Done</label>
+    <button type="button" class="remove-action" aria-label="Remove follow-up">Remove</button>
+  </div>
+</template>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -88,5 +150,6 @@ async function load() {
 load();
 setInterval(load, 30000);
 </script>
+<script type="module" src="/meetings.js"></script>
 </body>
 </html>

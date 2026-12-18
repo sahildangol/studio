@@ -41,6 +41,18 @@ Engine for edits: `engine/` (`engine/ENGINE.md`). Data model: `schema/README.md`
 | Post | `post` | live posts + links on the job |
 | Analytics | `analytics` | `stats.jsonl` (via `./studio stat`), `research/<YYYY-MM>-review.md` |
 
+## Client feedback during a revision
+
+- When a client asks for a change in chat, record their request with `./studio feedback <client> <job> "<request>"`, then apply it to that job and check the result. `./studio feedback <client>` lists existing requests and their IDs, including those recorded in this session.
+- After the check, run `./studio resolve-feedback <client> <feedback-id> "<change made and how it was checked>"`. Add `--rule "<preference for future work>"` only when the client intends the preference to carry forward. Use plain, actionable wording. If scope is ambiguous, resolve the current job and keep the request job-specific.
+- Each client's approved preferences load in `./studio context <client>` and the next client session. Apply them to existing client-owned skills, templates, brand inputs or assets when needed to implement the preference. For an intake-backed change, edit the client's intake and regenerate. Keep the shared Studio defaults, skills and engine independent of client feedback.
+- If a preference changes, update the prior feedback record with `--rule "<replacement>"` or remove its standing preference with `--rule=""`. Resolve the current request as usual. Tell the user whether the change was saved for future work.
+
+## Meetings and follow-ups
+
+- Use `./studio meeting add "<title>" --date YYYY-MM-DD --notes "<notes>"` when the user asks you to log a meeting. Repeat `--action "<next step>" --follow-up YYYY-MM-DD` for each dated step. If some steps have no date, pair them with `--follow-up=""`. Resolve relative dates from the user's context.
+- The dashboard is the place to edit notes, add multiple dated actions, mark work done, close a meeting, or reject it and explicitly retain only a reference or open follow-ups. The meeting log is Studio-wide and local to this checkout. A meeting alone is never a request to create a client.
+
 ## Models (set in the skills, so they apply on any machine)
 Opus only for important planning: `plan-month` runs on Opus. Other big calls with no skill (a new series or template look,
 a custom proposal, a rework after a rejected cut): if the session isn't on Opus, say once that `/model opus` would
@@ -51,9 +63,7 @@ files go to the `docs` agent (Haiku) with the exact change; one-line fixes you m
 Grep the index, open only the match: components `engine/src/reusable/registry.json` + `clients/<id>/series/registry.json`;
 music and SFX `engine/assets/audio/{music,sfx}/README.md`; photos `engine/assets/licenses/README.md` (fetch only if
 missing); earlier research `clients/<id>/research/` + `clients/<id>/jobs/*/research.md`. New reusable work gets its
-index row in the same task (shared if any client could use it, else the client's folder).
-When the team corrects a client's look, tone or rule, write it in that client's `skills/` file so nobody repeats it;
-a lesson for every client goes in the shared skill.
+index row in the same task (shared for explicitly requested Studio-wide work, otherwise in the client's folder).
 
 ## Working style
 - Keep context small: open files only when the task needs them. Keep replies short: say what was saved and where.
