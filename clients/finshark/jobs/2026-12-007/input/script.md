@@ -2,53 +2,63 @@
 id: 2026-12-007-script
 clientId: finshark
 jobId: 2026-12-007
-title: NIC Asia right share: 100 ma 50 kitta
+title: NIC Asia 325 bata 250: paisa kaha gayo?
 status: draft
-version: 1
+version: 2
 createdAt: 2026-12-17
 sources: research.md
 ---
-# NIC Asia right share: nabhare kati ghatchha? (Alert)
+# NIC Asia 325 bata 250: paisa kaha gayo? (Alert)
 
-Format: Alert (named right issue) · Trigger: NIC Asia Bank offer letter, 2:1 right share, Poush 17 – Magh 7, 2083 (ShareSansar 17 Dec 2026) · Hook: FACE, shot Sat 19 Dec; dated pickup "aaja dekhi khulyo" on 1 Jan if needed · First-frame label: **NIC ASIA: 100 → +50** · Length: ≈ 185 words ≈ 76 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Fri 1 Jan 2027 (Poush 17) 7am · Face mode: FACE hook / re-hook / ending · Experiment: face re-hook carrying the worked loss · Caption search phrase: nic asia right share · Checklist: 10/11, #9 waits for the offer-letter PDF (auction line)
+Format: Alert (named right issue) · Trigger: NEPSE adjusted NIC Asia's price from Rs 325 to Rs 250 on the book-close day (Mangsir 11) for the 2:1 right share; applications Poush 17 – Magh 7, 2083 at Rs 100 (ShareSansar 17 Dec) · Hook: FACE, shot Sat 19 Dec · First-frame label: **NIC ASIA: 325 → 250** · Length: 183 words ≈ 75 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Fri 1 Jan 2027 (Poush 17, opening day) 7am · Face mode: FACE hook / turn / ending · Caption search phrase: nic asia right share · Checklist: all facts confirmed 17 Dec (ShareSansar, NEPSE adjustment as reported, Himalayan Power Partner auction notice); no ⚠ left
+
+**v2 (17 Dec, to the 004 standard):** the made-up "Ramesh dai" and the Rs 400 example are replaced by NIC Asia's real numbers (325 → 250 on book close); premise after the hook (what a right share is); bridges on every line; "-nuhos" voice; no promise line.
 
 ## Hooks
 
 | | Spoken (FACE) | First-frame text | Levers |
 |---|---|---|---|
-| **A (recommended)** | NIC Asia ko 100 kitta chha? Poush 17 dekhi 50 kitta thap, kitta ko 100 rupaiya mai. | **NIC ASIA: 100 → +50** | Direct "tapai" + specific numbers |
-| B | NIC Asia ko right share nabhare, udaharan ma 40 hajar ko share 30 hajar ko hunchha. | **40,000 → 30,000?** | Loss + curiosity gap (example labelled) |
-| C | 7 arba 46 crore ko right share aaudai chha. Tapai le paunu hunchha ki hunna? | **RS 7.46 ARBA** | Shocking number + "tapai" |
-| Dated (1 Jan, phone) | NIC Asia ko right share aaja dekhi khulyo, Magh 7 samma matra. | **AAJA DEKHI** | Deadline |
+| **A (recommended)** | NIC Asia ko share ekai din ma 325 bata 250 bhayo, tara share hune ko paisa harayeko chhaina. Kaha gayo ta? | **NIC ASIA: 325 → 250** | Specific numbers + contradiction + curiosity → line 2 "Tyo paisa yo right share ma chha" |
+| B | NIC Asia ko 100 kitta chha? Poush 17 dekhi 50 kitta thap, kitta ko 100 rupaiya mai. | **100 → +50** | The viewer's situation + specific numbers |
+| C | NIC Asia ko right share nabhare, 100 kitta ma 7,500 rupaiya ko ghata hunchha. | **7,500 KO GHATA?** | Loss + number (paid off at line 8) |
 
-## Script (FACE = on camera · VOICE = audio only · ⚠ = re-check on the posting day)
+Hooks rejected (v1, 17 Dec): "Kasle paunchha ra nabhare kati ghatchha, hernus." (promise line, banned ending) · the Rs 400 "udaharan" (made up; the real 325 → 250 is stronger).
 
-| # | Mode | Spoken line | On-screen text | Visual / asset |
-|---|---|---|---|---|
-| 1 | FACE | NIC Asia ko 100 kitta chha? Poush 17 dekhi 50 kitta thap, kitta ko 100 rupaiya mai. | NIC ASIA: 100 → +50 | Face hook; generic bank orb (no logo), number chips |
-| 2 | VOICE | Kasle paunchha ra nabhare kati ghatchha, hernus. | – | Paper wipe → ShareGrid of 100 blocks |
-| 3 | VOICE ⚠ | NIC Asia le 2 kitta ma 1, 50 percent right share nikalyo. | 2:1 · 50% | Offer letter ScreenshotZoom, marker on the ratio |
-| 4 | VOICE | Right share bhaneko purana shareholder lai matra dine, kitta ko 100 rupaiya ko thap share ho. | Rs 100 / kitta | 50 green blocks join the grid |
-| 5 | VOICE ⚠ | Mangsir 11 ko book close ma share hune lai matra. | Book close: Mangsir 11 | Calendar tile; late buyer's block bounces off |
-| 6 | VOICE | Maanau Ramesh dai sanga 100 kitta chha, ani unlai lagchha nabhare ke farak parchha. | – | Person (Ramesh) shrugs beside his 100 blocks |
-| 7 | VOICE | Tara naya share thapepachhi bhau ghatchha, kinaki company ko mulya dherai kitta ma bandinchha. | bhau milaucha | ShareGrid blocks shrink in height (scaleY = price) |
-| 8 | VOICE | Udaharan ma, bhau 400 chha bhane, naya bhau jhandai 300 hunchha. | udaharan: 400 → 300 | EquationBar (400 + 100 × 0.5) ÷ 1.5 = 300 |
-| 9 | FACE | Ani sabai bhanda mahatwapurna kura, Ramesh dai le nabhare, unko 100 kitta 40 hajar bata 30 hajar ko hunchha. | 40,000 → 30,000 | Face; B&W MoodGrade beat on "30 hajar" |
-| 10 | FACE | Bharnu bhaye 5 hajar thap tirda 150 kitta ko 45 hajar, arthat paisa jogiyo. | 5,000 tirda → 45,000 | Face; green chip |
-| 11 | VOICE ⚠ | Poush 17 dekhi Magh 7 samma, Meroshare ko My ASBA ma Apply for Issue bata kitta, bank ra CRN halera apply garnus. | My ASBA → Apply for Issue | AppFlowKit ApplyIssueScreen: issue row → fields → Apply press |
-| 12 | VOICE ⚠ | 400 udaharan matra ho, ani nabhareko share lilami ma jaanchha. | udaharan · lilami | Unclaimed blocks slide to an auction gavel icon |
-| 13 | FACE | Bharne ki nabharne tapai ko nirnaya. NIC Asia ko share bhayeka sathi lai pathaunus. Bharnu hunchha? Comment ma lekhnus. | Bharnu hunchha? | Face → 2.2 s sign-off |
+## Script (FACE = on camera · VOICE = audio only)
+
+| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+|---|---|---|---|---|---|
+| 1 | Hook | FACE | NIC Asia ko share ekai din ma 325 bata 250 bhayo, tara share hune ko paisa harayeko chhaina. Kaha gayo ta? | NIC ASIA: 325 → 250 (Mangsir 11) | Face; generic bank orb (no logo); a price chip "325" drops to "250" with a thud; a coin orb rolls off-frame on "kaha gayo" → |
+| 2 | Premise | VOICE | **Tyo paisa right share ma chha**: purano shareholder lai matra, kitta ko 100 rupaiya ma dine thap share. | RIGHT SHARE = purano shareholder lai · Rs 100 / kitta | → the rolling coin lands in an illustrated envelope stamped "RIGHT" |
+| 3 | Rule | VOICE | **NIC Asia ko chai** 2 kitta ma 1, arthat 100 kitta hune lai 50 kitta, Mangsir 10 samma share rakhne sabai lai. | 2:1 · 100 → +50 · Mangsir 10 samma | The envelope opens: ShareGrid of 100 blocks + 50 green blocks slide in |
+| 4 | Why | VOICE | **Bhau kina ghatyo bhanda**, company ko mulya dherai kitta ma bandiyo, tesaile NEPSE le bhau milayo. | NEPSE le bhau milayo | The 150 blocks shrink in height together (scaleY = price) |
+| 5 | Why | VOICE | **Hisab yasto chha**: 325 ka 2 kitta ra 100 ko 1 kitta, jamma 750, tin kitta le bhag garda 250. | (325 × 2 + 100) ÷ 3 = 250 | EquationBar builds term by term on the spoken numbers |
+| 6 | Problem | VOICE | **Aba** 100 kitta hune ko 32,500 ko share 25,000 ko dekhinchha. | 32,500 → 25,000 | Match cut: "250" from the equation becomes the price tag on the 100 blocks; a counter drops |
+| 7 | Turn | FACE | **Tara 5,000 tirera** 50 kitta bharnu bhayo bhane, 150 kitta ko 37,500 hunchha, arthat ghata hudaina. | 5,000 tirda → 37,500 | Cut to face on "Tara"; green chip |
+| 8 | Turn | FACE | **Nabharnu bhaye chai**, tyo 7,500 farkidaina, ani nabhareko share lilami ma jancha. | nabhare: −7,500 · share lilami ma | Face; cut-in: the 50 green blocks slide to a gavel icon |
+| 9 | Do | VOICE | **Bharna chai**, Poush 17 dekhi Magh 7 samma Meroshare ko My ASBA bata apply garnuhos. | Poush 17 – Magh 7 · My ASBA → Apply for Issue | Back to graphics: AppFlowKit ApplyIssueScreen: issue row → fields (dummy) → Apply |
+| 10 | Do | VOICE | **Apply garnu aghi** khata ma paisa rakhnuhos: 50 kitta ko 5,000 rupaiya. | 100 kitta → Rs 5,000 · bank · CRN · PIN | A coin stack locks under the form (ASBA block) |
+| 11 | Ending | FACE | NIC Asia ko shareholder aama-buwa ya sathi lai yo pathaunuhos. **Ani** comment ma bhannuhos, tapai right share bharnuhunchha? | Bharnu hunchha? · Education, not advice | Face (the green blocks shrink into the corner) → 2.2 s sign-off |
+
+## Flow (one story, phase by phase)
+1. **Hook**: 325 → 250 in one day, "tara paisa harayeko chhaina. Kaha gayo ta?" → **Premise** answers it: the value sits in the right share (what it is).
+2. Premise → **Rule** ("NIC Asia ko chai"): 2:1, who gets it.
+3. Rule → **Why** ("bhau kina ghatyo bhanda"): the value spread over more units → the sum, in the real numbers.
+4. Why ends on 250 → **Problem** ("aba"): what that did to a 100-kitta holder.
+5. Problem → **Turn** ("tara 5,000 tirera"): applying restores the value; not applying loses Rs 7,500 and the units go to auction.
+6. Turn → **Do** ("bharna chai"): window, Meroshare path, money in the account → **Ending**.
+
 ## Learn check
-1. Who gets it (holders on the Mangsir 11 book close), the window (Poush 17 – Magh 7) and the price (Rs 100).
-2. Why the share price drops after a right issue (the company's value spread over more units) and the formula (P + 100 × ratio) ÷ (1 + ratio).
-3. The worked cost of ignoring it: 100 kitta at an example Rs 400 → Rs 30,000 if not applied, vs Rs 45,000 for Rs 5,000 more if applied.
+1. NIC Asia's 325 → 250 on Mangsir 11 isn't a loss by itself: the value moved into the right to buy 50 units per 100 at Rs 100 (2:1, holders up to Mangsir 10).
+2. The adjustment sum: (325 × 2 + 100) ÷ 3 = 250.
+3. 100 kitta: apply (Rs 5,000) → 150 × 250 = 37,500, same as before; don't apply → 25,000 and Rs 7,500 lost; unclaimed units are auctioned. Apply Poush 17 – Magh 7 on Meroshare → My ASBA → Apply for Issue.
 
 ## Retention map
-- 0–3 s: their own 100 kitta + "+50" → paid off by the maths at lines 8–10 (≈ 45 s).
-- Re-hook (FACE) at ≈ 40 s: the Rs 10,000 loss, the line most holders don't know.
-- How-to at the end for viewers who stayed. Visual change every 2–3 s.
+- 0–3 s: the price drop (number) + "paisa harayeko chhaina, kaha gayo?" (open loop) → answered at ≈ 5 s (premise) and fully at line 7 (≈ 40 s).
+- Turn ≈ 40 s: face returns with the 37,500 vs −7,500 contrast.
+- Visual change every 2–3 s; the price chip / coin / envelope / blocks carry each phase change.
 
 ## Caption
-NIC Asia right share: 100 kitta ma 50 kitta, Rs 100 ma 💰 Poush 17 – Magh 7. Book close Mangsir 11 ma share bhayeka lai matra. Nabhare bhau milayera ghatchha (udaharan: 40,000 → 30,000). Bharnu hunchha? 👇 Educational only, not investment advice.
+NIC Asia 325 bata 250 bhayo, tara paisa harayeko chhaina 📉➡️📈 Right share: 100 kitta ma 50 kitta, Rs 100 ma, Poush 17 – Magh 7 (Meroshare → My ASBA). Bharda 150 kitta = 37,500; nabharda 25,000 matra. Tapai bharnuhunchha? 👇 Educational only, not investment advice.
 #NICAsia #RightShare #Meroshare #NEPSE #FinShark
-Instagram cover: "NIC Asia right: nabhare kati?"
+Instagram cover: "325 → 250: paisa kaha gayo?"

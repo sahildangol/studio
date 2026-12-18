@@ -49,7 +49,7 @@ the per-episode work is the content, not the look.
 
 ### Face segments (Sahil 17 Dec)
 - Every script's line table marks each line FACE or VOICE.
-- FACE = the hook, the mid-reel re-hook ("Ani sabai bhanda mahatwapurna kura…") and the verdict/share ending
+- FACE = the hook, the mid-reel turn (the fact most people don't know; no fixed phrase) and the verdict/share ending
   (≈ 25–35 % of runtime). VOICE = the rest, covered by graphics.
 - Mid-reel face clips go in `work/voice.json` `"faces"` (engine support added Dec 2026). If it's unavailable, use
   the re-hook as voice.

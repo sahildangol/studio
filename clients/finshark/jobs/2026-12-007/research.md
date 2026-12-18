@@ -32,3 +32,19 @@
 
 ## Needs client sign-off
 - The face line on the loss (lines 9–10) frames *not* applying as a loss of value. It's educational, and the closing line leaves the decision to the viewer.
+
+## v2 fact check (17 Dec 2026; nothing left for the posting day)
+
+**The real problem (replaces "Ramesh dai" and the Rs 400 example):** holders saw NIC Asia fall from 325 to 250 in one day and don't know the value moved into the right share; if they don't apply they lose it. The book close is past, so the video speaks to existing holders only.
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 6 | NEPSE fixed NICA at Rs 250 on the book-close day, from Thursday's close of Rs 325 | ✓ | [Nepsetrading: NEPSE adjusts prices of NIC Asia and Global IME Laghubitta](https://nepsetrading.com/news/nepse-adjusts-share-prices-of-nic-asia-bank-and-global-ime-laghubitta-following) |
+| 2 | Right share: only for existing holders, at Rs 100 | ✓ | ShareSansar 17 Dec; [ictframe](https://ictframe.com/nic-asia-rights-share-issue/) (Rs 100 per unit) |
+| 3 | 2:1 (50%), 7,45,87,835 units; holders who kept shares through trading up to 2083/08/10 (book close Mangsir 11) | ✓ | [ShareSansar 17 Dec](https://www.sharesansar.com/newsdetail/nic-asia-bank-publishes-right-share-offer-letter-issue-opens-from-poush-17-2026-12-17); book-closure notice via Nepsetrading |
+| 4–5 | Adjusted price = (price × 2 + 100) ÷ 3 for 2:1, i.e. (P + 100 × 0.5) ÷ 1.5 | ✓ (325 × 2 + 100) ÷ 3 = 250.0, matches NEPSE's 250 exactly; same formula reproduces NEPSE's HIDCL (586 → 343) and Upper Tamakoshi adjustments | python; Karobar Daily / Bizshala explainers |
+| 6–8 | 100 kitta: 32,500 → 25,000; apply 5,000 → 150 × 250 = 37,500 (no loss); not applying → 25,000 + 5,000 cash = 30,000, i.e. Rs 7,500 less | ✓ python | – |
+| 8 | Unapplied right shares go to auction | ✓ general rule: unsold right shares are auctioned under the Securities Issue and Allotment Guideline 2074 (e.g. Himalayan Power Partner notice June 2026; Narayani Development Bank, Mangsir 2083) | [Nepsetrading HPPL notice](https://nepsetrading.com/announcements/himalayan-power-partner-unsold-rights-share-auction-notice) |
+| 9 | Window Poush 17 – Magh 7, 2083; apply via Meroshare → My ASBA | ✓ | ShareSansar 17 Dec; [ShareSansar: how to apply for IPO/FPO/Right share using Meroshare](https://www.sharesansar.com/newsdetail/video-how-to-apply-for-ipofporight-share-using-meroshare-nepali) |
+| note | NICA price 247 on 17 Dec (ShareSansar company page): the spoken 25,000 uses NEPSE's adjusted 250, said as "dekhinchha" | OK | – |
+| cut | Rs 400 example, "7 arba 46 crore" hook | replaced by real numbers | – |

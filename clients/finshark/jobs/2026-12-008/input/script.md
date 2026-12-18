@@ -2,56 +2,66 @@
 id: 2026-12-008-script
 clientId: finshark
 jobId: 2026-12-008
-title: Online thagi: pahilo 1 ghanta, 1247
+title: Thagi ko paisa pani rokna sakinchha: 1247
 status: draft
-version: 1
+version: 2
 createdAt: 2026-12-17
 sources: research.md
 ---
-# Online thagi bhayo? Pahilo ek ghanta (How-to)
+# Thagi ko paisa pani rokna sakinchha: 1247 (How-to)
 
-Format: How-to · Trigger: searched question "online thagi bhayo bhane ke garne" + NRB's 24/7 hotline 1247 (Nov 2026) + this week's wallet-fraud talk (no company is named) · Hook: FACE · First-frame label: **THAGI? 1247** · Length: ≈ 184 words ≈ 75 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Mon 28 Dec 7am · Face mode: **full FACE** (every line on camera; graphics cut in over the voice) · Experiment: full face-to-camera vs hybrid · Caption search phrase: online thagi bhayo bhane ke garne · Checklist: 11/11 once NRB's own 1247 notice is opened (⚠)
+Format: How-to · Trigger: NRB notice 2083/08/03 on the 24-hour 1247 hotline + the scam actually spreading now: fake "bank staff" KYC calls on WhatsApp that ask for a screen share (Cyber Bureau, Kathmandu Post 6 Dec 2026) · Hook: FACE · First-frame label: **THAGI KO PAISA PANI ROKINCHHA** · Length: 185 words ≈ 76 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Mon 28 Dec 7am · Face mode: **full FACE** (every line on camera; graphics cut in over the face) · Caption search phrase: online thagi bhayo bhane ke garne · Checklist: all facts confirmed 17 Dec (NRB notice, Cyber Bureau via Kathmandu Post / Ratopati); no ⚠ left
 
-Rule: never say or show that eSewa, Khalti or any named company was hacked.
+**v2 (17 Dec, to the 004 standard):** the made-up "Hari dai" call is replaced by the real scam of this month (WhatsApp KYC video call + screen share, not just "tell me the OTP"); premise after the hook (what 1247 is); bridges on every line; "-nuhos" voice; no promise line.
+
+Rule: never say or show that eSewa, Khalti or any named company was hacked. No bank is named on screen.
 
 ## Hooks
 
 | | Spoken (FACE) | First-frame text | Levers |
 |---|---|---|---|
-| **A (recommended)** | Phone bata paisa thagi bhayo bhane, pahilo ek ghanta sabai bhanda mahatwapurna hunchha. Kina, ani ke garne? | **THAGI? PAHILO 1 GHANTA** | Threat to the viewer + curiosity gap |
-| B | "Ma bank bata bolda chhu, code bhannus." Yo call aayo bhane, ke garne thaha chha? | **"CODE BHANNUS"** | Relatable moment + pattern break |
-| C | Online thagi bhayo bhane, sabai bhanda pahila yo number ma phone garnus: 1247. | **1247** | Specific number + direct instruction |
+| **A (recommended)** | Online thagi ma gayeko paisa pani rokna sakinchha, tara yo 4 ank ko number ma chado phone garnuparchha. | **THAGI KO PAISA PANI ROKINCHHA** | Surprise value (most think the money is gone) + curiosity: which number? → line 2 "Tyo number ho 1247" |
+| B | Bank bata bhandai WhatsApp ma video call aayo, ani screen share garna bhanyo? Tyo bank haina. | **"SCREEN SHARE GARNUHOS"** | The viewer's own situation + pattern break; needs line 2 → "Yo ahile ko sabai bhanda chaleko thagi ho…" |
+| C | Euta online thagi ma 1 crore 90 lakh gayo, tara bholipalta nai lagbhag sabai rokiyo. Kasari sambhav bhayo? | **1 CRORE 90 LAKH ROKIYO** | Specific number + curiosity (paid off by line 2: 1247) |
+
+Hooks rejected (v1, 17 Dec): "Phone bata paisa thagi bhayo bhane, pahilo ek ghanta sabai bhanda mahatwapurna hunchha. Kina, ani ke garne?" (a promise, no surprise; "ek ghanta" isn't a sourced figure).
 
 ## Script (all FACE; the right-hand columns are cut-ins over the face)
 
-| # | Mode | Spoken line | On-screen text | Visual / asset |
-|---|---|---|---|---|
-| 1 | FACE | Phone bata paisa thagi bhayo bhane, pahilo ek ghanta sabai bhanda mahatwapurna hunchha. Kina, ani ke garne? | THAGI? PAHILO 1 GHANTA | Face; clock ring starts draining |
-| 2 | FACE | Ke garne, kun kram ma, hernus. | – | Face |
-| 3 | FACE | Maanau Hari dai lai phone aauchha: "Ma bank bata, KYC update nabhaye account band hunchha, bharkhar aayeko code bhannus." | "code bhannus" | Cut-in: generic fake call card (no bank name, no logo) |
-| 4 | FACE | Hari dai darauchhan, ani code bhanidinchhan. | – | Face, push-in |
-| 5 | FACE | Tyo code OTP ho, tapai lai matra pathayeko ek patak chalne password. | OTP = ek patak ko password | Cut-in: phone SMS bubble with a 6-digit code (dummy) |
-| 6 | FACE | Dherai lai thaha chhaina, bank ra wallet le kahile pani OTP magdaina. | OTP KASAILAI NADINUS | Face; red ✕ over the code bubble |
-| 7 | FACE | Code paune bittikai thag le paisa arkai khata, ani arko khata ma sarchha. | – | Cut-in: coins hop account → account (BudgetKit CoinFlight) |
-| 8 | FACE | Jati chado report hunchha, banking pranali bhitrai tyo paisa rokne sambhawana teti badhi hunchha. | chado = sambhawana badhi | Face; clock ring |
-| 9 | FACE | Ani sabai bhanda mahatwapurna kura, turunta 1247 ma phone garnus. | 1247 | Face; PhoneDial keys in 1-2-4-7 |
-| 10 | FACE ⚠ | Yo Rastra Bank le bhaneko 24 ghanta chalne toll-free number ho. | 24 ghanta · toll-free | Cut-in: NRB notice ScreenshotZoom |
-| 11 | FACE | Sangai bank ya wallet ko official number ma phone garera account ra card block garaunus. | BLOCK | Face; lock latch |
-| 12 | FACE | Transaction ID, samaya ra rakam tayar rakhnus, tyahi bata paisa ko bato khojinchha. | ID · samaya · rakam | Cut-in: AppFlowKit WalletTxnCard, three marker highlights |
-| 13 | FACE | Thag ko number, message ra link ko screenshot nametaunus. | screenshot rakhnus | Face |
-| 14 | FACE | Sabai paisa farkinchha bhanne chaina, tara dhilo garda sambhawana ghatchha. | – | Face, calm |
-| 15 | FACE | OTP sodhne call aauna sakne aama-buwa lai pathaunus. Tapai lai yesto call aayeko chha? Comment ma lekhnus. | Aama-buwa lai pathaunus | Face → 2.2 s sign-off |
+| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+|---|---|---|---|---|---|
+| 1 | Hook | FACE | Online thagi ma gayeko paisa pani rokna sakinchha, tara yo 4 ank ko number ma chado phone garnuparchha. | THAGI KO PAISA PANI ROKINCHHA | Face; generic coin orb flies out of a phone orb, a lock orb snaps on it ("rokna"); four blank digit tiles drop in on "4 ank" → |
+| 2 | Premise | FACE | **Tyo number ho 1247**, Prahari ko Cyber Bureau ma 24 ghanta chalne thagi ujuri kendra, jaha bank haru pani chhan. | 1247 · 24 ghanta · Cyber Bureau | → the four tiles flip to 1-2-4-7; cut-in: illustrated control room, bank + wallet desks as plain icons (no logos) |
+| 3 | Problem | FACE | **Ahile ko thagi chai**, bank ko staff bhandai WhatsApp ma call aauchha, KYC update nagare khata band hunchha bhanchha. | "KYC update nagare khata band" | Hard cut on "Ahile" → face; cut-in: generic incoming-call card "Bank staff" (no bank name, no logo) |
+| 4 | Problem | FACE | **Ani** screen share garna lagauchha, ra tapai le app kholda password ra OTP sabai herchha. | screen share = sabai dekhinchha | The call card turns into a phone with a red "sharing" border; password dots + a 6-digit OTP (dummy) glow |
+| 5 | Why fast | FACE | **Tyaspachhi** kehi minute mai paisa dherai khata ma ghumauchha. | khata → khata → khata | The glowing OTP bursts into coins hopping account → account (BudgetKit CoinFlight) |
+| 6 | Relief | FACE | **Tara chinta nagarnuhos**, 1247 le tyo bato mai paisa rokna sakchha. | reported case ma 60–70% paisa rokiyo | Match cut: the hopping coins hit a lock wall that says 1247; face returns |
+| 7 | Relief | FACE | **Euta case ma** 1 crore 90 lakh gayo, tara bholipalta lagbhag sabai rokiyo. | Rs 1.9 crore · bholipalta rokiyo | Cut-in: counter 1,90,00,000 freezes (ice crack SFX) |
+| 8 | Turn | FACE | **Yasma euta kura dherai lai thaha chhaina**: jati chado phone garnuhunchha, rokne mauka teti badhi. | chado = mauka badhi | Face, push-in; a clock ring drains behind the lock |
+| 9 | Do | FACE | **Tesaile** thaha paune bittikai 1247 ma phone garnuhos, ani aafno bank ya wallet lai pani khabar garnuhos. | 1) 1247 2) aafno bank / wallet | PhoneDial keys in 1-2-4-7, then a generic bank icon |
+| 10 | Do | FACE | **Phone garda** samaya, rakam ra transaction ID bhannuhos, ani thag ko message ko screenshot rakhnuhos. | samaya · rakam · transaction ID · screenshot | Cut-in: AppFlowKit WalletTxnCard (fraud-reel subtitle), three marker highlights |
+| 11 | Prevent | FACE | **Ani yaad rakhnuhos**, bank le kahile pani OTP, PIN ya screen share magdaina. | OTP · PIN · SCREEN SHARE: KAHILE PANI HAINA | Face; three chips get a red ✕ each |
+| 12 | Ending | FACE | Bank ko call ma chhito patiyaune aama-buwa lai yo pathaunuhos. **Ani** comment ma bhannuhos, tapai lai yesto call aayeko chha? | Aama-buwa lai pathaunuhos | Face (the chips shrink into the corner) → 2.2 s sign-off |
+
+## Flow (one story, phase by phase)
+1. **Hook**: the money can be stopped, "tara yo 4 ank ko number…" → **Premise** answers "which number?": 1247, what it is and why it can stop money (banks sit there).
+2. Premise → **Problem** ("ahile ko thagi chai"): the exact call people get this month, then the screen share.
+3. Problem ends on "password ra OTP sabai herchha" → **Why fast** ("tyaspachhi"): the money hops across accounts in minutes.
+4. Worry → **Relief** ("tara chinta nagarnuhos"): the centre stops it on that path; a real case as proof.
+5. Relief → **Turn** ("yasma euta kura dherai lai thaha chhaina"): it only works if you call fast.
+6. Turn → **Do** ("tesaile"): 1247 + your own bank/wallet, what to say, keep screenshots → **Prevent**: the one rule that stops it next time → **Ending**.
+
 ## Learn check
-1. What an OTP is, and that no bank or wallet ever asks for it or a PIN on a call.
-2. Why the first hour matters: the money is moved on fast, and a fast report raises the chance it's held.
-3. The exact steps: 1247 (24/7, toll-free) + block via the bank's official number + have the transaction ID, time and amount ready + keep screenshots.
+1. 1247 is the 24-hour Integrated Anti-Cyber Scam Centre at Nepal Police's Cyber Bureau; NRB asks victims to call it straight away and tell their own bank or wallet.
+2. This month's scam: a fake "bank staff" KYC call on WhatsApp that asks for a screen share and watches your password and OTP.
+3. Stolen money can be frozen while it hops between accounts (60–70% in reported cases), but only if you report fast.
 
 ## Retention map
-- 0–3 s: "pahilo ek ghanta, kina?" → paid off at lines 7–8 (≈ 35 s).
-- Re-hook at ≈ 45 s: the number 1247 on screen.
-- Full face, so a graphic cut-in every 4–6 s and a push-in on every second line keep the frame moving.
+- 0–3 s: "paisa pani rokna sakinchha" (surprise) + "yo 4 ank ko number" (open loop) → answered at ≈ 4 s ("Tyo number ho 1247").
+- ≈ 12 s: the scam call the viewer may have had (recognition); ≈ 30 s the Rs 1.9 crore case; turn ≈ 40 s.
+- Full face, so a cut-in every 4–6 s and a push-in on every second line keep the frame moving.
 
 ## Caption
-Online thagi bhayo bhane ke garne? ⏱️ Turunta 1247 (toll-free, 24 ghanta) + bank/wallet ko official number ma block + transaction ID, samaya, rakam tayar. Bank le kahile pani OTP magdaina. Aama-buwa lai pathaunus 🙏 Educational only.
+Online thagi ma gayeko paisa pani rokna sakinchha 🙏 Thaha paune bittikai 1247 (Cyber Bureau, 24 ghanta) ma phone garnuhos, ani aafno bank/wallet lai turunta khabar garnuhos. Samaya, rakam, transaction ID tayar rakhnuhos. Bank le kahile pani OTP, PIN ya screen share magdaina. Tapai lai yesto KYC call aayeko chha? 👇 Educational only.
 #OnlineThagi #1247 #CyberSafetyNepal #FinShark #DigitalPayment
-Instagram cover: "Thagi bhayo? Pahilo 1 ghanta"
+Instagram cover: "Thagi ko paisa pani rokinchha"

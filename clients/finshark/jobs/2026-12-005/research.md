@@ -31,3 +31,11 @@
 
 ## Needs client sign-off
 - Publishing a prediction each Price day (always "anuman", with the error stated).
+
+## v3 fact check (17 Dec 2026)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 6 | 12 Oct → 17 Dec: NRB USD 154.48 → 147.05; at a constant world price a tola is Rs 12,000+ cheaper | ✓ 2,49,897 × (154.48 ÷ 147.05 − 1) = Rs 12,627 (vs the Oct rate); 4.81% of today's price = Rs 12,020; both > 12,000 → "12 hajar bhanda badhi" (was "jhandai 12 hajar") | NRB forex API re-read 17 Dec; FENEGOSIDA Rs 2,14,250 / 10 g × 1.16638 |
+| 8 | Error up to 3% in the festive season | ✓ our own back-test (video_006: average 0.77%, max 3%) | own test |
+| 3–5, 7 | [X] [Y] [Z] [N] [AVG] [A] [B] [C] [ANUMAN] | per-episode data, computed with python the evening before (first: Mon 11 Jan 2027) from FENEGOSIDA, NRB API, world gold and `research/current-values.md` | – |

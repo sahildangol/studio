@@ -30,13 +30,16 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
    - Price: "Sun aaja Rs [x] ma jharyo. Kina?"
    - Searched question: "Demat number kasari herne? 30 second ma."
    - Mistake/penalty: "Yo galti garyo bhane [penalty] lagchha."
-4. **Promise by second 5** ("3 step", "1 number") and show the first proof on screen.
-5. **One idea.** If it needs two, it's two videos. **Re-hook** in the middle ("Ani sabai bhanda
-   mahatwapurna kura:"). **Stands alone**: no "Ep. N", restate the premise in one sentence.
+4. **Premise right after the hook** (Sahil 17 Dec): say what the thing is, whose it is and what it gives, for a
+   viewer who has never heard of it ("Yo Nepal sarkar ko swasthya bima ho, …"). No separate "in this video…" promise
+   line: the story answers the hook. Show the first proof on screen.
+5. **One idea.** If it needs two, it's two videos. **Turn** in the middle = the fact most people don't know, said
+   on camera (no fixed phrase; "Ani sabai bhanda mahatwapurna kura" is retired as a default). **Stands alone**: no
+   "Ep. N".
 6. **Show the real thing once:** the SEBON/NRB/company notice, the price table, or a screen
    recording of Meroshare / the official site (names and numbers blurred). Never a fake one.
 7. **End:** one-line FinShark verdict (≤ 8 words, optional on Alerts) → **one share line that
-   names who to send it to** ("Yo video tyo sathi lai pathaunus jasle…") → **one comment
+   names who to send it to** ("Aama-buwa ko bima herne sathi lai yo pathaunuhos") → **one comment
    question**. Then only the 2.2 s face clip is appended (`work/voice.json {"tail": "signoff"}`, the clip in `clients/finshark/assets/outro/`);
    the old generic CTA is retired.
 8. **Caption** carries the searchable phrase and "Educational only, not investment advice." Never
@@ -56,7 +59,7 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
 | Event explainer | A concept tied to a named event this week | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
 | Daily recap (if kept) | One named mover, never a generic summary | 30–50 s | 60–110 |
 
-Speech rate ≈ 2.3 words/s. Count words before saving. **The story comes first:** if it needs the words,
+Speech rate: Sahil speaks ≈ 2.45 words/s (measured on jobs 002–003) and his delivery adds ≈ 10–15 s, hence the 185-word cap. Count words before saving. **The story comes first:** if it needs the words,
 it gets them (up to the cap); cut a side point, never the connecting words (user, 13 Dec: "we tell a
 story, not short bursts of words").
 
@@ -64,19 +67,23 @@ story, not short bursts of words").
 
 - **Tell a story, never short bursts** (asked 5+ times). One continuous read-aloud `## Script` of
   complete Romanized Nepali sentences that a friend would say out loud:
-  hook (what happened + stake) → **a person in the situation** ("Maanau tapai sanga 100 kitta cha
-  bhane…", "Maanau tapai ko dai Qatar bata…") → **why it happens** (cause → effect with kinaki /
-  tesaile / bhayekole) → what to do, narrated as one walk-through ("Sabai bhanda pahila…,
-  login bhayepachhi…, tyaha…") → re-hook + key point → verdict → share line → question.
+  hook → premise → what changed → **the real problem people face** (the viewer's own situation, "tapai"; no
+  made-up generic scenario, Sahil 17 Dec) → relief / the answer → the turn (what most don't know) → what to do,
+  told as one walk-through → share line → question. Every line starts with a bridge to the one before (tara,
+  kinaki, tesaile, ani, jabaki, samasya yo ho, chinta nagarnuhos…).
 - **Story test before saving:** read it with the screen off. Every sentence must carry a subject
   and a verb and connect to the one before. Banned: one-word or label sentences ("Kina? Euta
   shabda: book closure."), "Pahilo, … Dosro, … Tesro, …" step lists, "3 step ma bhanchhu",
   number lists ("3 mahina 3,850, 6 mahina 4,550") without a sentence around them, colon
   fragments. Numbers live inside sentences ("3 mahina bhitra renew garda 3,850 parchha").
 - **Simple words for everyone (aam manche):** ilaj not upachar, aama-buwa not abhibhavak, khatara
-  not jokhim, thagi not dhokadhadi, form bharnus not nibedan dinus. Explain a finance word once in
+  not jokhim, thagi not dhokadhadi, form bharnuhos not nibedan dinus. Explain a finance word once in
   plain words. English finance terms as people say them (EMI, SIP, OTP, CRN, BOID).
 - Calm, confident, a friend who knows finance; full energy on line 1 (the voice carries the hook).
+- **Kind and respectful (Sahil 17 Dec):** "-nuhos" forms in narration (garnuhos, lanuhos, pathaunuhos, bhannuhos,
+  chinta nagarnuhos), family words where true (aama-buwa, baal-baccha, ghar ka, aafno ra aama-buwa ko). Reassure
+  before warning ("chinta nagarnuhos", "tapai eklai hunuhunna"); never scold ("thulo galti") or mock the viewer.
+- Sahil's own edits to a line are kept exactly as he wrote them (e.g. "naya sarta lagu hunxa").
 - **The FinShark touch:** the math on screen with our own example; honest caveat in one line;
   numbers rounded for speech, exact on screen.
 - Never "guaranteed", "risk-free", "best bank/company", or buy/sell advice.
@@ -86,10 +93,13 @@ story, not short bursts of words").
 
 ## Script standard (Sahil 17 Dec: depth, complete story, people must learn something)
 
-- **Spine, every script (9 steps):** hook FACE ≤ 15 words with 2 levers → promise by 5 s → a person → the
-  wrong belief → the mechanism (why) with one worked rupee example → FACE re-hook with the key insight → what to
-  do (narrated, on AppFlowKit) → one honest caveat → FACE verdict + share line naming who + comment question.
-- **Line table** in every script.md: `# | FACE/VOICE | spoken line | on-screen text | visual/asset`.
+- **Follow the shared script skill** (`.claude/skills/script/references/writing.md` §1–§8): stranger test and premise,
+  the real issue, hooks that open the next line's question, phase flow with a bridge on every line and a visual
+  hand-off at every phase change, kind voice. **Reference reel: job 2026-12-004 v8** (approved 17 Dec), read its
+  script before writing a new one.
+- **FACE spans:** the hook, the turn (the fact most don't know) and the ending (≈ 25–35 % of the words); VOICE + graphics
+  for the rest. A full-face reel (e.g. fraud) is all FACE.
+- **Line table** in every script.md: `# | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition`, plus a `## Flow` section.
 - **Learn check:** 2–3 things the viewer can say or do afterwards. If it can't be filled, the script isn't finished.
 - **Retention map:** where the viewer is likely to stay or leave, and what holds them at each point.
 - **Hooks A/B/C:** each with first-frame text and its levers.
@@ -161,7 +171,7 @@ Checklist: 11/11 (or what's pending)
 6. Something changes on screen at least every 3 s?
 7. Voice at frame 1; captions large and clear of the bottom UI?
 8. One share line naming who to send it to + one comment question at the end?
-9. Every figure and date checked against the primary source, and shown on screen once?
+9. Every figure and date checked against the primary source, and shown on screen once? Checked by us before the script goes to Sahil, with no ⚠ left for him (Sahil 17 Dec); numbers dated ("October → December"), not "aaja".
 10. Caption has the search phrase + "Educational only, not investment advice"; no guaranteed
     returns or certain predictions?
 11. Labelled with format and slot; separate TikTok and Instagram cuts?

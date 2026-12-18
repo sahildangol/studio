@@ -7,8 +7,8 @@ Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/sk
 Your 100 kitta +50 → what a right share is → book close Mangsir 11 → Ramesh's belief → price adjusts (formula) → 40k → 30k vs 45k (FACE) → window + animated apply → auction → your decision, share
 
 ## Source recording
-- FACE (Sat 19 Dec, on camera): lines 1, 9, 10, 13
-- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 7, 8, 11, 12
+- FACE (Sat 19 Dec, on camera): lines 1, 7, 8, 11
+- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 9, 10
 - Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
 - Sign-off: 2.2 s face clip (`tail: signoff`).
 
@@ -17,7 +17,7 @@ share-kit ShareGrid (signature object: 100 blocks → +50 → shrink) · media-k
 No screen recordings: app and web steps use AppFlowKit (original illustrated UI, "Simplified" chip, no real logos). Proof shown once as a real screenshot of the source notice.
 
 ## Facts shown on screen
-2:1, 7,45,87,835 units, Rs 100, Poush 17 – Magh 7, book close Mangsir 11 (ShareSansar 17 Dec; offer letter PDF) · udaharan 400 → 300
+NIC Asia 325 → 250 on book close (NEPSE, via Nepsetrading) · 2:1, Rs 100, Poush 17 – Magh 7, holders to Mangsir 10 (ShareSansar 17 Dec) · (325 × 2 + 100) ÷ 3 = 250 · 32,500 → 25,000; apply 5,000 → 37,500; −7,500 if not · unsold rights auctioned (Guideline 2074)
 Details and sources: `research.md`.
 
 ## Notes

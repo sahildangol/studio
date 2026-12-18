@@ -30,3 +30,20 @@
 
 ## Needs client sign-off
 - Posting on result day at whatever time the notice lands (may break the 7pm slot).
+
+## v2 fact check (17 Dec 2026; nothing left to fill on result day)
+
+**The real problem (replaces the invented "Bikash"):** people apply to every IPO and rarely get it, think more units help, and sometimes apply from two demat accounts. The script is evergreen; on result day only the first-frame sticker "HIM PARBAT RESULT AAYO" is added.
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 2 | IPO = first sale of shares to the public; apply on Meroshare; minimum 10 units | ✓ min 10, max 10,000 units (Him Parbat) | [ShareSansar 9 Dec 2026](https://www.sharesansar.com/newsdetail/last-day-to-apply-for-ipo-of-him-parbat-hydropower-issue-oversubscribed-by-678-times-so-far-2026-12-09); Onlinekhabar share-shikshya ch. "IPO bhaneko ke ho" |
+| 3 | Him Parbat public issue 34,64,500 units; applied units more than 6× | ✓ 2,34,81,750 units = 6.78× at 9:15 am on the last day (CDSC data), so the final figure is ≥ 6.78× | ShareSansar 9 Dec 2026 |
+| 4 | At most 3,46,450 people get 10 units | ✓ python 34,64,500 ÷ 10 = 3,46,450 (upper bound: every winner gets the minimum 10) | – |
+| 5 | Lottery: list of eligible applicants → a number is drawn (0–9 ball) → every "skip number"-th applicant gets shares; skip = eligible applicants ÷ applicants the issue can serve at 10 units | ✓ | [Onlinekhabar share-shikshya: IPO allotment](https://www.onlinekhabar.com/share-shikshya-chapter/what-is-ipo-allotment-and-how-to-check-result-in-meroshare); [ASBA chapter](https://www.onlinekhabar.com/share-shikshya-chapter/what-is-asba-in-stock-market-how-does-it-work) (allotment per SEBON Securities Issue and Allotment Guideline 2074) |
+| 1, 6 | More units don't raise the chance | ✓ follows directly from the method above: the list is of applicants, one place each, and each winner gets the 10-unit minimum. Applying for more only blocks more money | same |
+| 7 | Same person, two demat accounts → all applications cancelled | ✓ "एक जना आवेदकको नै एकभन्दा बढी आवेदन परेको पाएको खण्डमा … सबै आवेदन रद्द" | Onlinekhabar ASBA chapter |
+| 8 | iporesult.cdsc.com.np: company + demat (BOID) + captcha | ✓ | Onlinekhabar allotment chapter |
+| 9 | Meroshare → My ASBA → Application Report → Status Alloted / Not Alloted; "Unverified" → ask your bank to verify | ✓ | same + ASBA chapter |
+| 10 | Not allotted: blocked money released; allotted: debited and shares go to demat | ✓ "शेयर पाएको छैन भने खाताबाट रकम फुकुवा हुन्छ" | Onlinekhabar ASBA chapter |
+| cut | "Rejected = no balance" example, [N]/[LOTS] placeholders, release timing in days | not needed; no general rule on days found | – |

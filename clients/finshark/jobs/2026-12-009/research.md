@@ -31,3 +31,16 @@
 |---|---|---|
 | "Rastra Bank le rate saarchha" | The NPR/USD rate follows INR/USD via the peg | Line 10: "Nepal ko niyam le haina … India ko rupaiya … baliyo bhayo" |
 | Second pass | All products and differences re-run ✓ | OK |
+
+## v2 fact check (17 Dec 2026, primary source re-read; nothing to re-pull)
+
+**The real problem (replaces "Ram dai"):** a Gulf worker sends the same amount and the family receives less, and the family may think less was sent. The script uses dated numbers (12 Oct → 17 Dec), so it stays true on the 8 Jan post date.
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 2 | 100 INR = 160 NPR | ✓ 160.00 / 160.15 on both dates | NRB forex API (`/api/forex/v1/rates`), re-read 17 Dec |
+| 3 | AED, QAR, SAR are pegged to the dollar | ✓ NRB's own cross rates hold the pegs on both dates: USD/AED 3.6728 → 3.6726 (peg 3.6725), USD/QAR 3.642 → 3.646 (3.64), USD/SAR 3.757 → 3.752 (3.75) | NRB API (python); MEED / Capital.com peg tables |
+| 4–5 | INR stronger vs USD → NPR stronger; USD 154.48 → 147.05 = −4.81% | ✓ implied USD/INR 96.55 → 91.91 | NRB API; python |
+| 6 | 2,000 AED: 84,120 → 80,080 (−4,040); 2,000 QAR: 84,840 → 80,660 (−4,180) | ✓ python | NRB API buying rates |
+| 9 | Remit companies' rate and fee can differ from NRB's reference rate | ✓ advice (NRB rates are indicative) | – |
+| changed | "aaja" in the hook | replaced by "October bhanda December ma" (dated, no re-pull needed) | – |

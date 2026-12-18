@@ -7,8 +7,8 @@ Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/sk
 NID rule from Poush 1 → Shyam dai's form stuck → who needs the number + exemptions → how pooled insurance works → Rs 292/month → lapse breaks the chain + 19 lakh (FACE) → steps from home → share
 
 ## Source recording
-- FACE (Sat 19 Dec, on camera): lines 1, 8, 9, 13
-- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 7, 10, 11, 12
+- FACE (Sat 19 Dec, on camera): lines 1, 7, 8, 11
+- VOICE (Sun 20 Dec, audio only, fully covered by graphics): lines 2, 3, 4, 5, 6, 9, 10
 - Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
 - Sign-off: 2.2 s face clip (`tail: signoff`).
 
@@ -17,7 +17,7 @@ Family pictogram · pool → hospital flow (budget-kit coins) · equation-dock-b
 No screen recordings: app and web steps use AppFlowKit (original illustrated UI, "Simplified" chip, no real logos). Proof shown once as a real screenshot of the source notice.
 
 ## Facts shown on screen
-NID from Poush 1, 16+, number not card, 90+/disabled exempt (Ratopati, Beema Post; HIB notice) · Rs 3,500 → Rs 1 lakh, 5 members · 1,890,446 didn't renew (HIB via People's Review) · 1161
+Rs 3,500 → Rs 1 lakh, up to 5 members (Khabarhub, Republica) · NID from Poush 1 for 16+, enrol/renew/service; 90+ and fully disabled exempt; card, photocopy or digital copy; first visit served once, then emergency only (HIB letter 2083/08/25) · ~90% have an NID (HIB, Onlinekhabar 16 Dec) · eNID: name, DOB, citizenship issue date, OTP (Citizen Portal form) · 1161 (hib.gov.np)
 Details and sources: `research.md`.
 
 ## Notes

@@ -45,3 +45,16 @@ Needs client sign-off: none.
 |---|---|---|
 | Hook "Tapai ko demat number kati ho, thaha cha?" | No stake, no curiosity gap | Hook A: "…broker ko naam samma bhanchha" (paid off at line 10) |
 | Screen recording of Meroshare | Sahil 17 Dec: keep screen recordings minimal | AppFlowKit illustrated flow |
+
+## v4 fact check (17 Dec 2026; the v3 ⚠ items closed)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1 | The demat number (BOID) is needed for the IPO result and by brokers | ✓ iporesult.cdsc.com.np asks for company + BOID; brokers ask for BOID and client code for TMS issues | [Onlinekhabar share-shikshya: IPO allotment](https://www.onlinekhabar.com/share-shikshya-chapter/what-is-ipo-allotment-and-how-to-check-result-in-meroshare); [Global IME Bank TMS guide](https://globalimebank.com/blog/how-to-open-nepse-tms-or-online-broker-account-in-nepal-guide-for-new-coming-investor) |
+| 2 | Demat = account that holds shares; number = 16-digit BOID | ✓ | Onlinekhabar BOID chapter; CDSC FAQ |
+| 3 | Meroshare → My Details shows the BOID | ✓ | ShareHub "About My Details" |
+| 5 | CRN = C-ASBA Registration Number issued by your bank, used to apply for IPO/FPO/right in Meroshare | ✓ (v3 ⚠ closed) | CDSC C-ASBA manual; bank notices "collect CRN number from its branches for C-ASBA" (e.g. NIC Asia, Nabil via ShareSansar) |
+| 5 | Client code = the broker's code for your TMS trading account | ✓ (v3 ⚠ closed) | Global IME Bank TMS guide; Nepsetrading "How to buy shares in Nepal" |
+| 7 | First 8 digits = DP (starting 130), last 8 = client ID | ✓ "अघिल्लो ८ अंकले डीपीलाई … पछिल्लो ८ अंकले ग्राहक"; example 1301370001504686 | Onlinekhabar BOID chapter |
+| 8 | Sharing the BOID alone can't move shares (transfer needs Meroshare login + PIN / EDIS) | ✓ general CDSC process | CDSC FAQ |
+| fix | v3 hook said the number names the *broker*; it names the **DP** (often a bank's capital arm, not the broker) | changed | – |

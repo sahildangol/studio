@@ -67,3 +67,33 @@ and payment options are unchanged.
 | Renew how-to | Didn't fit with the premise + real issue under 185 words | One phrase in line 4 ("ilaj ra renew"); renewal steps can be their own reel |
 
 **⚠ Sat 8am:** open the HIB notice (16+, what counts, first/second visit) and try the Citizen Portal e-NID download once (field names, whether it still runs on trial). Cut line 7 if the download isn't working.
+
+## Fact check of v8 (17 Dec 2026, before the shoot)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 3 | Rs 3,500 a year → up to 5 members → Rs 1 lakh of treatment | ✓ consistent across sources (extra members Rs 700 each); premium under review, no new rate announced | [Khabarhub](https://english.khabarhub.com/2025/02/454313); Republica; [Kathmandu Post 8 Jun 2026](https://kathmandupost.com/editorial/2026/06/08/universal-health-coverage-needs-more-state-support) |
+| 1, 3 | From Poush 1 (16 Dec 2026), ages 16+, enrol / renew / services | ✓ | [Ekantipur 5 Oct 2026](https://ekantipur.com/business/2026/10/05/en/national-id-card-mandatory-for-health-insurance-services-from-december-1-14-11.html); Ratopati and Onlinekhabar 16 Dec; HIB notice "सेवा प्रदान गर्दा राष्ट्रिय परिचयपत्रको प्रयोग सम्बन्धमा" (26 Mangsir 2083) on [hib.gov.np](https://hib.gov.np/content/378/regarding-the-use-of-national-identity-cards/) |
+| 4 | ~90% have a national ID; many cards not received | ✓ (90%: HIB information officer, Onlinekhabar 16 Dec); backlog said without a number | Onlinekhabar; Biometric Update 2025 |
+| 5 | Card, photocopy or digital copy accepted | ✓ | Ratopati 16 Dec |
+| 6 | Digital copy on the Citizen Portal with name, date of birth, citizenship issue date | ✓ (launched on trial 18 Jun 2026; for people who already have an NID number, shown on screen) | ShareSansar 19 Jun 2026 |
+| 7–8 | First visit served once; second visit emergency only until the ID is in the system | ✓ | Ratopati 16 Dec |
+| 9 | "Ek patak system ma chadhepachhi pugchha" | Inference from "services only after entering the NID into the system"; reasonable, not stated word for word | Ratopati 16 Dec |
+| 10 | Hotline 1161 | ✓ HIB homepage: "हेलो स्वास्थ्य बीमा निःशुल्क हटलाइन: ११६१" (note: 1161 is not the Bir Hospital teleconsultation line; that's 1133) | [hib.gov.np](https://hib.gov.np/) |
+| screen | 90+ and fully disabled exempt | ✗ not found for this rule (only a Mar 2025 general statement about government services); **removed from screen** | – |
+
+Still ⚠ for Sat 8am: open the HIB notice PDF (linked from the homepage) to confirm the first/second-visit wording, and try one Citizen Portal download. Background worth knowing (not in the script): private hospitals stopped insurance OPD in June 2026 over unpaid claims; HIB paid Rs 23.44 arba in July and services resumed (ShareSansar 3 Jul 2026).
+
+## v9 primary-source check (17 Dec 2026, done, nothing left for Saturday)
+
+| Line | Claim | Verdict | Primary source |
+|---|---|---|---|
+| 3 | From Poush 1, 2083: NIN required for new enrolment, renewal and services; ages 16+ | ✓ | HIB letter 2083/08/25, ch. no. 498, "सेवा प्रदान गर्दा राष्ट्रिय परिचयपत्रको प्रयोग सम्बन्धमा" (scanned PDF linked from hib.gov.np/content/378), citing the Gazette notice of 2081/03/10 and the Board decision of 2083/06/12 |
+| 3 (screen) | 90+ and fully disabled (पूर्ण अशक्त अपाङ्ग) don't need it | ✓ **restored on screen** | same letter: "९० वर्ष पुरा भएका र पूर्ण अशक्त अपाङ्ग व्यक्तिलाई अनिवार्य नहुने" |
+| 5 | Card not needed: digital, physical card or photocopy accepted | ✓ | same letter: "NIN (डिजिटल, भौतिक कार्ड वा छायाँकपि)" |
+| 7–8 | First visit served once without the NIN; from the second visit only emergency care until the NIN is in IMIS | ✓ | same letter: "एक पटकका लागि मात्र सेवा प्रवाहमा अवरोध नगरी … अन्यथा आकस्मिक सेवाबाहेक अन्य सेवा प्रवाह नगर्ने" |
+| 9 | Bring it once; once it's in the system that's enough | ✓ | same letter, पुनश्च: "एक पटकका लागि मात्र NIN … साथमा लिएर आउनु पर्नेछ" |
+| 6 | eNID download fields | ✓ live form read 17 Dec: पूरा नाम (नेपाली), पूरा नाम (अंग्रेजी), जन्म मिति (वि.स.), नागरिकता जारी मिति, captcha → **OTP to the mobile linked to the NIN** (if it isn't yours, update at a national ID office) → PDF, password = first 4 letters of the English name in capitals + birth year (e.g. RAME2050). Not marked as trial | citizenportal.donidcr.gov.np/ne/check-national-id-number (+ manual giwmscdnone.gov.np/media/pdf_upload/Manual-withOTP_q4p4emt.pdf) |
+| 10 | Hotline 1161 | ✓ (letterhead also shows toll-free 16600111224) | hib.gov.np homepage; HIB letterhead |
+
+Changes: ⚠ removed from every line; exemption back on screen (line 3); OTP + PDF password on screen (line 6). Spoken words unchanged (185).

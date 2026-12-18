@@ -422,8 +422,9 @@ call screen (use a contact saved as "Bank", no real number). Rs 100 notes.
 
 ### Sunday 20 Dec: voice and screen day
 
-1. **Morning fact pass (1 h):** reopen every source marked *Pending* above: NIC Asia offer letter PDF, NRB 1247
-   notice, HIB NID notice, CDSC result site, GCC peg pages. Cut any line that doesn't hold.
+1. ~~Morning fact pass~~ **Done 17 Dec, nothing to check on the day:** every fact in the v2 scripts was confirmed on
+   primary sources (HIB letter 2083/08/25, live Citizen Portal form, NRB 1247 notice 2083/08/03, NRB forex API, NEPSE
+   adjustment, ShareSansar, Onlinekhabar share-shikshya). See each job's `research.md`.
 2. **One VO session, one mic position (≈ 1 h):** Reel 2 body, Reel 3 body (0:04–0:27, 0:40–0:54), all of
    Reel 5, the job 004 body trim. Gold numbers are *not* recorded today.
 3. **Screen recordings (≈ 1 h), 1080 × 1920, notifications off, personal data blurred in the edit:**
