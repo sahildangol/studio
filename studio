@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import * as S from "./app/server/lib/store.js";
+import { listMeetings, saveMeeting } from "./app/server/lib/meetings.js";
 import { quote } from "./app/server/lib/pricing.js";
 
 const HELP = `studio <command>   (agent tools: Claude runs these for the team; people just ask in plain words)
@@ -18,6 +19,11 @@ const HELP = `studio <command>   (agent tools: Claude runs these for the team; p
   job <client> "<title>" [--due YYYY-MM-DD] [--publish YYYY-MM-DD] [--priority]
   set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N] [--link platform=url ...]
                                         statuses: ${S.JOB_STATUSES.join(" ")}
+  feedback <client> [<job> "<feedback>"] list feedback or record a revision request
+  resolve-feedback <client> <id> "<change and check>" [--rule "<standing client preference>"]
+                                        --rule="" clears a previously saved rule
+  meeting list                          show the private meeting log in this checkout
+  meeting add "<title>" [--date D] [--notes "…"] [--action "…" --follow-up D ...]
   stage <client> <lead|free-edit|proposal|active|paused|ended>
   plan <client> <basic|standard|premium|custom|own> [--term 1m|3m] [--payment full|half] [--start YYYY-MM-DD]
                                         custom also takes [--price N] [--reels N] [--posts N] [--proposal <link or path>]
@@ -38,7 +44,9 @@ const { values: o, positionals: [cmd, ...a] } = parseArgs({ allowPositionals: tr
   month: { type: "string" }, label: { type: "string" }, method: { type: "string" }, amount: { type: "string" },
   long: { type: "string" }, rush: { type: "string" }, link: { type: "string", multiple: true },
   views: { type: "string" }, watch: { type: "string" }, hold: { type: "string" }, fyp: { type: "string" },
-  follows: { type: "string" }, saves: { type: "string" },
+  follows: { type: "string" }, saves: { type: "string" }, rule: { type: "string" },
+  date: { type: "string" }, notes: { type: "string" }, action: { type: "string", multiple: true },
+  "follow-up": { type: "string", multiple: true },
 } });
 const need = (n, usage) => { if (a.length < n) throw new S.HttpError(400, `usage: studio ${usage}`); };
 const pick = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
@@ -46,6 +54,10 @@ const rs = (n) => `Rs ${Number(n).toLocaleString("en-US")}`;
 
 /** Everything an agent needs to start work on one client: summary, status, recent activity, client skills, series. */
 function contextText(id) {
+  const feedback = S.listFeedback(id);
+  const rules = feedback.filter((entry) => entry.resolvedAt && entry.rule).map((entry) => `- ${JSON.stringify(entry.rule)}`);
+  const pending = feedback.filter((entry) => !entry.resolvedAt)
+    .map((entry) => `- ${entry.job} (${entry.id}): ${JSON.stringify(entry.note)}`);
   const dir = S.clientDir(id);
   S.status(id);
   const read = (f) => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : "");
@@ -56,6 +68,8 @@ function contextText(id) {
     `- clients/${id}/skills/${f}: ${fs.readFileSync(path.join(sk, f), "utf8").split("\n").find((l) => l.trim() && !l.startsWith("#"))?.trim() || ""}`).join("\n") : "";
   const series = fs.existsSync(path.join(dir, "series/registry.json")) ? `\nSeries components: clients/${id}/series/registry.json (this client only).\n` : "";
   return `Studio client: ${id} (clients/${id}/).\n\n${read("summary.md")}\n${read("status.md")}\n` +
+    `## Standing preferences for this client\n${rules.join("\n") || "- none"}\n\n` +
+    `## Pending revision requests (job-specific)\n${pending.join("\n") || "- none"}\n\n` +
     `## Recent activity\n${recent || "- none"}\n` +
     (local ? `\n## This client's own skills (read the file when the task matches; they override shared skills)\n${local}\n` : "") + series;
 }
@@ -92,6 +106,35 @@ const cmds = {
     }
     const j = S.patchJob(a[0], a[1], pick({ status: a[2], due: o.due, publish: o.publish, minutes: num(o.minutes), revisions: num(o.revisions), links }));
     console.log(`${j.id}  ${j.title}  [${j.status}]${j.due ? ` due ${j.due}` : ""}`);
+  },
+  feedback: () => {
+    need(1, 'feedback <client> [<job> "<feedback>"]');
+    if (o.rule !== undefined) throw new S.HttpError(400, "save a standing preference with resolve-feedback");
+    if (a.length === 1) {
+      console.log(JSON.stringify(S.listFeedback(a[0]), null, 2));
+      return;
+    }
+    if (a.length !== 3) throw new S.HttpError(400, 'usage: studio feedback <client> <job> "<feedback>"');
+    console.log(S.addFeedback(a[0], a[1], a[2]).id);
+  },
+  "resolve-feedback": () => {
+    need(3, 'resolve-feedback <client> <id> "<change and check>"');
+    const entry = S.resolveFeedback(a[0], a[1], a[2], o.rule);
+    console.log(`${entry.id} resolved${entry.rule ? " · standing client preference saved" : ""}`);
+  },
+  meeting: () => {
+    if (process.env.STUDIO_CLIENT) throw new S.HttpError(403, "open the meeting log from a studio-wide session");
+    if (a[0] === "list" && a.length === 1) {
+      console.log(JSON.stringify(listMeetings(), null, 2));
+      return;
+    }
+    if (a[0] !== "add" || a.length !== 2) throw new S.HttpError(400, 'usage: studio meeting list | meeting add "<title>"');
+    const steps = o.action ?? [];
+    const dates = o["follow-up"] ?? [];
+    if (dates.length && dates.length !== steps.length)
+      throw new S.HttpError(400, 'supply one --follow-up per --action (use --follow-up="" for an undated action)');
+    const actions = steps.map((text, index) => ({ text, due: dates[index] }));
+    console.log(saveMeeting({ title: a[1], date: o.date, notes: o.notes, actions }).id);
   },
   stage: () => {
     need(2, "stage <client> <stage>");

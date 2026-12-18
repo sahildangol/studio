@@ -5,6 +5,7 @@
 // PUT  /api/job/<id>/<job>/file/<script|brief|research>  {text}
 // PATCH /api/job/<id>/<job>               {title?, status?, due?, publish?}
 // PATCH /api/client/<id>/intake           {answers}
+// GET|POST /api/meetings · PUT /api/meetings/<id> · POST /api/meetings/<id>/reject   private meeting log (lib/meetings.js)
 // Writes go through lib/store.js (logging, status.md, generated files). Every write needs JSON + `X-Studio: 1`, and a
 // same-origin (or absent) Origin, so other websites can't post to this server.
 import http from "node:http";
@@ -12,11 +13,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import * as S from "./lib/store.js";
+import { listMeetings, rejectMeeting, saveMeeting } from "./lib/meetings.js";
 
 const PORT = Number(process.env.PORT || 4317);
 const PAGE = path.join(S.STUDIO, "app/dashboard.html");
-const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
-const ORIGINS = new Set([...HOSTS].map((h) => `http://${h}`));
+const MEETINGS_JS = path.join(S.STUDIO, "app/meetings.js");
+let HOSTS = new Set(), ORIGINS = new Set(); // filled in once the port is bound (PORT=0 picks a free one)
+const bindHosts = (port) => { HOSTS = new Set([`localhost:${port}`, `127.0.0.1:${port}`]); ORIGINS = new Set([...HOSTS].map((h) => `http://${h}`)); };
 const IMG = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
 const FILES = { script: "input/script.md", brief: "input/brief.md", research: "research.md" }; // fixed map: no paths from the browser
 const ID = "([a-z0-9-]+)";
@@ -49,13 +52,32 @@ function body(req) {
   });
 }
 
+async function meetingBody(req) {
+  need((req.headers["content-type"] || "").split(";")[0] === "application/json", 415, "use application/json");
+  const b = await body(req);
+  need(b && typeof b === "object" && !Array.isArray(b), 400, "expected a meeting object");
+  return b;
+}
+
 async function handle(req, res) {
   need(HOSTS.has(req.headers.host || ""), 403, "bad host");
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname;
   let m;
 
+  // ---------- meetings (Studio-wide, private) ----------
+  if ((m = p.match(/^\/api\/meetings(?:\/([^/]+)(\/reject)?)?$/))) {
+    need(!req.headers.origin || ORIGINS.has(req.headers.origin), 403, "Use the local Studio dashboard");
+    const [, id, rejection] = m;
+    if (req.method === "GET" && !id) return json(res, 200, listMeetings());
+    if (req.method === "POST" && !id) return json(res, 201, saveMeeting(await meetingBody(req)));
+    if (req.method === "PUT" && id && !rejection) return json(res, 200, saveMeeting(await meetingBody(req), id));
+    if (req.method === "POST" && rejection) return json(res, 200, rejectMeeting(id, await meetingBody(req)));
+    return json(res, 405, { error: "method not allowed" });
+  }
+
   if (req.method === "GET") {
+    if (p === "/meetings.js") { res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }); return res.end(fs.readFileSync(MEETINGS_JS)); }
     if (p === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(fs.readFileSync(PAGE)); }
     if (p === "/api/overview") return json(res, 200, S.overview());
     if (p === "/api/schema") return json(res, 200, JSON.parse(read(path.join(S.STUDIO, "schema/intake.json"))));
@@ -106,13 +128,16 @@ async function handle(req, res) {
   return json(res, 404, { error: "not found" });
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   handle(req, res).catch((e) => {
     if (!(e instanceof S.HttpError)) console.error(e);
     if (!res.headersSent) json(res, e.status || 500, { error: e.message });
     else res.end();
   });
-}).listen(PORT, "127.0.0.1", () => {
-  console.log(`studio dashboard on http://localhost:${PORT}  (git pull to see the team's latest work)`);
-  if (!process.env.NO_OPEN) spawn("open", [`http://localhost:${PORT}`], { stdio: "ignore", detached: true }).unref();
+});
+server.listen(PORT, "127.0.0.1", () => {
+  const port = server.address().port, url = `http://localhost:${port}`;
+  bindHosts(port);
+  console.log(`studio dashboard on ${url}  (git pull to see the team's latest work)`);
+  if (!process.env.NO_OPEN) spawn("open", [url], { stdio: "ignore", detached: true }).unref();
 });

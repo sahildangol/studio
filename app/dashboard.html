@@ -93,14 +93,79 @@
   @media (prefers-color-scheme: dark) { .t-face { background:#422006; color:#fcd34d; } }
   @media (max-width: 760px) { .doc { padding:20px 18px; } }
   @media (max-width: 760px) { .stats { grid-template-columns:1fr 1fr; } .cols { grid-template-columns:1fr; } .row { grid-template-columns:1fr; gap:6px; } }
+  /* meetings (overview only) */
+  .mute { color:var(--mute); } .scroll { overflow-x:auto; }
+  .meeting-log { padding:18px; margin-top:32px; overflow:visible; }
+  .meeting-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  .meeting-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .meeting-heading h2 { margin:0; }
+  .meeting-log td { overflow-wrap:anywhere; }
+  .meeting-log button, .meeting-dialog button { font:inherit; cursor:pointer; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+  .meeting-log button, .meeting-log time { white-space:nowrap; }
+  .meeting-log button.primary, .meeting-dialog button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .meeting-dialog button.danger { color:var(--bad); border-color:var(--bad); }
+  .meeting-dialog { border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); width:min(570px,calc(100vw - 24px)); padding:20px; }
+  .meeting-dialog::backdrop { background:#0006; }
+  .meeting-dialog form, .meeting-fields { display:grid; gap:12px; }
+  .meeting-dialog h2, .meeting-dialog p { margin:0; }
+  .meeting-dialog label { display:block; }
+  .meeting-dialog [hidden] { display:none; }
+  .meeting-dialog input:not([type=checkbox]), .meeting-dialog textarea, .meeting-dialog select { width:100%; font:inherit; padding:6px 8px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; }
+  .meeting-dialog textarea { resize:vertical; }
+  .meeting-action { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,auto) auto auto; gap:8px; align-items:end; margin-bottom:8px; }
+  .meeting-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+  .meeting-log [role=status]:empty, .meeting-dialog [role=alert]:empty { display:none; }
+  @media (max-width:720px) { .meeting-layout { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:440px) { .meeting-action { grid-template-columns:1fr 1fr; } .meeting-action label:first-child { grid-column:1/-1; } }
 </style>
 </head>
 <body>
 <main>
   <header class="top"><nav class="crumbs" id="crumbs"></nav><span class="sub" id="stamp"></span></header>
   <div id="view"></div>
+  <section class="card meeting-log" id="meeting-log" aria-labelledby="meetings-heading">
+    <div class="meeting-heading"><h2 id="meetings-heading">Meetings</h2><button type="button" class="primary" id="meeting-add">Log meeting</button></div>
+    <div class="meeting-layout">
+      <div><h2>Follow-ups</h2><div class="scroll" id="meeting-followups"></div></div>
+      <div><h2>Meeting log</h2><div class="scroll" id="meeting-entries"></div></div>
+    </div>
+    <p id="meeting-status" role="status" class="mute"></p>
+  </section>
 </main>
 <div class="toast" id="toast"></div>
+<dialog class="meeting-dialog" id="meeting-editor" aria-labelledby="meeting-editor-title">
+  <form id="meeting-form">
+    <h2 id="meeting-editor-title">Log meeting</h2>
+    <div class="meeting-fields" id="meeting-details">
+      <label>Meeting title<input name="title" maxlength="200" required></label>
+      <label>Meeting date<input name="date" type="date"></label>
+      <label>Notes<textarea name="notes" rows="5" maxlength="20000"></textarea></label>
+      <label>Status<select name="status"><option value="open">Open</option><option value="closed">Closed</option></select></label>
+    </div>
+    <label id="meeting-reference-field" hidden>Retained reference<textarea name="reference" rows="4" maxlength="2000"></textarea></label>
+    <div><h2>Follow-ups</h2><div id="meeting-action-fields"></div><button type="button" id="meeting-add-action">Add follow-up</button></div>
+    <p role="alert" class="bad"></p>
+    <div class="meeting-actions"><button type="button" data-close-dialog>Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog class="meeting-dialog" id="meeting-rejection" aria-labelledby="meeting-reject-title">
+  <form id="meeting-reject-form">
+    <h2 id="meeting-reject-title">Reject meeting</h2>
+    <p id="meeting-reject-description">Permanently remove the meeting title, date and notes. Add a short reference or select only the open follow-ups you need to keep.</p>
+    <label>Reference to keep<textarea name="reference" rows="3" maxlength="2000"></textarea></label>
+    <div id="meeting-keep-actions"></div>
+    <p role="alert" class="bad"></p>
+    <div class="meeting-actions"><button type="button" data-close-dialog>Cancel</button><button type="submit" class="danger">Remove meeting</button></div>
+  </form>
+</dialog>
+<template id="meeting-action-template">
+  <div class="meeting-action">
+    <label>Next action<input name="action" maxlength="1000"></label>
+    <label>Due date<input name="due" type="date"></label>
+    <label><input name="done" type="checkbox"> Done</label>
+    <button type="button" class="remove-action" aria-label="Remove follow-up">Remove</button>
+  </div>
+</template>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -358,15 +423,17 @@ async function route() {
   const same = lastHash === location.hash; dirty = {}; jobKey = null; lastHash = location.hash; clearInterval(timer);
   const h = location.hash.replace(/^#/, "");
   let m;
+  $("meeting-log").hidden = true;
   try {
     if ((m = h.match(/^\/c\/([a-z0-9-]+)\/j\/([a-z0-9-]+)(?:\/(script|brief|research))?$/))) await job(m[1], m[2], m[3] || "script");
     else if ((m = h.match(/^\/c\/([a-z0-9-]+)(?:\/(jobs|profile|activity))?$/))) await client(m[1], m[2] || "jobs");
-    else { await overview(); timer = setInterval(() => overview().catch(() => {}), 30000); }
+    else { $("meeting-log").hidden = false; await overview(); timer = setInterval(() => overview().catch(() => {}), 30000); }
   } catch (e) { $("view").innerHTML = `<div class="card empty">${esc(e.message)} · <a href="#/" style="color:var(--accent)">back to Studio</a></div>`; }
   if (!same) window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 route();
 </script>
+<script type="module" src="/meetings.js"></script>
 </body>
 </html>
