@@ -33,15 +33,18 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
 4. **Premise right after the hook** (Sahil 17 Dec): say what the thing is, whose it is and what it gives, for a
    viewer who has never heard of it ("Yo Nepal sarkar ko swasthya bima ho, …"). No separate "in this video…" promise
    line: the story answers the hook. Show the first proof on screen.
-5. **One idea.** If it needs two, it's two videos. **Turn** in the middle = the fact most people don't know, said
+5. **One tip, reached as a funnel (Sahil 19 Dec).** Write the tip first (`writing.md` §0); the hook raises the
+   problem it solves, every line walks one step closer, the tip lands near the end. A true, interesting fact that
+   doesn't lead to the tip is cut (it can be its own reel). If it needs two tips, it's two videos. **Turn** = the
+   wrong belief most people hold, broken by the tip, said
    on camera (no fixed phrase; "Ani sabai bhanda mahatwapurna kura" is retired as a default). **Stands alone**: no
    "Ep. N".
 6. **Show the real thing once:** the SEBON/NRB/company notice, the price table, or a screen
    recording of Meroshare / the official site (names and numbers blurred). Never a fake one.
 7. **End:** one-line FinShark verdict (≤ 8 words, optional on Alerts) → **one share line that
    names who to send it to** ("Aama-buwa ko bima herne sathi lai yo pathaunuhos") → **one comment
-   question**. Then only the 2.2 s face clip is appended (`work/voice.json {"tail": "signoff"}`, the clip in `clients/finshark/assets/outro/`);
-   the old generic CTA is retired.
+   question**. The reel ends on that question: **no sign-off clip and no follow ask** (Sahil 19 Dec: people follow on
+   their own if they like it; keep reels short). The 2.2 s face sign-off and the old generic CTA are retired.
 8. **Caption** carries the searchable phrase and "Educational only, not investment advice." Never
    promise returns; predictions are always "anuman" (estimate) with the past error stated.
 9. **Every figure and date** checked against the primary source (company notice, SEBON, NRB, NEPSE,
@@ -50,7 +53,7 @@ on screen, in the cover or in hashtags; only a small format label: Alert · Pric
 
 ## Formats and length
 
-| Format | Trigger | Length (finished, incl. 2.2 s face) | `## Script` words |
+| Format | Trigger | Length (finished; no sign-off clip) | `## Script` words |
 |---|---|---|---|
 | Alert | FPO / right share / mutual fund / debenture opening or result, dividend/bonus/book closure, quarterly result, SEBON/NRB/budget rule | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
 | Price day | Gold, silver, dollar or NEPSE number: why it moved + one prediction where a tested method exists (gold formula; scoreboard in current-values.md), else none | ≤ 75 s on paper → ≈ 85–90 s recorded (hard cap 90) | ≤ 185 (scoreboard ≈ 150) |
@@ -67,10 +70,11 @@ story, not short bursts of words").
 
 - **Tell a story, never short bursts** (asked 5+ times). One continuous read-aloud `## Script` of
   complete Romanized Nepali sentences that a friend would say out loud:
-  hook → premise → what changed → **the real problem people face** (the viewer's own situation, "tapai"; no
-  made-up generic scenario, Sahil 17 Dec) → relief / the answer → the turn (what most don't know) → what to do,
-  told as one walk-through → share line → question. Every line starts with a bridge to the one before (tara,
-  kinaki, tesaile, ani, jabaki, samasya yo ho, chinta nagarnuhos…).
+  a funnel to one tip (Sahil 19 Dec): hook (**the real problem people face**, the viewer's own situation, "tapai";
+  no made-up generic scenario, Sahil 17 Dec) → why it matters to them → the wrong belief (what most do now) → the
+  tip → what to do with it, told as one walk-through → share line → question. Each line answers the question the
+  one before leaves ("kina?", "ani?", "kasari?"); the bridge word (tara, kinaki, tesaile, ani, samasya yo ho,
+  chinta nagarnuhos…) voices that link. A bridge word glued onto a new topic is a fail.
 - **Story test before saving:** read it with the screen off. Every sentence must carry a subject
   and a verb and connect to the one before. Banned: one-word or label sentences ("Kina? Euta
   shabda: book closure."), "Pahilo, … Dosro, … Tesro, …" step lists, "3 step ma bhanchhu",
@@ -91,16 +95,54 @@ story, not short bursts of words").
 - For a banked script whose trigger date is still to come, add `## Dated hook (record on the day)`:
   one sentence recorded on the trigger day and spliced in front.
 
+## Sahil's own way of talking (from his top videos, transcribed 19 Dec)
+
+Reference for voice, not a hard rule. Retention, the hook, education and shareability always come first (Sahil 19 Dec).
+Source: the spoken audio of Gold "why" (708K), Demat + Meroshare (371K), Norvic IPO (158K) and Vijaya FPO result (118K),
+in `research/2026-12-19-top-video-transcripts.md`. What these four have in common:
+
+- **Hook = the viewer's own situation as a question, or the news said as news.** "Reliance Spinning Mills ko IPO paryo
+  ta? Parena bhane…" (a past event the viewer cared about, then the new one) · "FPO ko result pani aayo hai ta" ·
+  "Tapai ko Mero Share account chha ta? Demat bhaneko ke ho, kasari banaune bhanera confusion chha ta?" · "Gold ko
+  price ta badhdai badhdai aakash chhuna lagyo."
+- **Reassure right after the hook:** "tara thikai chha, kinaki aba arko naya opportunity aayeko chha" · "Ma bujhna
+  sakchhu, ma pani pahilo patak sunda testai thiye."
+- **Promise with a time limit, and own it:** "2 minute bhitra tapai lai complete bujhaune mero jimma" · "90 second
+  bhitra bujhnu hunechha, ani pachhillo kura Nepal ko ho, tesaile video pura hernuhola." This is allowed as **one
+  short line (≤ 12 words) that holds back a specific payoff** (the Nepal point, the rupee answer). A generic "yo video
+  ma bhanchhu" is still banned.
+- **He asks the viewer's next question out loud, then answers it.** "Ab yesto kina ta?" · "Ab yo demat kasari
+  banaune ta? Kasle banauchha?" · "Clear? …" · "Ok, yo ta clear bhayo. Ab…" These are his natural bridges; use them
+  next to tara / kinaki / tesaile.
+- **The "first ever" or unique fact up front:** "NEPSE ma kunai hospital le pahilo patak…"
+- **Exact, practical numbers in sentences:** dates with day and time ("Magh 6, Sombar, 8 baje dekhi 11 baje samma"),
+  kitta, cut-off price, the rupees the viewer must keep ready ("lagbhag 50 hajar jamma garera rakhnu parchha"), the
+  chance ("2 percent jati"), the yearly cost ("Rs 200").
+- **His 006 edits (19 Dec), apply to every script:** emphasis doubling on the loss word ("19 lakh jana lai **pardai
+  parena**"); a pause comma after the subject and before a button name; no bridge word unless it's true (he cut a
+  false "Kinaki"); "yo **video** pathaunuhos"; the friendly "**ta**" in the comment question ("Remark ma ke lekheko
+  chha ta, comment ma bhannuhos").
+- **English finance words as he says them** (book building, cut-off price, institutional investor, demand, uptrend,
+  safe haven), "tapai / tapai haru", friendly tags "hai ta", "ta", "ni".
+- **Ending:** his own view as an honest caveat + a comment question ("Mailai ta … jasto lagchha, tapai ko bichar comment
+  ma"), and a reason to follow ("IPO, FPO ko news chahinchha bhane FinShark follow garnuhos").
+- **Not carried over (banned now):** "mero recommendation… miss nagarnuhola" (buy advice), profit promises ("7 guna
+  nafa" may be said only as a past fact with its date), price-direction calls, "Episode N / series" intros,
+  "Namaste everyone, … ma swagat chha" openings, and long numbered lists ("Pahilo point… Dosro point…"; the 708K gold
+  reel used one, but Sahil's 13–17 Dec rule bans step lists, so a count may appear only in the hook, e.g. "5 karan, ani
+  pachhillo Nepal ko").
+
 ## Script standard (Sahil 17 Dec: depth, complete story, people must learn something)
 
 - **Follow the shared script skill** (`.claude/skills/script/references/writing.md` §1–§8): stranger test and premise,
   the real issue, hooks that open the next line's question, phase flow with a bridge on every line and a visual
-  hand-off at every phase change, kind voice. **Reference reel: job 2026-12-004 v8** (approved 17 Dec), read its
-  script before writing a new one.
+  hand-off at every phase change, kind voice. **Reference reel: job 2026-12-004 v8** (approved 17 Dec) for voice
+  only; its structure predates the one-tip funnel. **Structure reference: job 2026-12-006 v6** (approved by Sahil 19 Dec, with his own line edits): read it before writing. **Evergreen awareness reference: job 2026-12-008 (1247)** (Sahil 19 Dec: "short, provides value"): about 150 words, 6–7 lines, mostly FACE, one action ladder (your bank first → the official number or portal), the exact details to keep ready, a family share line ("aama-buwa lai"). Every evergreen reel follows it and cites an official source (NRB, CDSC, SEBON, Nepal Police, DCGF).
 - **FACE spans:** the hook, the turn (the fact most don't know) and the ending (≈ 25–35 % of the words); VOICE + graphics
   for the rest. A full-face reel (e.g. fraud) is all FACE.
 - **Line table** in every script.md: `# | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition`, plus a `## Flow` section.
-- **Learn check:** 2–3 things the viewer can say or do afterwards. If it can't be filled, the script isn't finished.
+- **Tip + Funnel + Learn check (Sahil 19 Dec):** `## Tip` (one sentence) and `## Funnel` above the hooks; the Learn
+  check is the tip restated, one thing, not a list.
 - **Retention map:** where the viewer is likely to stay or leave, and what holds them at each point.
 - **Hooks A/B/C:** each with first-frame text and its levers.
 - **Word count:** state it. Draft to ≤ 185 words from the start (≈ 75 s on paper; Sahil's delivery lands it ≈ 85–90 s). Repeat formats (scoreboard) ≈ 150. Never re-explain a topic an earlier FinShark video already covered: reference it ("purano video ma") and add what's new.
@@ -129,11 +171,11 @@ current-values.md experiment log and the Sunday review keeps or drops it.
 **AI assistance:** AI tools may help with cutouts, upscaling, cleanup, B-roll ideas and
 illustrative scenes. AI-generated images/video never show real people, logos, documents, prices or
 "proof"; realistic AI visuals get the platform's AI-content label. Face only in the hook sentence
-(since 13 Dec, phase in current-values.md), plus the sign-off clip. Edit rules: the `edit-video` skill + `clients/finshark/skills/edit-look.md`.
+(since 13 Dec, phase in current-values.md); no sign-off clip (Sahil 19 Dec). Edit rules: the `edit-video` skill + `clients/finshark/skills/edit-look.md`.
 
 ## Weekly plan
 
-Two reels a week, never a week empty (the 5-month gap hurt the channel):
+Two reels a week, never more (Sahil 19 Dec): **Tue + Fri**, one data reel + one how-to each week; never a week empty (the 5-month gap hurt the channel). Each reel has a named clips folder in `shoot/` and a "Before you shoot" block at the top of its script:
 - **Data reel** (Alert, Price day or Company: a named company or a real number) scripted within
   24 h of a verified trigger. This is the channel's authority and the brand-deal showcase. No
   trigger by Thursday → Price day on that week's gold, dollar or NEPSE move.

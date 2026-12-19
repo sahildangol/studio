@@ -4,54 +4,76 @@ clientId: finshark
 jobId: 2026-12-008
 title: Online thagi bhayo bhane 1247
 status: draft
-version: 3
+version: 5
 createdAt: 2026-12-17
 sources: research.md
 ---
-# Online thagi bhayo bhane 1247
+# Online thagi bhayo bhane, pahila 1247 (How-to)
 
-How-to · NRB and Cyber Bureau reporting guidance · Source review 19 Dec 2026 · Hook A · First frame **ONLINE THAGI · 1247** · 108 words, ~44 s spoken and ~56–61 s finished including the 2.2 s sign-off · Mon 28 Dec 2026 · 7 am NPT · Full face · Experiment Put the emergency number on frame one · Search phrase **online thagi bhayo bhane ke garne**
+## Before you shoot (read first)
 
-Reopen the official notice before recording and posting. Use its headline crop with 1247 visible.
+- **Posts:** Tue 29 Dec 7am · **edit due:** Mon 28 Dec · **shoot by:** Sun 27 Dec
+- **Your clips go in:** `clients/finshark/shoot/2026-12-29 Tue - Online thagi 1247/`. It is this job's folder, so this script sits in it too. Drop phone clips in as they are; no renaming needed.
+- **Already found and saved** (in `sources/` of that folder):
+  - `sources/nrb-1247-notice-crop.png`: NRB notice on the 1247 hotline (dated 2083/08/03), covering the hotline and both instructions. Full page: `sources/nrb-1247-notice-page.png`; original PDF: `sources/nrb-1247-notice.pdf`.
+- **You need to find or capture:**
+  - Nothing to capture.
+
+How-to · Trigger: NRB notice asking fraud victims to call 1247 (24 hours, Cyber Bureau) + the searched question "online thagi bhayo bhane ke garne" · Hook A FACE · First frame **THAGI? 1247** · 174 words ≈ 71 s on paper → ≈ 79–84 s recorded · Tue 29 Dec 2026 7am · Full FACE with B-roll cut-ins · Experiment: full-face trust reel vs the hybrids · Search phrase **online thagi bhayo bhane ke garne** · Checklist 11/11
+
+**v6 (19 Dec, funnel):** one tip (block first, then 1247 with three facts). Cut: how the scam works and "no bank asks OTP" (prevention is its own reel). Added the wrong belief (shame / waiting) and why speed matters, told as a description with no times or percentages. Sahil's 006 voice edits applied.
+
+**v5 (19 Dec):** told as one story (how it happens now → reassure → what to do, in order → the fact that protects the family). No recovery promise, no timings or percentages (cut in the 19 Dec fact check).
+
+## Tip
+Online thagi bhayo bhane lajaunu pardaina: pahila aafno bank ya wallet ma account block garaunuhos, ani 1247 ma transaction ID, rakam ra samaya sahit report garnuhos.
+
+## Funnel
+1. Hook: money gone without you sending it → remember 1247 → *what is 1247?*
+2. Premise: Cyber Bureau's 24-hour line, NRB says report there → *so people call it, right?*
+3. Wrong belief: most stay quiet out of shame, or assume the money is gone → *does waiting matter?*
+4. Why it matters: the money hops from account to account, so report fast → *what exactly do I do?*
+5. Tip: no shame; block the account with your bank/wallet first, then call 1247 → *what do they ask?*
+6. How: transaction ID, amount, time, plus screenshots → ending.
 
 ## Hooks
 
-| Take | Spoken | First frame | Levers |
+| | Spoken (FACE) | First-frame text | Levers |
 |---|---|---|---|
-| A | Online thagi bhayo? Turuntai 1247 ma phone garnuhos. | ONLINE THAGI · 1247 | Immediate action + memorable number |
-| B | Bank bata paisa tapai le napathai katyo? 1247 ma report garnuhos. | BANK THAGI · 1247 | Viewer situation + action |
-| C | Digital wallet ma thagi bhayo? 1247 ra aafno wallet company lai turuntai khabar garnuhos. | WALLET THAGI · 1247 | Specific channel + immediate action |
+| **A (recommended)** | Bank ya wallet bata tapai le napathai paisa gayo bhane, sabai bhanda pahila yo char ank yaad garnuhos: 1247. | **THAGI? 1247** | Loss to the viewer + specific number + curiosity (what is it?) |
+| B | "Bank bata bolda chhu, OTP bhannuhos." Yo phone pachhi paisa gayo bhane ke garne? | **OTP BHANNUHOS?** | Pattern break (a line everyone has heard) + the viewer's fear |
+| C | eSewa, Khalti ya bank, jun bata paisa gaye pani, pahilo phone yo number ma: 1247. | **1247** | Covers every viewer + number (names only as payment types, never "hacked") |
+
+Hooks rejected 19 Dec: "Online thagi bhayo? Turuntai 1247 ma phone garnuhos." (v4): gives the answer away with no stake, nothing left to stay for.
 
 ## Script
 
-| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | Online thagi bhayo? Turuntai 1247 ma phone garnuhos. | ONLINE THAGI · 1247 | Full face. 1247 on screen and voiced immediately. |
-| 2 | Premise | FACE | **Yo** Prahari ko Cyber Bureau ma 24 ghanta chalne online thagi report garne number ho. | Cyber Bureau · 24h | Show a crop of the NRB notice next to the face. |
-| 3 | Action | FACE | **Report gardai** aafno bank wa wallet company lai pani turuntai khabar garnuhos, taki uniharule tapai ko khata surakshit banauna sakun. | Bank / wallet | Cut from hotline to an official bank-contact icon. |
-| 4 | Evidence | FACE | **Khabar dida** transaction ID, kati paisa gayo ra kati baje gayo bhanne tayar rakhnuhos. Message ra receipt ko screenshot pani rakhnu ramro hunchha. | Transaction ID | Show a labelled illustration of a receipt with masked fields. |
-| 5 | Turn | FACE | **Ani** bank ko naam liyera kasaile phone garyo bhane, OTP, PIN wa screen share nadinuhos. Aafai bank ko official number ma phone garnuhos. | Official number | Match cut from receipt to an incoming-call icon, then to an official contact. |
-| 6 | Ending | FACE | **Yo** ghar ma mobile banking chalaune aama-buwa lai pathaunuhos. Tapai lai bank ko official number kaha bhetinchha, thaha chha? | Official number kaha? | Return to plain face and sign-off. |
+| 1 | Hook | FACE | Bank ya wallet bata tapai le napathai paisa gayo bhane, sabai bhanda pahila yo char ank yaad garnuhos: 1247. | THAGI? 1247 | Face, lime band; 1247 punches in digit by digit on the spoken number |
+| 2 | Premise | FACE | Yo Nepal Prahari ko Cyber Bureau ma 24 ghanta chalne number ho, jaha online thagi report garna Rastra Bank le nai bhaneko chha. | 1247 · 24 GHANTA · CYBER BUREAU | Cut-in: NRB 1247 notice crop beside the face (`ScreenshotZoom`, from input/sources/) |
+| 3 | Wrong belief | FACE | **Tara** paisa gayo bhane, dherai jana lajayera chup lagnuhunchha, ya paisa ta gaihalyo bhanera kurnuhunchha. | LAJ · KURAI ✕ | Face, softer punch-in; a phone face-down on a table |
+| 4 | Why it matters | FACE | **Kinaki** thag le paisa euta khata bata arko, ani arko bata arko khata ma sardai lagchha, tesaile chadai report garnu jaruri chha. | KHATA → KHATA → KHATA | Cut-in: `Hopper` (ShareKit) money block hopping across three account cards |
+| 5 | Tip | FACE | **Tesaile** lajaunu pardaina, tapai eklai hunuhunna. Pahila aafno bank ya wallet ko official number ma phone garera account block garaunuhos, ani 1247 ma phone garnuhos. | 1. BANK/WALLET: BLOCK · 2. 1247 | Face; cut-in `PhoneDial` 1247 (call rings on "1247") |
+| 6 | How | FACE | **1247 ma phone garda**, transaction ID, kati paisa ra kati baje gayo, yo tin kura tayar rakhnuhos, sangai thag ko number, message ra link ko screenshot pani nametaunuhos. | TXN ID · RAKAM · SAMAYA · SCREENSHOT | Cut-in: `WalletTxnCard` (blurred), three fields highlight one by one; screenshot icons stack |
+| 7 | Ending | FACE | Mobile banking chalaune aama-buwa lai yo video pathaunuhos, **ani** tapai lai yesto phone kahile aayeko chha ta, comment ma bhannuhos. | Aama-buwa lai pathaunuhos | Face, hold 0.6 s → end |
 
 ## Flow
-
-Give the number as the first usable answer. Pair it with an immediate call to the provider, show what to keep and end with one safe habit.
+1. Hook "1247" → premise says what it is.
+2. → "Tara": what people actually do (stay quiet, wait) → "Kinaki": why waiting costs (money hops accounts).
+3. → "Tesaile" the tip: no shame, block first, then 1247 → what to have ready → ending.
 
 ## Learn check
-
-- Report online financial fraud to 1247 and inform the bank or wallet provider immediately.
-- Keep transaction details and screenshots, and contact the provider through its official number.
+Online thagi bhayo bhane lajaunu pardaina: pahila aafno bank ya wallet ma account block garaunuhos, ani 1247 ma transaction ID, rakam ra samaya sahit report garnuhos.
 
 ## Retention map
-
-- 0–3 s: put 1247 on screen and say it.
-- By ~12 s: give the second action and start the evidence checklist.
-- By ~30 s: deliver the prevention turn without showing scam execution.
+- 0–3 s: "paisa gayo" + 1247 (fear + number).
+- ≈ 12 s: the viewer's own reaction named (shame, waiting): the share trigger for families.
+- ≈ 20 s: why waiting costs (money hops) → the two steps on camera.
+- ≈ 35 s: the three things to keep ready; saves.
+- Cut-in every 3–4 s on the full-face reel.
 
 ## Caption
-
-Online thagi bhayo bhane ke garne? Turuntai 1247 ma report garnuhos ra aafno bank wa wallet provider lai khabar garnuhos. Tapai lai aafno bank ko official number kaha bhetinchha? Educational only, not investment advice.
-
-#OnlineThagi #CyberSafetyNepal #FinShark
-
-Instagram cover **Online thagi? 1247**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.
+Online thagi bhayo bhane ke garne? ⏱️ Pahila bank/wallet ko official number ma account block → 1247 (Cyber Bureau, 24 ghanta) → transaction ID, rakam, samaya tayar → screenshot rakhnuhos. OTP, PIN, screen share kasailai nadinuhos. Aama-buwa lai pathaunuhos 🙏 Educational only, not investment advice.
+#OnlineThagi #1247 #CyberSafetyNepal #DigitalPayment #FinShark
+Cover: **THAGI BHAYO? PAHILA 1247**

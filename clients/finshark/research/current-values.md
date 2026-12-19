@@ -25,7 +25,7 @@ Read with `clients/finshark/skills/content-rules.md`. Update after every Sunday 
 
 ## Relaunch calendar
 
-The [19 December relaunch calendar](../plans/2026-12-weekend-shoot.md) sets the active eight dates and slot checks. The 11 and 13 December gold rows below are private formula checks. A public scoreboard needs a timestamped estimate and its matched published rate.
+The [19 December relaunch calendar](../plans/2026-12-weekend-shoot.md) sets nine publish dates, one unscheduled backup and a held scoreboard. The 11 and 13 December gold rows below are private formula checks. A public scoreboard needs a timestamped estimate and its matched published rate.
 
 ## Decision rules (Recommended)
 
@@ -57,7 +57,7 @@ The [19 December relaunch calendar](../plans/2026-12-weekend-shoot.md) sets the 
 | formula check (not posted) | 2,49,207 (formula, Thu close) | Fri 11 Dec | 2,48,400 | +0.33 |
 | formula check (not posted) | 2,51,415 (formula, Fri close) | Sun 13 Dec | 2,52,700 | −0.51 |
 
-Past stated formula error: 0.77 % average, up to 3 % in festive season.
+The older episode reported 0.77% average and 3% maximum. Its full test dataset is unavailable here. Use the two documented private checks individually. Start a separate public log only after a timestamped forecast.
 
 ## Experiment log (one technique per reel; read by weekly-review)
 

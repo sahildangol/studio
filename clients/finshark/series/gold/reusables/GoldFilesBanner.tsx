@@ -1,3 +1,4 @@
+// RETIRED 19 Dec 2026: "The Gold Files" series banner with episode tag; series names and episode labels are banned (content-rules). Use the engine hook-card instead. Kept for old jobs only; not exported from index.ts.
 import React from "react";
 import { colors, font, gradients } from "../../../../../engine/src/theme";
 

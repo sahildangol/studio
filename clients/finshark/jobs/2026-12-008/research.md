@@ -1,3 +1,18 @@
+# Online thagi bhayo bhane, pahila 1247 (How-to) · research
+
+> **Current script:** see `input/script.md` (19 Dec refactor). Its fact check is the `## Fact check · 19 Dec refactor` table at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+[NRB instructions](https://www.nrb.org.np/contents/uploads/2026/11/Notice-1247-IACSC.pdf) confirm both immediate actions and round-the-clock operation. The caller example applies to an unauthorised transaction only. Describe what actually happened. Keep receipts as practical advice. [NRB fraud advisory](https://www.nrb.org.np/contents/uploads/2026/10/Online-Scam-Advisory-Notice.pdf).
+
+Show the notice’s instructions, keep 1247 visible, and omit recovery rates or deadlines. No real transaction details.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # Online thagi bhayo bhane 1247 · research
 
 ## Relaunch fact check · 19 December 2026
@@ -55,3 +70,27 @@
 | 11 | Banks never ask for OTP, PIN or a screen share on a call | ✓ Cyber Bureau warnings | Kathmandu Post 6 Dec; Onlinekhabar Aug 2026 |
 | cut | "toll-free" | ✗ not in the NRB notice → removed from line, screen and caption | – |
 | cut | "pahilo ek ghanta" | ✗ no source gives one hour → title and hook changed | – |
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 2 | 1247: 24 hours, Nepal Police Cyber Bureau; NRB asks victims to call | ✓ | NRB 1247 notice (PDF, Nov 2026 upload) |
+| 4–6 | Block via official bank/wallet number; keep transaction ID, amount, time; screenshots | ✓ as defensive advice | NRB notice + online scam advisory |
+| 7 | Banks/wallets don't ask OTP, PIN or screen share on a call | ✓ as advice (NRB online scam advisory) | NRB advisory Oct 2026 |
+| cut | Recovery chances, hours, percentages | not used | 19 Dec relaunch check |
+
+## Sources for the edit (19 Dec)
+- `input/sources/nrb-1247-notice-crop.png` (title + both instructions) and `-page.png`: rendered from `nrb-1247-notice.pdf` (qlmanage) 19 Dec.
+- `input/sources/nrb-1247-notice.pdf`: NRB notice, https://www.nrb.org.np/contents/uploads/2026/11/Notice-1247-IACSC.pdf (downloaded 19 Dec). Screenshot the 1247 line in Preview (no PDF renderer here), then use `ScreenshotZoom`.
+
+## Fact check · v6 funnel (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–2 | 1247, 24 hours, Cyber Bureau; NRB asks victims to report there | ✓ unchanged | NRB notice PDF (input/sources/nrb-1247-notice.pdf) |
+| 3 | Many stay quiet out of shame or assume the money is gone | framing, no figure; matches the reassurance the NRB advisory asks for | NRB online scam advisory |
+| 4 | Money moves from one account to another, so report quickly | ✓ described pattern with no times or %, as allowed in the research note ("Money moves to another account, then another"); NRB notice asks for urgent notification | NRB 1247 notice; Ratopati / Onlinekhabar reports |
+| 5–6 | Block via the official bank/wallet number first, then 1247; keep transaction ID, amount, time, screenshots | ✓ unchanged (v5 lines 4–6) | NRB 1247 notice |
+| cut | How the scam happens (KYC/OTP call), "no bank asks OTP" | true; separate reel | – |

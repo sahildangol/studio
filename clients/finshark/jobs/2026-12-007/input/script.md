@@ -2,60 +2,81 @@
 id: 2026-12-007-script
 clientId: finshark
 jobId: 2026-12-007
-title: NIC Asia 325 bata 250 kina?
+title: NIC Asia right share: 100 kitta ma 50 kitta thap
 status: draft
-version: 3
+version: 5
 createdAt: 2026-12-17
 sources: research.md
 ---
-# NIC Asia 325 bata 250 kina?
+# NIC Asia right share: 100 kitta ma 50 kitta thap (Alert)
 
-Alert · NIC Asia 50% rights issue and the 27 Nov reference-price adjustment · Source review 19 Dec 2026 · Hook A · First frame **NIC ASIA · 325→250** · 133 words, ~54 s spoken and ~66–71 s finished including the 2.2 s sign-off · Fri 1 Jan 2027 · 7 am NPT · Face hook, turn and ending with voiceover between · Experiment Use a two-old-share and one-new-share equation · Search phrase **NIC Asia right share 2083**
+## Before you shoot (read first)
 
-Record and post the opening-day version only after the issuer or issue manager confirms the window and it appears in the live issue list. If the issue has moved, use the evergreen Demat cut in this slot and avoid repeating it in week 3.
+- **Posts:** Fri 8 Jan 7pm · **edit due:** Thu 7 Jan · **shoot by:** Wed 6 Jan
+- **Your clips go in:** `clients/finshark/shoot/2027-01-08 Fri - NIC Asia right share/`. It is this job's folder, so this script sits in it too. Drop phone clips in as they are; no renaming needed.
+- **Already found and saved** (in `sources/` of that folder):
+  - `sources/sharesansar-nica-right-17dec-crop.png`: ShareSansar 17 Dec article (2:1, Poush 17 – Magh 7, book close Mangsir 11). Full page: `sources/sharesansar-nica-right-17dec-page.png`.
+- **You need to find or capture:**
+  - Optional, any day from Fri 1 Jan: record your Meroshare My ASBA issue list showing the NIC Asia right share open, saved as `screen-right-open.mp4`.
+  - **Thu 7 Jan:** check the closing date is still Magh 7 (it can be extended); if it changed, tell the writer.
+
+Alert · Trigger: NIC Asia Bank 2:1 right share, 7,45,87,835 units at Rs 100, Poush 17 – Magh 7 2083; book close Mangsir 11; NEPSE reference price 325 → 250 on 27 Nov (SEBON approval, issuer notice, ShareSansar; checked 19 Dec) · Hook A FACE · First frame **NIC ASIA: 100 → +50** · 183 words ≈ 75 s on paper → ≈ 83–88 s recorded · **Fri 8 Jan 2027 7pm** (window open, ~2.5 weeks left) · Face: hook, turn, ending · Experiment: the holder's own rupees in the hook vs the price puzzle (B) · Search phrase **NIC Asia right share** · Checklist 11/11 (confirm the issue shows in My ASBA before posting)
+
+**v7 (19 Dec, re-sequence):** Sahil: transitions out of order. The definition line merged into "who gets it", money right after, then mistake → tip → steps; the ending asks about the tip (will you apply). Facts unchanged.
+
+**v6 (19 Dec, funnel):** one tip (it doesn't come by itself: apply by Magh 7). Cut: the 325 → 250 price adjustment (true, its own reel) and hook B that pointed to it. Added the wrong belief (waits like a bonus share). Sahil's 006 voice edits applied.
+
+**v5 (19 Dec):** moved from 1 Jan (Kantipur IPO takes the opening day; this window runs to Magh 7). Hook now says what the holder gets in units and rupees; the 325 → 250 puzzle is the mid-reel re-hook, and ownership dilution is the turn. No loss/no-loss price claims, no auction claim (cut in the 19 Dec fact check).
+
+## Tip
+Right share aafai aaudaina: Magh 7 bhitra Meroshare ko My ASBA bata form bharnuhos, natra NIC Asia ma tapai ko hissa ek tihai le ghatchha.
+
+## Funnel
+1. Hook: 100 kitta → 50 more at Rs 100, only until Magh 7 → *what is it, and do I get it?*
+2. Who: a right share, for holders at the Mangsir 11 book close → *how much must I pay?*
+3. How much: 2:1 → 100 → 50 → Rs 5,000 → *so it just arrives?*
+4. Mistake: people wait for it like a bonus share → *doesn't it?*
+5. Tip: it doesn't come by itself; apply by Magh 7 or your share shrinks by a third → *how?*
+6. Steps: My ASBA → NIC Asia right share → kitta, bank, CRN; your decision → ending (will you apply?).
 
 ## Hooks
 
-| Take | Spoken | First frame | Levers |
+| | Spoken (FACE) | First-frame text | Levers |
 |---|---|---|---|
-| A | NIC Asia ko 325 bata 250 kina bhayo? | NIC ASIA · 325→250 | Named company + price puzzle |
-| B | NIC Asia ko 100 kitta thiyo? Right share ma tapai ko bhag 50 kitta huna sakchha. | NIC ASIA · 100→50 | Holder eligibility + quantity |
-| C | NIC Asia ko right share 100 ma chha. Purano share ko bhau chai kina milayo? | NIC ASIA · Rs 100 | Offer price + reference-price puzzle |
+| **A (recommended)** | NIC Asia ko 100 kitta share chha bhane, tapai le 50 kitta thap paunuhunchha, kitta ko 100 rupaiya mai. Tara Magh 7 samma matra. | **NIC ASIA: 100 → +50** | Viewer's own holding + specific numbers + deadline |
+| B | NIC Asia ko share chha? Tapai ko 50 kitta thap, aafai aaudaina, Magh 7 samma matra. | **NIC ASIA · +50 AAFAI AAUDAINA** | Viewer's holding + loss + deadline (pays off at line 6) |
+| C | 7 arba 46 crore ko right share, NIC Asia ko. Tapai paunuhunchha ki hunna? | **Rs 7.46 ARBA RIGHT** | Big number + eligibility question |
 
-## Dated hook (record on the day)
-
-Optional on Poush 17 after the live issue opens, replace hook A with “NIC Asia ko right share khulyo. Tara 325 bata 250 kina bhayo?”
+Retired 19 Dec (funnel): hook B "325 bata ekkasi 250 kina?"; the price-adjustment line is cut, so it would promise nothing. Hooks rejected 19 Dec: "NIC Asia ko 325 bata 250 kina bhayo?" as hook A (v4): curiosity only, the holder's gain isn't in it; kept as B and as the line 5 re-hook.
 
 ## Script
 
-| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | NIC Asia ko 325 bata 250 kina bhayo? | NIC ASIA · 325→250 | Price chips 325 and 250 next to the face. Stamp 27 Nov over 250 immediately. |
-| 2 | Answer | VOICE | **Mangsir 11 ma** NEPSE le NIC Asia ko 50 percent right share ko lagi reference bhau 250 rakhyo. Reference bhau bhaneko hisabko suru bhau ho. | 27 Nov · Reference price | Show the dated adjustment report, then move into an equation. |
-| 3 | Mechanism | VOICE | **Hisab ma** 325 ka duita purana kitta ra 100 ko euta naya kitta jodda 750 hunchha. Tin kitta le bhag garda 250 aauchha. | (325 × 2 + 100) ÷ 3 = 250 | Two existing tiles join one new tile. Divide into three equal columns. |
-| 4 | Turn | FACE | **Tara** bajar ma share ko bhau pachi badhna wa ghatna sakchha. Right share afai thapidaina, yogya shareholder le form bharera paisa tirnu parchha. | Reference price · Bajar bhau | Cut to face on Tara, then show the two labelled prices. |
-| 5 | Action | VOICE | **Yasma** Mangsir 10 samma share rakheko bhaye, 100 kitta ko bhag 50 kitta ho. Kitta ko 100 le 5,000 parchha. Poush 17 dekhi Magh 7 ko notice Meroshare ko My ASBA ma hernuhos. | Poush 17–Magh 7 · Rs 5,000 for 50 | Use the issuer notice with B.S. dates, then highlight My ASBA. |
-| 6 | Ending | FACE | **Yo** NIC Asia ko share bhayeko sathi lai pathaunuhos. Tapai lai book close ki right share ko hisab bujhna garo lagyo? | Kun kura garo? | Face into sign-off. |
+| 1 | Hook | FACE | NIC Asia ko 100 kitta share chha bhane, tapai le 50 kitta thap paunuhunchha, kitta ko 100 rupaiya mai. Tara Magh 7 samma matra. | NIC ASIA: 100 → +50 · MAGH 7 | Face, lime band; "+50" bounces in; `DateChip` Magh 7 |
+| 2 | Who gets it | VOICE | **Yo right share ho**, ani yo Mangsir 11 ko book close ma, jasko demat ma NIC Asia ko share thiyo, unlai matra aauchha. | RIGHT SHARE · Mangsir 11 ko shareholder | ShareSansar 17 Dec crop (`ScreenshotZoom`), zoom on "2:1" and the dates; calendar tile Mangsir 11 |
+| 3 | How much | VOICE | **Hisab sajilo chha**, 2 kitta ma 1 kitta, tesaile 100 kitta ma 50 kitta, ani 50 kitta ko 5,000 rupaiya tirnu parchha. | 2:1 · 100 → 50 · Rs 5,000 | `RatioTiles` have=100 per=2; counter to 150; Rs 5,000 chip |
+| 4 | Mistake | FACE | **Tara** dherai jana, bonus share jastai yo pani aafai demat ma aauchha bhanera kurnuhunchha. | AAFAI AAUCHHA? ✕ | Hard cut to face on "Tara"; cut-in: a demat card waiting, nothing arrives |
+| 5 | Tip | FACE | Right share aafai aaudaina. Magh 7 bhitra form bharera paisa natire, NIC Asia ma tapai ko hissa , ek tihai le ghatchha. | MAGH 7 BHITRA BHARNUHOS · natra hissa ⅔ | Face; cut-in `OwnershipPie` shrinks to ⅔; `DateChip` Magh 7 nudges |
+| 6 | Steps | VOICE | **Bharna**, Meroshare ko My ASBA ma NIC Asia ko right share chhannuhos, ani kitta, bank ra CRN halnuhos. Bharne ki nabharne, nirnaya tapai ko ho. | My ASBA → Right → kitta · bank · CRN | `PathChips` My ASBA → NIC Asia (Right) → Apply; `ApplyFormScreen` fields type in |
+| 7 | Ending | FACE | NIC Asia ko share bhayeka ghar ka ra sathi lai yo video pathaunuhos, **ani** tapai le right share bharnuhunchha ki hunna ta, comment ma bhannuhos. | Bharnuhunchha? | Face, hold 0.6 s → end |
 
 ## Flow
-
-Open with the surprising price, build the reference-price equation, then translate the offer into an eligible holder's units and deadline.
+1. Hook (+50, Magh 7) → "Yo right share ho": what it is and who gets it in one line.
+2. → "Hisab sajilo chha": the money → "Tara": the bonus-share belief → the tip on camera.
+3. → "Bharna": the steps → ending asks whether they will apply.
 
 ## Learn check
-
-- Explain why the adjustment differs from a trade at Rs 250.
-- Check whether a holder qualifies and calculate the application amount for 50 shares.
+Right share aafai aaudaina: Magh 7 bhitra Meroshare ko My ASBA bata form bharnuhos, natra NIC Asia ma tapai ko hissa ek tihai le ghatchha.
 
 ## Retention map
-
-- 0–3 s: name the bank and contrast 325 with 250.
-- By ~12 s: give the reason and start the visual equation.
-- Around 25–40 s: distinguish reference and market prices before the eligibility payoff.
+- 0–5 s: "+50 kitta" + "Magh 7 samma matra" (gain + deadline).
+- ≈ 8–18 s: who gets it and the Rs 5,000 (holders check their own number).
+- ≈ 22 s: face, the bonus-share belief broken: the share trigger.
+- ≈ 32 s: the steps; saves.
+- Visual change every 2–3 s; hard cut on "Tara".
 
 ## Caption
-
-NIC Asia right share 2083. 325 bata 250 NEPSE le milayeko reference bhau ho. Yogya shareholder ko 100 kitta ma 50 kitta ko hisab kasto hunchha? Poush 17–Magh 7 ko current notice My ASBA ma hernuhos. Educational only, not investment advice.
-
-#NICAsia #RightShare #NEPSE #FinShark
-
-Instagram cover **NIC Asia 325 bata 250?**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.
+NIC Asia right share 💰 100 kitta ma 50 kitta, Rs 100 ma (50 kitta = Rs 5,000). Mangsir 11 ko book close ma share bhayeka lai matra, Magh 7 samma. 325 → 250 kina? (325×2 + 100) ÷ 3. Nabhare bank ma tapai ko hissa ek tihai le ghatchha. Ke aljhayo? 👇 Educational only, not investment advice.
+#NICAsia #RightShare #MeroShare #NEPSE #FinShark
+Cover: **NIC ASIA: 100 KITTA → +50**

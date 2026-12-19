@@ -29,7 +29,8 @@ Engine for edits: `engine/` (`engine/ENGINE.md`). Data model: `schema/README.md`
 - Payments, plans, quotes: `./studio pay | plan | quote`. Client stage: `./studio stage`.
 - "Open the dashboard": run `./studio dash` in the background (it keeps serving http://localhost:4317) and give the link.
 - Respect the plan: if `status.md` shows the month's reels are used up, say so before starting a new video.
-- When a piece of work is finished, run `./studio sync` so the team and the dashboard see it.
+- Refresh the local dashboard to see saved jobs, scripts and dashboard UI changes. Restart the dashboard server
+  after changing its server code. Run `./studio sync` only when the user asks to share changes with the team.
 
 ## Phases (shared skills in `.claude/skills/`; a client's own skills in `clients/<id>/skills/` override them)
 | Phase | Skill | Writes |

@@ -8,6 +8,21 @@ version: 2
 createdAt: 2026-12-15
 sources: [onlinekhabar.com/share-shikshya-chapter/what-is-boid, sharehubnepal.com/meroshare/details, cdsc.com.np FAQ]
 ---
+# Demat number kasari herne? (How-to) · research
+
+> **Current script:** see `input/script.md` (19 Dec refactor). Its fact check is the `## Fact check · 19 Dec refactor` table at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+[CDSC FAQ](https://cdsc.com.np/faq/CDSC_FAQ_English.pdf#page=9) confirms the identifier length. The [official browser manual](https://cdsc.com.np/downloads_files/2018_09_11_07_37_28_meroshare_manual_2074_nepali_version.pdf) supports the route. The spoken wording avoids binding the demonstration to an older UI field name.
+
+Capture the current browser layout and mask all personal fields. Older CDSC examples use Customer ID. Match the field label to the current view.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # Demat number kasari herne? · research
 
 ## Relaunch fact check · 19 December 2026
@@ -69,3 +84,27 @@ Needs client sign-off: none.
 | 7 | First 8 digits = DP (starting 130), last 8 = client ID | ✓ "अघिल्लो ८ अंकले डीपीलाई … पछिल्लो ८ अंकले ग्राहक"; example 1301370001504686 | Onlinekhabar BOID chapter |
 | 8 | Sharing the BOID alone can't move shares (transfer needs Meroshare login + PIN / EDIS) | ✓ general CDSC process | CDSC FAQ |
 | fix | v3 hook said the number names the *broker*; it names the **DP** (often a bank's capital arm, not the broker) | changed | – |
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 2–3 | BOID = 16-digit demat number; Meroshare → My Details | ✓ (use the current on-screen label at capture) | CDSC FAQ + Meroshare manual |
+| 5 | BOID ≠ CRN ≠ bank account number | ✓ separate fields on the C-ASBA form | NIC Asia C-ASBA form |
+| cut | DP-digit breakdown, broker claims, 'BOID is safe to share' | not used | 19 Dec relaunch check |
+
+## Fact check · v6 funnel (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–2, 4–5 | Demat = share account; its 16-digit number is the BOID; shown in Meroshare → My Details; CRN is the bank's number for IPO; account number is separate | ✓ unchanged from v5 | v5 check (CDSC / Meroshare manual) |
+| 3 | People give the account number or CRN; the result check won't open with it | ✓ the CDSC result page asks for the 16-digit BOID, so another number can't return a result; "dherai le" is framing, no figure | iporesult.cdsc.com.np form (BOID field), Onlinekhabar allotment chapter |
+| 6 | Give the BOID for the IPO result and to the broker | ✓ unchanged | v5 check |
+| cut | Never share the Meroshare password or OTP | true; its own reel | – |
+
+## Fact check · re-sequence (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–6 | All claims unchanged from v6 | ✓ | v6 fact check above |

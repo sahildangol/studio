@@ -25,7 +25,7 @@ Respect every compliance rule and off-limits topic below; list claims that need 
   - Attacks on a named company
   - Fake or AI-made notices, prices or documents
   - Promised returns
-- **What viewers should do next:** One share line naming who to send it to, one comment question, then the face sign-off: share + follow FinShark.
+- **What viewers should do next:** One share line naming who to send it to, then one comment question. The reel ends on the question: no sign-off clip and no follow ask (Sahil 19 Dec: people follow on their own if they like it).
 - **Compliance rules:** No stock tips or buy/sell calls, No return promises, Disclaimer on every video
 - **Series to continue or start:**
   - Alert

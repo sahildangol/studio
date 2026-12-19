@@ -8,6 +8,11 @@ plus a local dashboard of clients, deadlines, the calendar and payments, where y
 "mark the upfront payment paid", "open the dashboard". The agent runs the studio commands, follows the skills and
 keeps the dashboard data current. `CLAUDE.md` is its rulebook.
 
+**Local dashboard updates:** refresh the browser to see saved jobs, scripts and dashboard UI changes.
+Restart the dashboard if you edit its server code. Use `./studio sync` to share changes through Git.
+
+**Batch recording** · In a client's Jobs tab, **Shoot plan** lists dated work before editing and anything marked **Ready to shoot**. Check the status to distinguish drafts from approved work. **Read lines** shows scripted takes in publish order. Open the job to set it to **Editing** once recording is complete. It then appears under **Already shot**. Find unscheduled drafts under **All jobs**. Each tab remembers the client's filters when you reload.
+
 Models are set per skill (the `model:` line in each `SKILL.md`), not in anyone's Claude settings: month planning on Opus,
 scripts, edits, posting, stats and onboarding on Sonnet, doc sweeps on Haiku (the `docs` agent). Start a fresh session
 per job instead of one long chat.

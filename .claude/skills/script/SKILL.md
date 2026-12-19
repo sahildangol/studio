@@ -20,6 +20,11 @@ Primary role: senior content strategist for hook, virality and retention. Every 
   scripts and posts** (their back catalogue); open only the matches. Build on it (re-check any figure that can change);
   never re-explain what an earlier video already did: reference it.
 - Know the client's real speaking pace (`references/writing.md` §7) before setting the word count.
+- **Learn the client's own voice from their best videos.** If the client skill has no "own way of talking" section,
+  transcribe the audio of their 3–5 top-performing videos (local Whisper via `engine/.venv`, `language` set to their
+  spoken language), save the transcripts in `research/`, and write the recurring patterns (hook shapes, bridges,
+  promises, endings, words they use) into the client's skill file. Use it as a reference so scripts sound like them;
+  retention, the hook, education and shareability still decide, and compliance rules beat any old habit.
 
 ## Steps (one job)
 1. Job: use the one named (`status.md` lists open jobs). If there is none, create it:
@@ -27,7 +32,8 @@ Primary role: senior content strategist for hook, virality and retention. Every 
    leave both dates out. Then run `./studio set $STUDIO_CLIENT <job> research`.
 2. **Research** → `jobs/<job>/research.md`: central question and angle, **the real problem it causes ordinary people**,
    key facts table (figure | value | source link | as-of date), what's estimated or assumed. Follow `references/research.md`.
-3. **Script** → `jobs/<job>/input/script.md`, following `references/writing.md` in this order: stranger + premise (§1),
+3. **Script** → `jobs/<job>/input/script.md`, following `references/writing.md` in this order: **the one tip and its
+   funnel (§0) first**, stranger + premise (§1),
    the real issue (§2), hooks A/B/C (§3), the phase flow with a bridge on every line and a visual hand-off at every
    phase change (§4), the kind voice (§5), then the length at the client's pace (§7). Output format: "Output" there.
 4. **Brief** → `jobs/<job>/input/brief.md` from `engine/templates/BRIEF_TEMPLATE.md`: the story line, beats (spoken line →
@@ -36,6 +42,9 @@ Primary role: senior content strategist for hook, virality and retention. Every 
    phone number (spoken **and** on screen), then add a `## Fact check` section to `research.md` (line | claim |
    verdict | source, plus was | problem | now). Cut anything unconfirmed. Run a second self-review pass the same way.
    Anything the client must sign off goes under "Needs client sign-off".
+5b. **Shoot folder:** the job's `input/` gets a named link the presenter can find without job numbers:
+   `clients/<id>/shoot/<publish YYYY-MM-DD> <Day> - <short topic>` → `../jobs/<job>/input` (python `os.symlink`,
+   relative). When the publish date moves, rename the link and update the script's "Before you shoot" block.
 6. Run the quality checklist at the end of `references/writing.md`. Then `./studio set $STUDIO_CLIENT <job> client-approval`.
 
 ## Revision rounds with the client

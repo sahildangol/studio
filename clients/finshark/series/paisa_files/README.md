@@ -1,3 +1,7 @@
+> **RETIRED 19 Dec 2026:** the `paisa_files` scaffold is gone (its `{"tail": "signoff"}` sign-off and series name
+> no longer fit: reels end on the comment question). Start how-to reels from the client template; story objects live in
+> `../story_kit` and `../share_app`. Kept for reference only. The engine `BudgetKit` parts below are still usable.
+
 # How-to / personal-finance reels (formerly "Paisa Files"; rules for this kit only)
 
 **Since 2026-12-12 the "Paisa Files" name is never shown** (no series names on screen, cover or

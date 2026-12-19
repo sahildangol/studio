@@ -1,3 +1,18 @@
+# Utai 2,000 dirham, ghar ma 4,040 rupaiya kam (Price day) · research
+
+> **Current script:** see `input/script.md` (19 Dec refactor). Its fact check is the `## Fact check · 19 Dec refactor` table at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+Both historical rows and source limitations are documented below. For an alternative based on the [18 Dec NRB table](https://www.nrb.org.np/forex/), replace the hook and first two body lines with “Dui hajar dirham ko Nepali rupaiya kati hunchha? December 18 ko Rastra Bank ko buying rate ma ek dirham ko chalis rupaiya bahra paisa thiyo. Tyasaile dui hajar dirham ko hisab asi hajar dui saya chalis rupaiya aayo.” Use 2,000 × 40.12 = 80,240 and replace all two-date copy, caption and cover with the single dated example.
+
+Use archived dates, reference rates and identical sender amounts. If NRB archive screenshots are unavailable, use the one-day rate example in research.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # Utai dirham, rate le Rs 4,040 farak · research
 
 ## Relaunch fact check · 19 December 2026
@@ -55,3 +70,25 @@
 | 6 | 2,000 AED: 84,120 → 80,080 (−4,040); 2,000 QAR: 84,840 → 80,660 (−4,180) | ✓ python | NRB API buying rates |
 | 9 | Remit companies' rate and fee can differ from NRB's reference rate | ✓ advice (NRB rates are indicative) | – |
 | changed | "aaja" in the hook | replaced by "October bhanda December ma" (dated, no re-pull needed) | – |
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 2–3 | AED buy 42.06 (12 Oct) → 40.04 (17 Dec); 2,000 AED: 84,120 → 80,080 = −4,040 | ✓ python | NRB forex; customs rate export (17 Dec) |
+| 4 | AED pegged to USD; NPR pegged to INR at 1.6 | ✓ | CBUAE; NRB (INR 100 = NPR 160) |
+| 5 | Implied USD/INR 96.55 → 91.91 (on screen only) | ✓ 154.48 ÷ 1.6 = 96.55; 147.05 ÷ 1.6 = 91.91 (python) | NRB USD buy rates |
+| 6 | Payout depends on the remit company's rate and fee | ✓ NRB table notes bank rates can differ | NRB forex page |
+
+## Fact check · v6 funnel (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–3 | AED 42.06 (12 Oct) → 40.04 (17 Dec); 2,000 AED: Rs 84,120 → Rs 80,080 (−4,040) | ✓ unchanged; python | NRB forex |
+| 4 | AED pegged to USD; NPR pegged to INR at 1.6; stronger INR vs USD → fewer NPR per AED | ✓ same claims as v5 lines 4–5, merged | UAE Central Bank; NRB |
+| 5 | The viewer can't change the rate; many send through their usual app without comparing | framing, no figure | – |
+| 6 | What reaches home depends on the remitter's rate and fee; compare two apps | ✓ unchanged (v5 lines 6–7) | v5 check |
+
+## Sources for the edit (19 Dec)
+- `input/sources/nrb-forex-2026-10-12.png` and `nrb-forex-2026-12-17.png`: nrb.org.np/forex, captured 19 Dec in Sahil's Chrome (date heading + open-market table to the AED row). AED buy 42.06 (12 Oct) and 40.04 (17 Dec), USD 154.48 and 147.05; matches the NRB API (`/api/forex/v1/rates`), re-checked 19 Dec. Today's (19 Dec) AED 40.13 for reference.

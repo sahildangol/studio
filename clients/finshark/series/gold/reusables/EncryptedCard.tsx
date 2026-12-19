@@ -1,3 +1,4 @@
+// RETIRED 19 Dec 2026: "Secret formula" teaser; conflicts with the honest-estimate rule (formula prices are estimates, shown openly). Kept for old jobs only; not exported from index.ts.
 import React from "react";
 import { colors, font } from "../../../../../engine/src/theme";
 import { SAFE } from "../../../../../engine/src/reusable/layout";

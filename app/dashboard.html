@@ -50,6 +50,43 @@
   input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
   .fields { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:20px; }
   .fields label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--mute); }
+  .jobs-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; margin-bottom:16px; }
+  .jobs-views { display:flex; flex-wrap:wrap; gap:4px; padding:3px; border-radius:9px; background:var(--soft); }
+  .jobs-views button { display:inline-flex; align-items:center; gap:7px; padding:6px 9px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--mute); font:inherit; font-size:14px; cursor:pointer; }
+  .jobs-views button[aria-pressed="true"] { background:var(--card); color:var(--ink); border-color:var(--line); font-weight:600; }
+  .jobs-views .job-count { color:var(--mute); font-size:12px; font-variant-numeric:tabular-nums; }
+  .jobs-controls { margin:0; align-items:center; }
+  .jobs-controls label { flex-direction:row; align-items:center; gap:7px; }
+  .jobs-controls select { padding:6px 8px; font-size:14px; }
+  .jobs-table .card { overflow-x:auto; }
+  .jobs-table table { min-width:470px; }
+  .jobs-table a:hover { text-decoration:underline; }
+  .jobs-table .job-publish { font-weight:600; }
+  .jobs-table .job-note { font-size:13px; color:var(--mute); max-width:55ch; overflow-wrap:anywhere; }
+  .jobs-table .job-lines { margin-top:12px; padding:16px 20px; }
+  .job-lines h3 { margin:4px 0 14px; font-size:17px; }
+  .job-lines .record-check { background:var(--soft); padding:9px 12px; border-radius:6px; font-size:14px; line-height:1.45; }
+  .job-lines details + details { margin-top:10px; }
+  .job-lines p { display:grid; grid-template-columns:60px minmax(0,1fr); align-items:baseline; gap:10px; font-size:18px; margin:12px 0; }
+  .job-lines .tag { text-align:center; }
+  .job-lines summary { cursor:pointer; color:var(--accent); font-size:14px; }
+  @media (max-width:650px) {
+    .jobs-views, .jobs-controls { width:100%; }
+    .jobs-views button { flex:1; justify-content:center; white-space:nowrap; padding:7px 3px; gap:4px; font-size:13px; }
+    .jobs-controls { gap:8px; }
+    .jobs-controls label { flex:1; min-width:0; flex-direction:column; align-items:stretch; }
+    .jobs-controls select { width:100%; }
+    .jobs-table table { min-width:0; }
+    .jobs-table tr { display:grid; grid-template-columns:1fr auto; padding:12px 14px; gap:6px; border-bottom:1px solid var(--line); }
+    .jobs-table tr:first-child { display:none; }
+    .jobs-table tr:last-child { border:0; }
+    .jobs-table td { padding:0; border:0; }
+    .jobs-table td:first-child { grid-column:1/-1; overflow-wrap:anywhere; }
+    .jobs-table td.n { font-size:14px; }
+    .jobs-table td.n::before { content:attr(data-label) " "; font-weight:400; color:var(--mute); }
+    .jobs-table td:last-child { grid-column:2; font-size:13px; }
+    .jobs-table .job-lines { padding:12px; }
+  }
   .title-in { font-size:24px; font-weight:650; border-color:transparent; background:transparent; padding:4px 8px; margin-left:-8px; width:100%; }
   .title-in:hover { border-color:var(--line); }
   .editor { width:100%; min-height:62vh; resize:vertical; padding:20px 22px; font:16px/1.75 ui-sans-serif, -apple-system, system-ui, sans-serif; border-radius:12px; tab-size:2; }
@@ -178,6 +215,11 @@ const link = (href) => `class="go" data-href="${esc(href)}"`;
 const cHref = (id) => `#/c/${encodeURIComponent(id)}`;
 const jHref = (id, job) => `#/c/${encodeURIComponent(id)}/j/${encodeURIComponent(job)}`;
 const DONE = new Set(["delivered", "posted"]);
+const SHOT = new Set(["editing", "revision", ...DONE]);
+const jobStatusLabel = (status) => ({
+  idea: "Idea", research: "Research", script: "Script draft", "client-approval": "Awaiting approval",
+  footage: "Ready to shoot", editing: "Editing", revision: "In revision", delivered: "Delivered", posted: "Posted",
+})[status] || status;
 
 function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.style.background = bad ? "var(--bad)" : ""; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), bad ? 6000 : 2200); }
 async function api(path, opts = {}) {
@@ -222,7 +264,6 @@ async function overview() {
 
 // ---------- client ----------
 let schema;
-const clientJobFilters = new Map();
 
 function clientJobs(id, { jobs, today, client }) {
   if (!jobs.length) {
@@ -230,42 +271,132 @@ function clientJobs(id, { jobs, today, client }) {
     return;
   }
 
-  const filters = clientJobFilters.get(id) || { status: "", from: "", through: "" };
-  const statuses = [...new Set([filters.status, ...jobs.map((job) => job.status)].filter(Boolean))].sort();
+  const storageKey = `studio.jobs.${id}`;
+  const saved = new URLSearchParams(sessionStorage.getItem(storageKey) || "");
+  const upcoming = jobs.filter((job) => job.status === "footage" || (job.publish && !SHOT.has(job.status)));
+  const views = {
+    all: { label: "All jobs", jobs },
+    shoot: { label: "Shoot plan", jobs: upcoming },
+    shot: { label: "Already shot", jobs: jobs.filter((job) => SHOT.has(job.status)) },
+  };
+  const filters = {
+    view: Object.hasOwn(views, saved.get("view")) ? saved.get("view") : (upcoming.length ? "shoot" : "all"),
+    status: saved.get("status") || "",
+    order: saved.get("order") === "latest" ? "latest" : "earliest",
+  };
   $("pane").innerHTML = `
-    <div class="fields">
-      <label>Status<select id="jobs-status">
-        <option value="">All statuses</option>
-        ${statuses.map((status) => `<option value="${esc(status)}">${esc(status)}</option>`).join("")}
-      </select></label>
-      <label>Publish from<input id="jobs-from" type="date"></label>
-      <label>Publish through<input id="jobs-through" type="date"></label>
+    <div class="jobs-toolbar">
+      <div class="jobs-views" role="group" aria-label="Shooting stage">
+        ${Object.entries(views).map(([view, group]) => `<button type="button" data-jobs-view="${view}" aria-pressed="${view === filters.view}">${group.label}<span class="job-count">${group.jobs.length}</span></button>`).join("")}
+      </div>
+      <div class="fields jobs-controls">
+        <label>Status<select id="jobs-status"></select></label>
+        <label>Publish order<select id="jobs-order">
+          <option value="earliest">Earliest first</option>
+          <option value="latest">Latest first</option>
+        </select></label>
+        <button class="btn" type="button" id="jobs-read" aria-pressed="false">Read lines</button>
+      </div>
     </div>
-    <div id="jobs-results"></div>`;
-  const status = $("jobs-status"), from = $("jobs-from"), through = $("jobs-through"), results = $("jobs-results");
-  status.value = filters.status;
-  from.value = filters.from;
-  through.value = filters.through;
+    <div class="jobs-table" id="jobs-results"></div>`;
+  const status = $("jobs-status"), order = $("jobs-order"), results = $("jobs-results");
+  const buttons = $("pane").querySelectorAll("[data-jobs-view]");
+  const read = $("jobs-read");
+  order.value = filters.order;
 
-  function renderJobs() {
-    const selected = { status: status.value, from: from.value, through: through.value };
-    clientJobFilters.set(id, selected);
-    if (selected.from && selected.through && selected.from > selected.through) {
-      results.innerHTML = '<div class="card empty" role="status">Publish from must be on or before Publish through.</div>';
-      return;
-    }
-    const matches = jobs.filter((job) =>
-      (!selected.status || job.status === selected.status) &&
-      (!selected.from || (job.publish && job.publish >= selected.from)) &&
-      (!selected.through || (job.publish && job.publish <= selected.through)));
-    results.innerHTML = matches.length ? table(["Job", "Status", "Due ", "Publish "], matches.map((job) =>
-      `<tr ${link(jHref(id, job.id))}><td>${esc(job.title)}<div class="sub">${esc(job.id)}</div></td><td>${pill(job.status)}</td>
-       <td class="n ${job.due && job.due < today && !DONE.has(job.status) ? "bad" : ""}">${day(job.due)}</td><td class="n">${day(job.publish)}</td></tr>`))
-      : '<div class="card empty" role="status">No jobs match these filters.</div>';
+  function renderStatuses() {
+    const statuses = [...new Set(views[filters.view].jobs.map((job) => job.status).filter(Boolean))];
+    status.innerHTML = '<option value="">All statuses</option>' + statuses.map((value) =>
+      `<option value="${esc(value)}">${esc(jobStatusLabel(value))}</option>`).join("");
+    status.value = statuses.includes(filters.status) ? filters.status : "";
   }
 
-  for (const control of [status, from, through]) control.addEventListener("change", renderJobs);
+  function renderJobs() {
+    filters.status = status.value;
+    filters.order = order.value;
+    sessionStorage.setItem(storageKey, new URLSearchParams(filters).toString());
+    const direction = filters.order === "latest" ? -1 : 1;
+    const group = views[filters.view];
+    const matches = group.jobs.filter((job) => !filters.status || job.status === filters.status).sort((a, b) => {
+      if (!a.publish || !b.publish) return Number(Boolean(b.publish)) - Number(Boolean(a.publish));
+      return direction * a.publish.localeCompare(b.publish);
+    });
+    if (!matches.length) {
+      read.setAttribute("aria-pressed", "false");
+      read.textContent = "Read lines";
+    }
+    read.disabled = !matches.length;
+    if (read.getAttribute("aria-pressed") === "true" && matches.length) {
+      renderRecordingSheet(id, matches, results);
+      return;
+    }
+    const empty = group.jobs.length ? "No jobs match this status." : {
+      shoot: "Set a publish date or mark a job Ready to shoot to add it here.",
+      shot: "Jobs appear here when they reach Editing.",
+    }[filters.view];
+    results.innerHTML = matches.length ? table(["Job", "Status", "Publish ", "Due "], matches.map((job) =>
+      `<tr ${link(jHref(id, job.id))}><td><a href="${jHref(id, job.id)}">${esc(job.title)}</a><div class="sub">${esc(job.id)}</div>
+       ${job.notes ? `<div class="job-note">${esc(job.notes)}</div>` : ""}</td><td>${pill(job.status, jobStatusLabel(job.status))}</td>
+       <td class="n job-publish" data-label="Publish">${job.publish ? day(job.publish) : '<span class="sub">Unscheduled</span>'}</td>
+       <td data-label="Due" class="n ${job.due && job.due < today && !DONE.has(job.status) ? "bad" : ""}">${day(job.due)}</td></tr>`))
+      : `<div class="card empty" role="status">${empty}</div>`;
+  }
+  read.onclick = () => {
+    const reading = read.getAttribute("aria-pressed") !== "true";
+    read.setAttribute("aria-pressed", String(reading));
+    read.textContent = reading ? "Show list" : "Read lines";
+    renderJobs();
+  };
+
+  for (const button of buttons) button.addEventListener("click", () => {
+    if (button.dataset.jobsView === filters.view) return;
+    filters.view = button.dataset.jobsView;
+    filters.status = "";
+    for (const tab of buttons) tab.setAttribute("aria-pressed", tab === button);
+    renderStatuses();
+    renderJobs();
+  });
+  status.addEventListener("change", renderJobs);
+  order.addEventListener("change", renderJobs);
+  renderStatuses();
   renderJobs();
+}
+
+function renderRecordingSheet(id, jobs, results) {
+  results.innerHTML = jobs.map((job) => `<article class="card job-lines">
+    <div class="sub">${job.publish ? "Publish " + day(job.publish) : "Unscheduled"} · ${pill(job.status, jobStatusLabel(job.status))}</div>
+    <h3><a href="${jHref(id, job.id)}">${esc(job.title)} ↗</a></h3>
+    ${job.notes ? `<div class="job-note">${esc(job.notes)}</div>` : ""}
+    <div class="lines-body sub">Loading script…</div></article>`).join("");
+  const bodies = results.querySelectorAll(".lines-body");
+  jobs.forEach(async (job, index) => {
+    const body = bodies[index];
+    try {
+      const data = await api(`/api/job/${encodeURIComponent(id)}/${encodeURIComponent(job.id)}`);
+      const lines = (data.files.script || "").split(/\r?\n/);
+      const start = lines.findIndex((line) => /^## Script\b/i.test(line));
+      const end = lines.findIndex((line, i) => i > start && /^## /.test(line));
+      const rows = lines.slice(start + 1, end < 0 ? undefined : end).map(mdCells)
+        .filter(([number]) => /^\d+$/.test(number));
+      if (start < 0 || !rows.length || rows.some(([, , mode, spoken]) =>
+          !/^(FACE|VOICE)$/.test(mode) || !spoken || /\[[^\]]+\]/.test(spoken))) {
+        body.innerHTML = `<a href="${jHref(id, job.id)}">Open full script</a>`;
+        return;
+      }
+      const intro = lines.slice(0, start);
+      const check = intro.find((line) => line.startsWith("**Check** "));
+      const hooks = intro.map(mdCells).filter(([take, spoken]) => /^[BC]$/.test(take) && spoken);
+      const alternative = intro.find((line) => line.startsWith("**Backup take** "));
+      body.classList.remove("sub");
+      body.innerHTML = (check ? `<div class="record-check">${mdInline(check)}</div>` : "") +
+        rows.map(([, , mode, spoken]) => `<p>${tag(mode)}<span>${mdInline(spoken)}</span></p>`).join("") +
+        (alternative ? `<details><summary>Backup take</summary>${mdInline(alternative.slice("**Backup take** ".length))}</details>` : "") +
+        (hooks.length ? `<details><summary>Alternate hooks</summary>${hooks.map(([take, text]) =>
+          `<p><b>${take}</b><span>${mdInline(text)}</span></p>`).join("")}</details>` : "");
+    } catch (error) {
+      body.textContent = error.message;
+    }
+  });
 }
 
 async function client(id, tab) {
@@ -402,7 +533,7 @@ async function job(id, jobId, file) {
   $("view").innerHTML = `
     <input class="title-in" id="title" value="${esc(j.title)}">
     <div class="fields" style="margin-top:12px">
-      <label>Status<select id="status">${d.statuses.map((s) => `<option ${s === j.status ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label>Status<select id="status">${d.statuses.map((s) => `<option value="${esc(s)}" ${s === j.status ? "selected" : ""}>${esc(jobStatusLabel(s))}</option>`).join("")}</select></label>
       <label>Due<input type="date" id="due" value="${esc(j.due || "")}"></label>
       <label>Publish<input type="date" id="publish" value="${esc(j.publish || "")}"></label>
     </div>

@@ -71,3 +71,58 @@
 {"at":"2026-12-19T03:35:13.847Z","who":"sahildangol","job":"2026-12-005","title":"Sun ko anuman milyo? Scoreboard (Price day)","status":"script","path":"jobs/2026-12-005/job.json"}
 {"at":"2026-12-19T03:35:13.858Z","who":"sahildangol","job":"2026-12-010","title":"CRN kata bata line? (How-to)","status":"client-approval","path":"jobs/2026-12-010/job.json"}
 {"at":"2026-12-19T03:35:13.859Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO: Rs 100 le ke bhanchha? (Alert)","status":"client-approval","path":"jobs/2026-12-011/job.json"}
+{"at":"2026-12-19T04:26:18.280Z","who":"sahildangol","job":"2026-12-012","title":"Bholi sun kati? Formula ko anuman (Price day)","status":"idea","path":"jobs/2026-12-012/job.json"}
+{"at":"2026-12-19T04:26:18.983Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO: Rs 100 le ke bhanchha? (Alert)","status":"script","path":"jobs/2026-12-011/job.json"}
+{"at":"2026-12-19T04:26:19.643Z","who":"sahildangol","job":"2026-12-007","title":"NIC Asia 325 bata 250 kina? (Alert)","status":"script","path":"jobs/2026-12-007/job.json"}
+{"at":"2026-12-19T04:26:35.736Z","who":"sahildangol","job":"2026-12-006","title":"IPO parena, tara paisa block chha? (How-to)","status":"script","path":"jobs/2026-12-006/job.json"}
+{"at":"2026-12-19T04:26:35.777Z","who":"sahildangol","job":"2026-12-004","title":"Parichayapatra ko card aayena? Swasthya bima (How-to)","status":"script","path":"jobs/2026-12-004/job.json"}
+{"at":"2026-12-19T04:26:35.817Z","who":"sahildangol","job":"2026-12-008","title":"Online thagi bhayo bhane 1247 (How-to)","status":"script","path":"jobs/2026-12-008/job.json"}
+{"at":"2026-12-19T04:26:35.855Z","who":"sahildangol","job":"2026-12-001","title":"Demat number: tapai kai phone ma (How-to)","status":"script","path":"jobs/2026-12-001/job.json"}
+{"at":"2026-12-19T04:26:35.895Z","who":"sahildangol","job":"2026-12-010","title":"CRN kata bata line? (How-to)","status":"script","path":"jobs/2026-12-010/job.json"}
+{"at":"2026-12-19T04:26:35.934Z","who":"sahildangol","job":"2026-12-009","title":"Utai dirham, rate le Rs 4,040 farak (Price day)","status":"script","path":"jobs/2026-12-009/job.json"}
+{"at":"2026-12-19T04:26:35.972Z","who":"sahildangol","job":"2026-12-012","title":"Bholi sun kati? Formula ko anuman (Price day)","status":"script","path":"jobs/2026-12-012/job.json"}
+{"at":"2026-12-19T04:29:30.442Z","who":"sahildangol","job":"2026-12-013","title":"IPO Unverified dekhiyo, aba ke garne? (How-to)","status":"idea","path":"jobs/2026-12-013/job.json"}
+{"at":"2026-12-19T04:29:34.364Z","who":"sahildangol","job":"2026-12-013","title":"IPO Unverified dekhiyo, aba ke garne? (How-to)","status":"script","path":"jobs/2026-12-013/job.json"}
+{"at":"2026-12-19T05:07:00.164Z","who":"sahildangol","job":"2026-12-003","title":"Insurance IPO aba Rs 100 bhanda mahango? (Alert)","status":"posted","path":"jobs/2026-12-003/job.json"}
+{"at":"2026-12-19T05:22:22.437Z","who":"sahildangol","title":"FinShark content rules (standing instructions)","path":"skills/content-rules.md"}
+{"at":"2026-12-19T05:24:42.201Z","who":"sahildangol","title":"Online thagi bhayo bhane 1247 (How-to): script","path":"jobs/2026-12-008/input/script.md","job":"2026-12-008","status":"script"}
+{"at":"2026-12-19T05:25:17.774Z","who":"sahildangol","title":"IPO parena, tara paisa block chha? (How-to): script","path":"jobs/2026-12-006/input/script.md","job":"2026-12-006","status":"script"}
+{"at":"2026-12-19T05:26:11.071Z","who":"sahildangol","title":"Bholi sun kati? Anuman 1,285 le chukyo (Price day): script","path":"jobs/2026-12-012/input/script.md","job":"2026-12-012","status":"script"}
+{"at":"2026-12-19T05:26:34.596Z","who":"sahildangol","title":"Kantipur Pharma IPO ko BB+ le ke bhanchha? (Alert): script","path":"jobs/2026-12-011/input/script.md","job":"2026-12-011","status":"script"}
+{"at":"2026-12-19T05:26:56.019Z","who":"sahildangol","title":"NIC Asia right share ma 100 kitta ko kati? (Alert): script","path":"jobs/2026-12-007/input/script.md","job":"2026-12-007","status":"script"}
+{"at":"2026-12-19T05:27:17.123Z","who":"sahildangol","title":"Demat number: tapai kai phone ma (How-to): script","path":"jobs/2026-12-001/input/script.md","job":"2026-12-001","status":"script"}
+{"at":"2026-12-19T05:27:35.785Z","who":"sahildangol","title":"CRN kata bata line? (How-to): script","path":"jobs/2026-12-010/input/script.md","job":"2026-12-010","status":"script"}
+{"at":"2026-12-19T05:27:56.530Z","who":"sahildangol","title":"Utai dirham, rate le Rs 4,040 farak (Price day): script","path":"jobs/2026-12-009/input/script.md","job":"2026-12-009","status":"script"}
+{"at":"2026-12-19T05:30:12.691Z","who":"sahildangol","job":"2026-12-006","title":"IPO parena, tara paisa block chha? (How-to)","status":"client-approval","path":"jobs/2026-12-006/job.json"}
+{"at":"2026-12-19T05:30:12.731Z","who":"sahildangol","job":"2026-12-004","title":"Parichayapatra ko card aayena? Swasthya bima (How-to)","status":"client-approval","path":"jobs/2026-12-004/job.json"}
+{"at":"2026-12-19T05:30:12.767Z","who":"sahildangol","job":"2026-12-012","title":"Bholi sun kati? Anuman 1,285 le chukyo (Price day)","status":"client-approval","path":"jobs/2026-12-012/job.json"}
+{"at":"2026-12-19T05:30:12.804Z","who":"sahildangol","job":"2026-12-008","title":"Online thagi bhayo bhane 1247 (How-to)","status":"client-approval","path":"jobs/2026-12-008/job.json"}
+{"at":"2026-12-19T05:30:12.842Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO ko BB+ le ke bhanchha? (Alert)","status":"client-approval","path":"jobs/2026-12-011/job.json"}
+{"at":"2026-12-19T05:30:12.878Z","who":"sahildangol","job":"2026-12-007","title":"NIC Asia right share ma 100 kitta ko kati? (Alert)","status":"client-approval","path":"jobs/2026-12-007/job.json"}
+{"at":"2026-12-19T05:30:12.916Z","who":"sahildangol","job":"2026-12-001","title":"Demat number: tapai kai phone ma (How-to)","status":"client-approval","path":"jobs/2026-12-001/job.json"}
+{"at":"2026-12-19T05:30:12.954Z","who":"sahildangol","job":"2026-12-009","title":"Utai dirham, rate le Rs 4,040 farak (Price day)","status":"client-approval","path":"jobs/2026-12-009/job.json"}
+{"at":"2026-12-19T06:03:14.605Z","who":"sahildangol","title":"IPO Unverified dekhiyo, aba ke garne? (How-to): script","path":"jobs/2026-12-013/input/script.md","job":"2026-12-013","status":"script"}
+{"at":"2026-12-19T06:03:19.019Z","who":"sahildangol","job":"2026-12-013","title":"IPO Unverified dekhiyo, aba ke garne? (How-to)","status":"client-approval","path":"jobs/2026-12-013/job.json"}
+{"at":"2026-12-19T13:23:35.231Z","who":"sahildangol","title":"IPO parena, tara paisa block chha? (How-to): brief","path":"jobs/2026-12-006/input/brief.md","job":"2026-12-006","status":"script"}
+{"at":"2026-12-19T13:23:36.691Z","who":"sahildangol","title":"IPO parena, tara paisa block chha? (How-to): research","path":"jobs/2026-12-006/research.md","job":"2026-12-006","status":"script"}
+{"at":"2026-12-19T13:30:59.142Z","who":"sahildangol","job":"2026-12-006","title":"Edited script: IPO parena, tara paisa block chha? (How-to)","path":"jobs/2026-12-006/input/script.md"}
+{"at":"2026-12-19T13:33:35.184Z","who":"sahildangol","title":"FinShark edit look","path":"skills/edit-look.md"}
+{"at":"2026-12-19T13:35:18.925Z","who":"sahildangol","title":"MeroShare screen recordings: capture list (weekend shoot, Dec 2026)","path":"research/2026-12-meroshare-capture-list.md"}
+{"at":"2026-12-19T14:50:16.655Z","who":"sahildangol","job":"2026-12-012","title":"Bholi sun kati? Anuman 1,285 le chukyo (Price day)","status":"script","path":"jobs/2026-12-012/job.json"}
+{"at":"2026-12-19T14:51:39.079Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO ko BB+ le ke bhanchha? (Alert)","status":"script","path":"jobs/2026-12-011/job.json"}
+{"at":"2026-12-19T14:52:13.365Z","who":"sahildangol","job":"2026-12-007","title":"NIC Asia right share ma 100 kitta ko kati? (Alert)","status":"script","path":"jobs/2026-12-007/job.json"}
+{"at":"2026-12-19T15:02:40.818Z","who":"sahildangol","job":"2026-12-006","title":"IPO parena, tara paisa block chha? (How-to)","status":"footage","path":"jobs/2026-12-006/job.json"}
+{"at":"2026-12-19T15:02:46.031Z","who":"sahildangol","job":"2026-12-004","title":"Parichayapatra ko card aayena? Swasthya bima (How-to)","status":"footage","path":"jobs/2026-12-004/job.json"}
+{"at":"2026-12-19T15:06:45.998Z","who":"sahildangol","job":"2026-12-008","title":"Online thagi bhayo bhane 1247 (How-to)","status":"footage","path":"jobs/2026-12-008/job.json"}
+{"at":"2026-12-19T15:27:42.234Z","who":"sahildangol","job":"2026-12-014","title":"Bank dubyo bhane paisa: 5 lakh guarantee","status":"idea","path":"jobs/2026-12-014/job.json"}
+{"at":"2026-12-19T15:27:42.274Z","who":"sahildangol","job":"2026-12-015","title":"Bank le gunaso sunena: NRB gunaso portal","status":"idea","path":"jobs/2026-12-015/job.json"}
+{"at":"2026-12-19T15:27:42.312Z","who":"sahildangol","job":"2026-12-016","title":"KYC update message: OTP kasailai nadinu","status":"idea","path":"jobs/2026-12-016/job.json"}
+{"at":"2026-12-19T15:27:42.350Z","who":"sahildangol","job":"2026-12-017","title":"Demat ra Meroshare renew","status":"idea","path":"jobs/2026-12-017/job.json"}
+{"at":"2026-12-19T15:27:42.389Z","who":"sahildangol","job":"2026-12-018","title":"IPO bhare pachhi Application Report","status":"idea","path":"jobs/2026-12-018/job.json"}
+{"at":"2026-12-19T15:27:42.427Z","who":"sahildangol","job":"2026-12-019","title":"Share namsari: hakwala le kasari paune","status":"idea","path":"jobs/2026-12-019/job.json"}
+{"at":"2026-12-19T15:34:05.895Z","who":"sahildangol","job":"2026-12-014","title":"Bank dubyo bhane paisa: 5 lakh guarantee","status":"client-approval","path":"jobs/2026-12-014/job.json"}
+{"at":"2026-12-19T15:34:05.933Z","who":"sahildangol","job":"2026-12-015","title":"Bank le gunaso sunena: NRB gunaso portal","status":"client-approval","path":"jobs/2026-12-015/job.json"}
+{"at":"2026-12-19T15:34:05.972Z","who":"sahildangol","job":"2026-12-016","title":"KYC update message: OTP kasailai nadinu","status":"client-approval","path":"jobs/2026-12-016/job.json"}
+{"at":"2026-12-19T15:34:06.009Z","who":"sahildangol","job":"2026-12-017","title":"Demat ra Meroshare renew","status":"client-approval","path":"jobs/2026-12-017/job.json"}
+{"at":"2026-12-19T15:34:06.048Z","who":"sahildangol","job":"2026-12-018","title":"IPO form radda hune 2 karan","status":"client-approval","path":"jobs/2026-12-018/job.json"}
+{"at":"2026-12-19T15:34:06.086Z","who":"sahildangol","job":"2026-12-019","title":"Share namsari: hakwala le kasari paune","status":"client-approval","path":"jobs/2026-12-019/job.json"}

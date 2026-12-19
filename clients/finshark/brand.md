@@ -6,7 +6,6 @@
   - Every post above 40K named a company, price or rule with a date: IPO/FPO alerts, gold prediction, Demat how-to
 
 ## Look and sound
-- **Intro, outro or jingle they use:** assets/outro/signoff_share_follow.mp4
 - **Visual do's:**
   - Frame 1: full lime (#7df527) hook card, 1-3 word label in large ink Poppins Black + the one number
   - Paper body #F7F8F4, ink #17211C, large saturated objects (ink, positive, negative, gold)

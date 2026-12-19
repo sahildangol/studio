@@ -1,3 +1,18 @@
+# Him Parbat IPO parena? Paisa khulyo ta? (How-to on a result) · research
+
+> **Current script:** `input/script.md` v6 (19 Dec funnel rebuild). Its fact check is `## Fact check · v6 funnel` at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+[CDSC FAQ, p. 45](https://cdsc.com.np/faq/FAQ.pdf#page=45) shows both remarks for an unsuccessful application. The two records are alternatives, so avoid a countdown or guaranteed release time. The [18 December report](https://www.sharesansar.com/index.php/newsdetail/him-parbat-hydropower-limited-ipo-allotment-concludes-lucky-346450-applicants-allotted-10-units-each-via-lottery-system-2026-12-18) dates the case. Keep applicant totals out because reports disagree.
+
+Keep the dated headline on the source crop. Use B and drop the company and date from the caption for a later evergreen cut.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # IPO parena, tara paisa block chha? · research
 
 ## Relaunch fact check · 19 December 2026
@@ -59,3 +74,29 @@
 | 9 | Meroshare → My ASBA → Application Report → Status Alloted / Not Alloted; "Unverified" → ask your bank to verify | ✓ | same + ASBA chapter |
 | 10 | Not allotted: blocked money released; allotted: debited and shares go to demat | ✓ "शेयर पाएको छैन भने खाताबाट रकम फुकुवा हुन्छ" | Onlinekhabar ASBA chapter |
 | cut | "Rejected = no balance" example, [N]/[LOTS] placeholders, release timing in days | not needed; no general rule on days found | – |
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 3 | 2,244,467 valid applicants, 346,450 winners × 10 units; ≈ 6–7 applicants per winner | ✓ 2,244,467 ÷ 346,450 = 6.48 (python); 346,450 × 10 = 34,64,500 = full public issue | [ShareSansar 18 Dec](https://www.sharesansar.com/newsdetail/him-parbat-hydropower-limited-ipo-allotment-concludes-lucky-346450-applicants-allotted-10-units-each-via-lottery-system-2026-12-18), Onlinekhabar |
+| 4 | More kitta doesn't raise the chance; only blocks more money | ✓ lottery list is of applicants, each winner gets the 10-unit minimum (v2 rows 5–6) | Onlinekhabar share-shikshya (IPO allotment, ASBA) |
+| 6–7 | Status vs Remark; Amount Released / Amount Blocked | ✓ CDSC C-ASBA instructions allow Not Allotted with either remark | CDSC C-ASBA investor procedure |
+
+## Fact check · v6 funnel (19 Dec)
+
+Source re-opened 19 Dec: [ShareSansar 18 Dec](https://www.sharesansar.com/newsdetail/him-parbat-hydropower-limited-ipo-allotment-concludes-lucky-346450-applicants-allotted-10-units-each-via-lottery-system-2026-12-18), which reports 2,244,467 valid applications, 24,687 disqualified, and 346,450 allotted 10 units each (346,450 × 10 = 34,64,500, the full public issue).
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1 | "22 lakh jana le bharnu bhayo" | ✓ 2,244,467 valid applications (rounded down; counting the disqualified ones gives 22.69 lakh) | ShareSansar 18 Dec |
+| 1 | "19 lakh jana lai parena" | ✓ 2,244,467 − 346,450 = 1,898,017 ≈ 19 lakh (python). With the disqualified it's 19.23 lakh, so "19 lakh" is safe | ShareSansar 18 Dec |
+| 2–3 | Not Allotted can come with either Amount Blocked or Amount Released; the status only says shares were not allotted | ✓ | [CDSC FAQ p. 45](https://cdsc.com.np/faq/FAQ.pdf#page=45), CDSC C-ASBA investor procedure |
+| 3 | Blocked money can't be used for another IPO | ✓ follows from ASBA: the blocked amount is held against the application until it's released | CDSC C-ASBA procedure; Onlinekhabar ASBA chapter |
+| 5 | My ASBA → Application Report → Check Application Report → Remark | ✓ same path as v5 (rows 9 and 6–7 above) | Onlinekhabar allotment chapter; CDSC FAQ |
+| 7 | Still Blocked → ask your own bank with the application details | ✓ advice; no release time promised (per the production note) | CDSC C-ASBA procedure |
+| cut | Lottery, "6–7 ma 1", 1,000 kitta ≠ more chance | True, but cut: they don't lead to the tip. They could be their own reel | – |
+
+## Sources for the edit (19 Dec)
+- `input/sources/sharesansar-himparbat-18dec-crop.png` (headline + date) and `-page.png`: ShareSansar 18 Dec allotment article, captured 19 Dec (headless Chrome).

@@ -12,7 +12,7 @@
 - Tone: Friendly expert
 - Never say/show: Buy/sell calls or price targets, Attacks on a named company, Fake or AI-made notices, prices or documents, Promised returns, guaranteed, risk-free, best bank/company, buy/sell advice, upachar, abhibhavak, jokhim, dhokadhadi, nibedan dinus, Ep. N or series names (Paisa Files, Gold Files, NEPSE Files, Market File)
 - Brand: light, #7df527, #f52e27, balanced
-- CTA: One share line naming who to send it to, one comment question, then the face sign-off: share + follow FinShark. · Yo video tyo sathi lai pathaunus jasle… + a comment question
+- CTA: One share line naming who to send it to, then one comment question. The reel ends on the question: no sign-off clip and no follow ask (Sahil 19 Dec: people follow on their own if they like it). · Yo video tyo sathi lai pathaunus jasle… + a comment question
 - Compliance: No stock tips or buy/sell calls, No return promises, Disclaimer on every video
 - Disclaimer: Educational only, not investment advice.
 - Series: Alert, Price day, Company, How-to, Event explainer

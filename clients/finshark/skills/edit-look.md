@@ -1,6 +1,6 @@
 # FinShark edit look
 
-Use for every FinShark edit (with the shared `edit-video` skill): the default look, face hook, lime hook card, captions, sign-off and length caps. Overrides the shared defaults. Sahil set these 12–15 Dec 2026 (approved reel 2026-12-002); never make him repeat them.
+Use for every FinShark edit (with the shared `edit-video` skill): the default look, face hook, lime hook card, captions, ending (no sign-off clip since 19 Dec) and length caps. Overrides the shared defaults. Sahil set these 12–15 Dec 2026 (approved reel 2026-12-002); never make him repeat them.
 
 Sources: video-editor `AGENTS.md` ("Default look") and `.claude/skills/edit-video/SKILL.md` (commit ca7f31d, 2026-12-14).
 Script and format rules: `content-rules.md`. Phase and slot: `../research/current-values.md`.
@@ -80,20 +80,22 @@ the per-episode work is the content, not the look.
 Lime `HookCard` (`positive` #7df527) with the script card's 1–3 word label (max 6) in large ink Poppins Black + the one
 number, logo or notice; the label then shrinks into a small corner format chip or dissolves. No series names or "Ep. N".
 
-### Sign-off and delivery
-- **Sign-off:** `voice.json` `{"tail": "signoff"}` (template) appends the face clip (`../assets/outro/`); the script ends
-  with the share line + comment question; the template's `SignOff` grows it out of the last scene with
-  `OutroShareFollow` (`../series/outro/OutroKit.tsx`); its SFX come from `outro.json`. Never rebuild it.
-  The sign-off clip is ≤ 2.2 s (rules say 2.2 s; the 8.4 s outro is retired).
-  `FaceReveal dur={1.0} settle={0}` (no upscale); ~0.8 s after the comment question before the sign-off.
+### Ending and delivery
+- **No sign-off clip (Sahil 19 Dec).** The reel ends on the spoken comment question, held ~0.6 s, then it's over.
+  Don't add `"tail": "signoff"` to `voice.json` and don't use `OutroShareFollow` (`outro-kit` is retired; the files
+  stay in `../series/outro/` and `../assets/outro/` for reference only). The template shows `SignOff` only when a tail
+  exists, so nothing else needs to change. Keep reels short.
 - **Two cuts:** `final.mp4` (TikTok), `final_ig.mp4` (own encode), `cover.jpg` = the 0.5 s hook frame (orbs settled).
   QC must say clean; run the 11-point checklist in `content-rules.md`.
 
 ## Where things are
 - Template (this look, wired): `../template/remotion/` (used automatically by `reel.py new`).
-- Series scaffolds: `reel.py new $J --series market_file | paisa_files` (`../series/<series>/README.md` rules apply to
-  that series only; no series names on screen).
+- No series scaffolds since 19 Dec (the `market_file` and `paisa_files` templates are retired; every reel starts from
+  the template above). Client parts: `../series/share_app` (share-app screens, IssueAlertCard, PathChips, MatchChips,
+  FormScreen), `../series/story_kit` (story objects, AnumanScoreboard, OwnershipPie), `../series/market_kit` (NEPSE
+  and rate scenes), `../series/gold/reusables` (price-day parts). Look them up in `../series/registry.json`.
 - Lav voice reference for `vo` and QC: `../brand/voice_profile.json` (rebuild: `.venv/bin/python scripts/voice_match.py
   profile <lav audio> ../clients/finshark/brand/voice_profile.json`).
+- Sahil drops his clips into `../shoot/<post date> <Day> - <topic>/` (a link to the job's `input/`), unrenamed: list them in `work/assemble.json` (several clips) or rename the one memo to `voice.m4a`. Proof screenshots are in `input/sources/`.
 - Raw files: the memo goes to `input/voice.m4a`, the script to `input/script.md`, a phone screen recording (if any) to
   `input/screen.mp4`, the face hook to `input/hook.mov`. (No Drive inbox yet: the team copies them in.)

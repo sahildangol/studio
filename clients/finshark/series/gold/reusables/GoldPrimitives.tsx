@@ -67,7 +67,7 @@ export const GoldStack: React.FC<{
   );
 };
 
-export const CashStack: React.FC<{ h?: number; opacity?: number }> = ({ h = 150, opacity = 1 }) => (
+export const CashStack: React.FC<{ h?: number; opacity?: number; glyph?: string }> = ({ h = 150, opacity = 1, glyph = "Rs" }) => (
   <div style={{ width: 120, height: h, position: "relative", opacity }}>
     {Array.from({ length: 6 }).map((_, i) => (
       <div
@@ -91,7 +91,7 @@ export const CashStack: React.FC<{ h?: number; opacity?: number }> = ({ h = 150,
           color: "#25521C",
         }}
       >
-        $
+        {glyph}
       </div>
     ))}
   </div>

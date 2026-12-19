@@ -1,4 +1,5 @@
 import React from "react";
+import { colors } from "../../../../../engine/src/theme";
 
 export interface VaultRingProps {
   size?: number;
@@ -9,14 +10,14 @@ export interface VaultRingProps {
 }
 
 /**
- * Signature concentric vault gear ring for The Gold Files series.
+ * Concentric vault gear ring (price-day background: gold, savings, safety); slow `spin`, low `opacity`.
  * Features 48 precision radial tick marks and multi-tiered concentric gauge tracks.
  */
 export const VaultRing: React.FC<VaultRingProps> = ({
   size = 520,
   spin = 0,
   opacity = 0.45,
-  color = "#D4AF37",
+  color = colors.goldDeep,
   style,
 }) => {
   const ticks = Array.from({ length: 48 }, (_, i) => i * 7.5);

@@ -1,3 +1,18 @@
+# NIC Asia right share: 100 kitta ma 50 kitta thap (Alert) · research
+
+> **Current script:** see `input/script.md` (19 Dec refactor). Its fact check is the `## Fact check · 19 Dec refactor` table at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+[SEBON approvals](https://sebon.gov.np/uploads/2026/12/17/V1xLUJPlg9KxsVDcluUvKtruoSsYwi6G1rlYS9hd.pdf) confirm 1:0.50 and Rs 100 per share. [Offer report](https://www.sharesansar.com/newsdetail/nic-asia-bank-publishes-right-share-offer-letter-issue-opens-from-poush-17-2026-12-17) places book closure on Mangsir 11. Use the day before for eligibility. Check the [manager’s notice](https://nimbacecapital.com/notices/) on release. Leave the historical price adjustment for a different lesson.
+
+Confirm the active offer, book close, and latest B.S. closing date on Jan 4. Use the actual issue manager’s notice and entitlement page. Avoid projecting trading returns.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # NIC Asia 325 bata 250 kina? · research
 
 ## Relaunch fact check · 19 December 2026
@@ -60,3 +75,33 @@
 | 9 | Window Poush 17 – Magh 7, 2083; apply via Meroshare → My ASBA | ✓ | ShareSansar 17 Dec; [ShareSansar: how to apply for IPO/FPO/Right share using Meroshare](https://www.sharesansar.com/newsdetail/video-how-to-apply-for-ipofporight-share-using-meroshare-nepali) |
 | note | NICA price 247 on 17 Dec (ShareSansar company page): the spoken 25,000 uses NEPSE's adjusted 250, said as "dekhinchha" | OK | – |
 | cut | Rs 400 example, "7 arba 46 crore" hook | replaced by real numbers | – |
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 4 | 2:1, 100 → 50 units, 50 × Rs 100 = Rs 5,000 | ✓ python | SEBON approval; issuer notice |
+| 3 | Book close Mangsir 11 (last trading day Mangsir 10) | ✓ (one search snippet showed 2083/08/19; the 26 Nov ShareSansar reminder and the 27 Nov NEPSE adjustment both fit Mangsir 11) | ShareSansar 26 Nov; NEPSE adjustment 27 Nov |
+| 5 | (325 × 2 + 100) ÷ 3 = 250 | ✓ python | NEPSE adjustment coverage |
+| 6 | Not applying shrinks ownership by one third | ✓ 100/N → 100/(1.5N) = ⅔ of before (python); ownership only, no price claim | calculation |
+| cut | Fixed loss / no-loss, auction | not used | 19 Dec relaunch check |
+
+## Fact check · v6 funnel (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 4 | 2:1, 100 → 50, Rs 100 each, Rs 5,000; window to Magh 7 | ✓ unchanged | SEBON approval; issuer notice; ShareSansar 17 Dec |
+| 3 | Holders at the Mangsir 11 book close | ✓ unchanged | ShareSansar 26 Nov; NEPSE adjustment 27 Nov |
+| 5 | Bonus shares are credited automatically; right shares need an application | ✓ right shares need an ASBA application in the window (ShareSansar how-to); bonus shares are credited to demat after book close (general CDSC practice); the line states the belief, not a figure | ShareSansar how-to; issuer notice |
+| 6 | Not applying shrinks ownership by one third | ✓ unchanged (⅔ of before, python) | calculation |
+| cut | 325 → 250 adjustment | true (python, NEPSE); its own reel | – |
+
+## Sources for the edit (19 Dec)
+- `input/sources/sharesansar-nica-right-17dec-crop.png` (headline, date, 2:1 and Poush 17 – Magh 7 paragraph) and `-page.png`: ShareSansar 17 Dec, captured 19 Dec.
+
+## Fact check · re-sequence (19 Dec)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–7 | All claims unchanged from v6 (2:1, Rs 100, Magh 7, Mangsir 11 book close, Rs 5,000, ownership ⅔); only the order changed | ✓ | v6 fact check above; ShareSansar 17 Dec crop in input/sources/ |

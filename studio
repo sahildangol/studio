@@ -14,7 +14,7 @@ const HELP = `studio <command>   (agent tools: Claude runs these for the team; p
   context <client>                      load one client before working on it: summary, status, activity, its skills
   status                                every client, one line each
   dash                                  dashboard on http://localhost:4317
-  sync                                  commit your work, pull the team's, push (do it when you finish)
+  sync                                  share changes via Git (commit, pull, push)
   new-client "<name>"
   job <client> "<title>" [--due YYYY-MM-DD] [--publish YYYY-MM-DD] [--priority]
   set <client> <job> [<status>] [--due D] [--publish D] [--minutes N] [--revisions N] [--link platform=url ...]

@@ -24,7 +24,6 @@
   - buy/sell advice
   - upachar, abhibhavak, jokhim, dhokadhadi, nibedan dinus
   - Ep. N or series names (Paisa Files, Gold Files, NEPSE Files, Market File)
-- **Greeting or sign-off they use:** Video man pareko bhaye sathi haru lai, pariwar lai share pani gardinu hola, FinShark lai follow pani gardinu hola. Aaja ko lagi eti nai, dhanyabaad.
 
 ## What we'll make
 - **Never say, show or joke about:**
@@ -32,4 +31,4 @@
   - Attacks on a named company
   - Fake or AI-made notices, prices or documents
   - Promised returns
-- **What viewers should do next:** One share line naming who to send it to, one comment question, then the face sign-off: share + follow FinShark.
+- **What viewers should do next:** One share line naming who to send it to, then one comment question. The reel ends on the question: no sign-off clip and no follow ask (Sahil 19 Dec: people follow on their own if they like it).

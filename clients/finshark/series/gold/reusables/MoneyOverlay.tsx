@@ -1,3 +1,4 @@
+// RETIRED 19 Dec 2026: Talking-head money hook; replaced by the engine face-text-behind + hook-card. Kept for old jobs only; not exported from index.ts.
 import React from "react";
 import { colors, font } from "../../../../../engine/src/theme";
 import { at, useT } from "../../../../../engine/src/reusable/timing";

@@ -8,6 +8,21 @@ version: 2
 createdAt: 2026-12-15
 sources: [peoplesreview 8 Dec 2026, ratopati, beemapost Dec 2026, hib.gov.np, khabarhub]
 ---
+# Parichayapatra ko card aayena? Swasthya bima ma ke garne (How-to) · research
+
+> **Current script:** see `input/script.md` (19 Dec refactor). Its fact check is the `## Fact check · 19 Dec refactor` table at the end of this file; the production notes below still apply where they don't conflict with it.
+
+
+## Production fact check · 19 Dec 2026
+
+[HIB service circular listing](https://www.hib.gov.np/content/378/regarding-the-use-of-national-identity-cards/) and [16 Dec coverage](https://himalpress.com/2026/12/from-today-national-identity-card-number-is-mandatory-when-availing-health-insurance-services/) support the accepted copies. The underlying service scan was unavailable on recheck. The earlier letter and later transcript differ on exact exemptions, so show them only from the current service circular. [DONIDCR](https://www.donidcr.gov.np/pages/abboyed-asked-questions--rational-identity-10/) gives the SMS syntax. [HIB](https://hib.gov.np/) lists the help line.
+
+Confirm the latest HIB circular at export. Frame this around proof of an existing NID. Hide every personal number.
+
+## Prior research archive
+
+The production check above and current script supersede any conflicting angles or dates below.
+
 # Swasthya bima ma NID card aayena? · research
 
 ## Relaunch fact check · 19 December 2026
@@ -109,3 +124,25 @@ Still ⚠ for Sat 8am: open the HIB notice PDF (linked from the homepage) to con
 | 10 | Hotline 1161 | ✓ (letterhead also shows toll-free 16600111224) | hib.gov.np homepage; HIB letterhead |
 
 Changes: ⚠ removed from every line; exemption back on screen (line 3); OTP + PDF password on screen (line 6). Spoken words unchanged (185).
+
+
+## Fact check · 19 Dec refactor (script v-latest)
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 4 | 90% adoption figure | ✗ cut (no primary source); line now says many cards haven't arrived | 19 Dec relaunch check |
+| all others | v9 lines unchanged | ✓ as logged 17 Dec (HIB letter 2083/08/25, Citizen Portal form) and 19 Dec (HIB correspondence) | see tables above |
+
+## Fact check · v13 funnel (19 Dec)
+
+No new figures. Every claim comes from lines already checked in v9/v12 (primary sources above: HIB letter 2083/08/25, Citizen Portal eNID flow).
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 4 | Treated the first time without the ID; from the 2nd visit, emergency only until the ID is in the system | ✓ same claim as v12 lines 7–8, merged | v9 primary-source check (HIB letter) |
+| 5 | Many have the ID made but not the card; people wait for the card | ✓ "card hasn't arrived" as in v12 line 4; "waiting" is framing, not a figure | v12 relaunch check |
+| 6–8 | Copy or digital copy works; Citizen Portal download fields; once in the system it's enough | ✓ unchanged from v12 | v9 primary-source check |
+| cut | "dherai lai thaha nai chhaina" (premise), 1161 as a spoken line (now on screen only) | – | – |
+
+## Sources for the edit (19 Dec)
+- `input/sources/hib-nid-notice-crop.png` and `-page.png`: Health Insurance Board notice on NID use (2083/08/25), hib.gov.np/content/378, captured 19 Dec.
