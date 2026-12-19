@@ -222,6 +222,52 @@ async function overview() {
 
 // ---------- client ----------
 let schema;
+const clientJobFilters = new Map();
+
+function clientJobs(id, { jobs, today, client }) {
+  if (!jobs.length) {
+    $("pane").innerHTML = `<div class="card empty">No jobs yet. Ask Claude: "new job for ${esc(client.name)}: …"</div>`;
+    return;
+  }
+
+  const filters = clientJobFilters.get(id) || { status: "", from: "", through: "" };
+  const statuses = [...new Set([filters.status, ...jobs.map((job) => job.status)].filter(Boolean))].sort();
+  $("pane").innerHTML = `
+    <div class="fields">
+      <label>Status<select id="jobs-status">
+        <option value="">All statuses</option>
+        ${statuses.map((status) => `<option value="${esc(status)}">${esc(status)}</option>`).join("")}
+      </select></label>
+      <label>Publish from<input id="jobs-from" type="date"></label>
+      <label>Publish through<input id="jobs-through" type="date"></label>
+    </div>
+    <div id="jobs-results"></div>`;
+  const status = $("jobs-status"), from = $("jobs-from"), through = $("jobs-through"), results = $("jobs-results");
+  status.value = filters.status;
+  from.value = filters.from;
+  through.value = filters.through;
+
+  function renderJobs() {
+    const selected = { status: status.value, from: from.value, through: through.value };
+    clientJobFilters.set(id, selected);
+    if (selected.from && selected.through && selected.from > selected.through) {
+      results.innerHTML = '<div class="card empty" role="status">Publish from must be on or before Publish through.</div>';
+      return;
+    }
+    const matches = jobs.filter((job) =>
+      (!selected.status || job.status === selected.status) &&
+      (!selected.from || (job.publish && job.publish >= selected.from)) &&
+      (!selected.through || (job.publish && job.publish <= selected.through)));
+    results.innerHTML = matches.length ? table(["Job", "Status", "Due ", "Publish "], matches.map((job) =>
+      `<tr ${link(jHref(id, job.id))}><td>${esc(job.title)}<div class="sub">${esc(job.id)}</div></td><td>${pill(job.status)}</td>
+       <td class="n ${job.due && job.due < today && !DONE.has(job.status) ? "bad" : ""}">${day(job.due)}</td><td class="n">${day(job.publish)}</td></tr>`))
+      : '<div class="card empty" role="status">No jobs match these filters.</div>';
+  }
+
+  for (const control of [status, from, through]) control.addEventListener("change", renderJobs);
+  renderJobs();
+}
+
 async function client(id, tab) {
   const [d, s] = await Promise.all([api(`/api/client/${encodeURIComponent(id)}`), schema || api("/api/schema")]);
   schema = s;
@@ -236,10 +282,7 @@ async function client(id, tab) {
     <div class="tabs">${["jobs", "profile", "activity"].map((t) => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
     <div id="pane"></div>`;
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { location.hash = `${cHref(id)}/${b.dataset.tab}`; });
-  if (tab === "jobs") $("pane").innerHTML = d.jobs.length ? table(["Job", "Status", "Due ", "Publish "], d.jobs.map((j) =>
-      `<tr ${link(jHref(id, j.id))}><td>${esc(j.title)}<div class="sub">${esc(j.id)}</div></td><td>${pill(j.status)}</td>
-       <td class="n ${j.due && j.due < d.today && !DONE.has(j.status) ? "bad" : ""}">${day(j.due)}</td><td class="n">${day(j.publish)}</td></tr>`))
-    : `<div class="card empty">No jobs yet. Ask Claude: "new job for ${esc(c.name)}: …"</div>`;
+  if (tab === "jobs") clientJobs(id, d);
   if (tab === "activity") $("pane").innerHTML = d.log.length ? table(["What", "Who", "When "], d.log.map((e) =>
       `<tr ${e.job ? link(jHref(id, e.job)) : ""}><td>${esc(e.title)} ${pill(e.status)}</td><td class="sub">${esc(e.who)}</td><td class="n sub">${when(e.at)}</td></tr>`))
     : `<div class="card empty">No activity yet.</div>`;
