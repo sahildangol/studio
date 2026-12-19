@@ -66,3 +66,8 @@
 {"at":"2026-12-17T17:09:46.777Z","who":"sahildangol","title":"NIC Asia right share: 100 ma 50 kitta (Alert): script","path":"jobs/2026-12-007/input/script.md","job":"2026-12-007","status":"client-approval"}
 {"at":"2026-12-17T17:12:30.923Z","who":"sahildangol","title":"Dirham/riyal sasto: ghar ma kati kam? (Price day): script","path":"jobs/2026-12-009/input/script.md","job":"2026-12-009","status":"client-approval"}
 {"at":"2026-12-17T17:13:22.563Z","who":"sahildangol","title":"Sun ko anuman milyo? Scoreboard (Price day): script","path":"jobs/2026-12-005/input/script.md","job":"2026-12-005","status":"client-approval"}
+{"at":"2026-12-19T03:29:30.459Z","who":"sahildangol","job":"2026-12-010","title":"CRN kata bata line? (How-to)","status":"idea","path":"jobs/2026-12-010/job.json"}
+{"at":"2026-12-19T03:29:33.302Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO: Rs 100 le ke bhanchha? (Alert)","status":"idea","path":"jobs/2026-12-011/job.json"}
+{"at":"2026-12-19T03:35:13.847Z","who":"sahildangol","job":"2026-12-005","title":"Sun ko anuman milyo? Scoreboard (Price day)","status":"script","path":"jobs/2026-12-005/job.json"}
+{"at":"2026-12-19T03:35:13.858Z","who":"sahildangol","job":"2026-12-010","title":"CRN kata bata line? (How-to)","status":"client-approval","path":"jobs/2026-12-010/job.json"}
+{"at":"2026-12-19T03:35:13.859Z","who":"sahildangol","job":"2026-12-011","title":"Kantipur Pharma IPO: Rs 100 le ke bhanchha? (Alert)","status":"client-approval","path":"jobs/2026-12-011/job.json"}

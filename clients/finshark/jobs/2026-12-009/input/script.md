@@ -2,62 +2,56 @@
 id: 2026-12-009-script
 clientId: finshark
 jobId: 2026-12-009
-title: Utai dirham, ghar ma 4,040 kam: kina?
+title: Utai dirham, rate le Rs 4,040 farak
 status: draft
-version: 2
+version: 3
 createdAt: 2026-12-17
 sources: research.md
 ---
-# Utai dirham, ghar ma 4,040 kam: kina? (Price day)
+# Utai dirham, rate le Rs 4,040 farak
 
-Format: Price day (NRB rate) · Trigger: NRB rates, USD 154.48 → 147.05 buying, 12 Oct → 17 Dec 2026 (NRB forex API, re-read 17 Dec) · Hook: FACE, shot Sat 19 Dec · First-frame label: **2,000 AED: OCT 84,120 → DEC 80,080** · Length: 183 words ≈ 75 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Fri 8 Jan 2027 7pm · Face mode: FACE hook / turn / ending · Caption search phrase: dollar rate nepal today · Checklist: all facts confirmed 17 Dec on NRB's own rates; every number is dated (October → December), so nothing has to be re-pulled before posting. Optional on 7 Jan: add a "Jan 7: Rs ___" sticker if the rate moved a lot.
+Price day · historical example · 12 Oct vs 17 Dec 2026 published AED buying rates · Source review 19 Dec 2026 · Hook A · First frame **DIRHAM · Rs 4,040** · 120 words, ~49 s spoken and ~61–66 s finished including the 2.2 s sign-off · Tue 12 Jan 2027 · 7 am NPT · Face hook, turn and ending with voiceover between · Experiment Open from the family's payout and keep a single UAE example · Search phrase **dirham rate Nepal remittance**
 
-**v2 (17 Dec, to the 004 standard):** the made-up "Ram dai" is replaced by the viewer's own situation (same salary, less at home) and the family conversation it causes; premise after the hook (the two pegs most people don't know); dated numbers instead of "aaja"; bridges; "-nuhos" voice; no promise line.
+Keep both dates and the reference-rate label visible under the rupee totals. Do not add a current-rate sticker unless the entire comparison is refreshed and verified.
 
 ## Hooks
 
-| | Spoken (FACE) | First-frame text | Levers |
+| Take | Spoken | First frame | Levers |
 |---|---|---|---|
-| **A (recommended)** | Dubai bata utai 2,000 dirham pathaunu bhayo, tara October bhanda December ma ghar ma 4,040 rupaiya kam pugyo. Kina? | **2,000 AED: −Rs 4,040** | The viewer's situation + specific loss + curiosity |
-| B | Qatar ma talab utai, pathayeko utai, tara ghar ma pugne rupaiya kam. Tapai ko galti haina. | **TALAB UTAI, RUPAIYA KAM** | Contradiction + reassurance |
-| C | Dollar 154 bata 147 ma jharyo. Bidesh ma kamaune lai yo kina naramro khabar ho? | **$ 154 → 147** | Number + curiosity gap |
+| A | Utai dui hajar dirham. Rate ko hisab ma ghar ko rupaiya 4,040 le farak. | DIRHAM · Rs 4,040 | Family consequence + exact difference |
+| B | UAE bata ustai dirham pathauda ghar ma rupaiya kina farak parchha? | DIRHAM → RUPAIYA | Diaspora question + practical explanation |
+| C | Remittance ko rate ramro dekhiyo? Ghar ma pugne rupaiya chai hernuhos. | GHAR MA KATI? | Comparison habit + family payout |
 
-Hooks rejected (v1, 17 Dec): "…October bhanda aaja 4,040 rupaiya kam pugchha." ("aaja" would be wrong by the 8 Jan post; the dated form stays true) · "Kina ghatyo ra ke garne, hernus." (promise line, banned ending).
+## Script
 
-## Script (FACE = on camera · VOICE = audio only)
-
-| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | Dubai bata utai 2,000 dirham pathaunu bhayo, tara October bhanda December ma ghar ma 4,040 rupaiya kam pugyo. Kina? | 2,000 AED: −Rs 4,040 | Face; generic plane orb + coin orb fly Dubai → home; the coin shrinks on "kam pugyo" → |
-| 2 | Premise | VOICE | **Yasko jara** hamro rupaiya ma chha: Nepali rupaiya Indian rupaiya sanga bandhieko chha, 100 Indian barabar 160 Nepali. | INR 100 = NPR 160 (sadhai) | → the shrinking coin drops into a peg chain: NPR coin chained to an INR coin |
-| 3 | Premise | VOICE | **Ani** dirham, Qatar ko riyal ra Saudi ko riyal chai dollar sanga bandhieko chha. | AED · QAR · SAR = $ ma bandhieko | The chain extends the other way: three Gulf coins chained to a $ coin |
-| 4 | Mechanism | VOICE | **Tesaile** India ko rupaiya dollar sanga baliyo bhaye, hamro rupaiya pani baliyo hunchha, ani dirham sasto. | INR ↑ → NPR ↑ → AED ↓ | The full chain AED–$–INR–NPR tilts; the Gulf coins shrink |
-| 5 | What moved | VOICE | **October dekhi tyahi bhayo**: Rastra Bank ko rate ma dollar 154 bata 147 ma jharyo, jhandai 5 percent. | $: 154.48 → 147.05 (−4.8%) · NRB | Kinetic counter; NRB rate-table ScreenshotZoom (12 Oct vs 17 Dec) |
-| 6 | Problem | VOICE | **Tyasaile** 2,000 dirham ko 84,120 rupaiya aba 80,080 matra, ani 2,000 Qatari riyal ma pani jhandai 4,180 kam. | AED: 84,120 → 80,080 · QAR: −4,180 | Match cut: the counter becomes two remittance cards (Dubai, Doha) rolling down |
-| 7 | Turn | FACE | **Tara yo tapai ko galti haina**, na Nepal ko kunai naya niyam; yo India ko rupaiya baliyo bhayeko asar ho. | TAPAI KO GALTI HAINA | Cut to face on "Tara" |
-| 8 | Turn | FACE | **Ghar ma aama-buwa lai pani yo bujhaunuhos**: talab utai, pathayeko utai, rate matra pharkiyo. | talab utai · rate pharkiyo | Face; cut-in: a family at home, the "?" over them turns into a check |
-| 9 | Do | VOICE | **Ani pathaunu aghi**, remit company ko rate ra fee Rastra Bank ko tyo din ko rate sanga milaunuhos. | remit rate + fee vs NRB rate | Back to graphics: two rate cards side by side, the gap highlighted |
-| 10 | Caveat | VOICE | **Rate kahile pharkinchha bhanne chai**, kasaile pakka bhanna sakdaina. | – | Small caveat chip; the chain sways |
-| 11 | Ending | FACE | Bidesh ma kaam garne aafno manchhe lai yo pathaunuhos. **Ani** comment ma bhannuhos, tapai kun desh bata paisa pathaunuhunchha? | Kun desh bata? | Face (the remittance cards shrink into the corner) → 2.2 s sign-off |
+| 1 | Hook | FACE | Utai dui hajar dirham. Rate ko hisab ma ghar ko rupaiya 4,040 le farak. | DIRHAM · Rs 4,040 | Face next to AED and NPR labels. Add ‘rate example’ below the number. |
+| 2 | Proof | VOICE | **Yo hisab** 12 October ra 17 December ko buying rate bata ho. Dui hajar dirham ko hisab 84,120 bata 80,080 ma aayo. | 12 Oct vs 17 Dec 2026 | Put two dated AED buying-rate rows side by side and animate the multiplication. |
+| 3 | Mechanism | VOICE | **Kina bhanda** UAE ko dirham dollar sanga bandhiyeko chha. Tyo dui miti bich ek dollar ko lagi chahine Nepali rupaiya ghatyo, ani dirham ko rate pani ghatyo. | Dirham · Dollar | Match cut dollars and dirhams into linked coins, then animate a smaller rupee stack. |
+| 4 | Turn | FACE | **Tara** yo rate chart ko hisab ho. Tapai ko ghar ma pugne paisa chai remittance company ko rate ra fee le tay garchha. | Reference rate ≠ payout | Cut to face and swap the chart for a clearly labelled payout quote illustration. |
+| 5 | Action | VOICE | **Tesaile** eutai dirham rakhera, fee samet hernuhos, ani ghar ma jamma hune rupaiya compare garnuhos. | Receiver gets | Highlight the final payout field on two illustrated quote cards. |
+| 6 | Ending | FACE | **Yo** UAE bata ghar paisa pathaune sathi lai pathaunuhos. Tapai pahila exchange rate hernuhunchha ki ghar ma pugne rakam? | Rate ki payout? | Face into sign-off. |
 
-## Flow (one story, phase by phase)
-1. **Hook**: same 2,000 dirham, Rs 4,040 less, "kina?" → **Premise** answers with what most people don't know: NPR is tied to INR, the Gulf currencies to the dollar.
-2. Premise → **Mechanism** ("tesaile"): a stronger INR makes NPR stronger and the dirham cheaper.
-3. Mechanism → **What moved** ("October dekhi tyahi bhayo"): NRB's dollar rate fell ~5% → **Problem** ("tyasaile"): the rupees at home.
-4. Problem → **Turn** ("tara yo tapai ko galti haina"): not their fault, not a Nepal rule; tell the family.
-5. Turn → **Do** ("ani pathaunu aghi"): compare the remit rate and fee with NRB's → honest **caveat** → **Ending**.
+## Flow
+
+One household comparison explains how a fixed dirham amount can translate to different rupees and how to compare two providers.
 
 ## Learn check
-1. NPR is fixed to INR (100 INR = 160 NPR) and the dirham and Qatari/Saudi riyal are fixed to the dollar, so INR vs the dollar sets what a Gulf remittance is worth in Nepal.
-2. From 12 Oct to 17 Dec, NRB's dollar rate fell 154.48 → 147.05 (−4.8%): 2,000 AED went from Rs 84,120 to Rs 80,080 (−4,040); 2,000 QAR from Rs 84,840 to Rs 80,660 (−4,180).
-3. The one thing in the sender's control: compare the remit company's rate and fee with NRB's rate for that day.
+
+- Calculate a dated exchange-rate example for 2,000 AED.
+- Compare actual recipient payouts and total fees using the same sender amount.
 
 ## Retention map
-- 0–3 s: −Rs 4,040 on the same 2,000 dirham + "kina?" → answered by the peg chain at lines 2–4 (≈ 25 s).
-- Turn ≈ 45 s: face returns, "tapai ko galti haina" + the family line.
-- Visual change every 2–3 s; the coin → chain → counter → cards carry every phase change.
+
+- 0–3 s: show a simple same-dirham, different-rupees question.
+- Within ~15 s: show both dated totals before explaining the peg.
+- At the midpoint, exchange the historical chart for the field people can use on their next transfer.
 
 ## Caption
-Utai 2,000 dirham, ghar ma Rs 4,040 kam (Oct → Dec) 📉 Kina? Gulf ko currency dollar sanga, hamro rupaiya Indian rupaiya sanga (100 = 160). India ko rupaiya baliyo bhayo, dirham sasto bhayo. Pathaunu aghi remit rate ra fee NRB rate sanga milaunuhos. Kun desh bata pathaunuhunchha? 👇 Educational only, not investment advice.
-#Remittance #DollarRateNepal #NepaliAbroad #FinShark #NRB
-Instagram cover: "Utai dirham, ghar ma kam?"
+
+Dirham rate Nepal remittance. 12 Oct ra 17 Dec 2026 ko published buying rate ma 2,000 AED ko farak Rs 4,040. Yo rate ko udaharan ho. Tapai transfer aghi rate hernuhunchha ki ghar ma jamma hune rakam? Educational only, not investment advice.
+
+#UAENepali #RemittanceNepal #DirhamRate #FinShark
+
+Instagram cover **Utai dirham, Rs 4,040 farak**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.

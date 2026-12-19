@@ -1,160 +1,176 @@
-# Recording sheet: FinShark, Sat 19 + Sun 20 Dec 2026
+# FinShark relaunch recording sheet
 
-Generated from the job scripts (`jobs/<job>/input/script.md`, v2+ to the 004 standard). If a script changes, regenerate this sheet. Don't edit it by hand.
-Every fact was confirmed on primary sources on 17 Dec (see each `research.md`). Nothing to check before shooting.
+Record the IPO and health-insurance reels first. Keep the same lighting and mic position, and change shirts between videos. Record two takes of hooks A and B. Keep the beginning energetic and let the explanation breathe at about 2.45 words per second.
 
-Setup (Saturday): the 13 Dec hook setup, one outfit, chest-up 9:16, eyes on the upper third, ~15% headroom, bottom 20% clear.
-Voice: warm and respectful, like a kind elder sibling ("-nuhos" forms). Every script is ≤ 185 words (≈ 75 s on paper), ≈ 85–90 s once recorded. Say each line exactly as written; don't add words.
-Files: `YYYYMMDD_<job>_<part>_t<take>` (e.g. `20261219_2026-12-007_L7_t2.mov`, `20261220_2026-12-006_vo_t1.m4a`) → `jobs/<job>/input/` the same day.
+## Shared sign-off
 
-## Saturday 19 Dec: FACE (on camera)
-Order: 008 first (the whole reel is on camera, do it fresh), then 004 (posts Tue 22 Dec), then the rest. 2–3 takes of each line.
-005's lines 1 and 9 are reused every scoreboard episode; line 5 has [ ] numbers, so record it the evening before posting (Mon 11 Jan).
+> FinShark lai follow garnuhos.
 
-**2026-12-008 · Thagi ko paisa pani rokna sakinchha: 1247 (How-to)**  (posts Mon 28 Dec 7am)
+Record a fresh face take at about 2.2 seconds. Use it after the last question on every cut. The existing 8.25-second asset is for the earlier cuts. If the short take is included in the edited master, append it only once.
 
-Hooks (3 takes each; A first):
-- A (recommended): Online thagi ma gayeko paisa pani rokna sakinchha, tara yo 4 ank ko number ma chado phone garnuparchha.
-- B: Bank bata bhandai WhatsApp ma video call aayo, ani screen share garna bhanyo? Tyo bank haina.
-- C: Euta online thagi ma 1 crore 90 lakh gayo, tara bholipalta nai lagbhag sabai rokiyo. Kasari sambhav bhayo?
-Body FACE lines (in order; 1 s silence before and after each):
-- L2: Tyo number ho 1247, Prahari ko Cyber Bureau ma 24 ghanta chalne thagi ujuri kendra, jaha bank haru pani chhan.
-- L3: Ahile ko thagi chai, bank ko staff bhandai WhatsApp ma call aauchha, KYC update nagare khata band hunchha bhanchha.
-- L4: Ani screen share garna lagauchha, ra tapai le app kholda password ra OTP sabai herchha.
-- L5: Tyaspachhi kehi minute mai paisa dherai khata ma ghumauchha.
-- L6: Tara chinta nagarnuhos, 1247 le tyo bato mai paisa rokna sakchha.
-- L7: Euta case ma 1 crore 90 lakh gayo, tara bholipalta lagbhag sabai rokiyo.
-- L8: Yasma euta kura dherai lai thaha chhaina: jati chado phone garnuhunchha, rokne mauka teti badhi.
-- L9: Tesaile thaha paune bittikai 1247 ma phone garnuhos, ani aafno bank ya wallet lai pani khabar garnuhos.
-- L10: Phone garda samaya, rakam ra transaction ID bhannuhos, ani thag ko message ko screenshot rakhnuhos.
-- L11: Ani yaad rakhnuhos, bank le kahile pani OTP, PIN ya screen share magdaina.
-- L12: Bank ko call ma chhito patiyaune aama-buwa lai yo pathaunuhos. Ani comment ma bhannuhos, tapai lai yesto call aayeko chha?
+## Record in calendar order
 
-**2026-12-004 · Parichayapatra ko card aayena? Swasthya bima ma ke garne (How-to)**  (posts Tue 22 Dec 2026 7pm)
+### 006 · IPO parena, tara paisa block chha? · Sun 20 Dec
 
-Hooks (3 takes each; A first):
-- A (recommended, Sahil's pick): 3,500 tirda pura pariwar ko 1 lakh samma ko ilaj, sarkar le dinchha. Tara Poush 1 dekhi naya sarta lagu hunxa.
-- B: Sarkari bima chha bhane, dosro patak aspatal jada yo euta kagaj nabhaye ilaj rokinchha.
-- C: Parichayapatra banaunu bhayo, tara card aayena? Aspatal lai card chahidaina, yo euta kura chahinchha.
-Body FACE lines (in order; 1 s silence before and after each):
-- L7: Ani copy nabhaye pani, pahilo patak chai ilaj paunuhunchha.
-- L8: Tara dosro patak dekhi, parichayapatra system ma nachadhe, emergency bahek aru ilaj paunuhunna.
-- L11: Aama-buwa ko bima herne sathi lai yo pathaunuhos. Ani comment ma bhannuhos, tapai ko parichayapatra ko card aayo ki ajhai kurdai hunuhunchha?
+102 words with hook A. Allow about 54–59 seconds finished.
 
-**2026-12-006 · IPO kina pardaina? Lottery ko hisab (How-to, posted on Him Parbat result day)**  (posts result day 7pm (fallback Thu 24 Dec 7pm))
+#### Face takes
 
-Hooks (3 takes each; A first):
-- A (recommended): Har IPO bharnuhunchha, tara pardaina? 1,000 kitta bhare pani, 10 kitta jati nai mauka hunchha.
-- B: IPO ma 10 kitta pani parena? Tyo tapai ko galti haina, euta hisab ho.
-- C: Him Parbat ko IPO ma 34 lakh kitta thiyo, tara badhima 3 lakh 46 hajar jana lai matra pugchha.
-Body FACE lines (in order; 1 s silence before and after each):
-- L6: Yo list ma tapai ek jana nai hunuhunchha, jati kitta bhare pani. Dherai kitta le paisa matra dherai block hunchha.
-- L7: Tara euta galti le mauka nai jancha: eutai manchhe le duita demat bata bharyo bhane, duitai radda hunchha.
-- L11: IPO bharne ghar ka sabai lai yo pathaunuhos. Ani comment ma bhannuhos, ahile samma kati IPO paryo?
+- Hook A. Him Parbat ko IPO parena, tara paisa ajhai block chha?
+- Hook B. IPO parena, tara bank ma paisa ajhai block chha?
+- Hook C. Result ma Not Allotted dekhiyo, tara bank ko balance kina khulena?
+- Line 4. Not Allotted le share parena bhanchha. Remark ma Amount Released dekhiyepachhi chai rokeko paisa fukuwa bhayo bhanne bujhnuhos.
+- Line 6. Yo IPO naparera paisa kurdai gareko sathi lai pathaunuhos. Tapai ko report ma kun status dekhiyo?
 
-**2026-12-007 · NIC Asia 325 bata 250: paisa kaha gayo? (Alert)**  (posts Fri 1 Jan 2027 (Poush 17, opening day) 7am)
+#### Voiceover
 
-Hooks (3 takes each; A first):
-- A (recommended): NIC Asia ko share ekai din ma 325 bata 250 bhayo, tara share hune ko paisa harayeko chhaina. Kaha gayo ta?
-- B: NIC Asia ko 100 kitta chha? Poush 17 dekhi 50 kitta thap, kitta ko 100 rupaiya mai.
-- C: NIC Asia ko right share nabhare, 100 kitta ma 7,500 rupaiya ko ghata hunchha.
-Body FACE lines (in order; 1 s silence before and after each):
-- L7: Tara 5,000 tirera 50 kitta bharnu bhayo bhane, 150 kitta ko 37,500 hunchha, arthat ghata hudaina.
-- L8: Nabharnu bhaye chai, tyo 7,500 farkidaina, ani nabhareko share lilami ma jancha.
-- L11: NIC Asia ko shareholder aama-buwa ya sathi lai yo pathaunuhos. Ani comment ma bhannuhos, tapai right share bharnuhunchha?
+- Line 2. IPO bharda bank le share ko lagi paisa rokera rakhchha. Napareko paisa bank le fukuwa garchha, tara result ra fukuwa ko status chhuttai hunchha.
+- Line 3. Tesaile Meroshare ko My ASBA ma Application Report kholnuhos. Tyo company ko Check Application Report ma Status ra Remark dubai hernuhos.
+- Line 5. Tara ajhai Amount Blocked dekhiyo bhane, bank lai application ko detail diyera sodhnuhos.
 
-**2026-12-001 · Demat number kasari herne? Ani 16 ank le ke bhanchha (How-to)**  (posts Tue 5 Jan 2027 7pm)
+[Full script and visual beats](../jobs/2026-12-006/input/script.md)
 
-Hooks (3 takes each; A first):
-- A (recommended): IPO result herna hos ya broker ma khata kholna, sabai thau demat number chahinchha. Tara tyo 16 ank tapai kai phone ma chha.
-- B: Demat number, CRN ra client code eutai haina. Galat number halda form nai atkinchha.
-- C: Tapai ko 16 ank ko demat number le tapai ko khata kun DP ma chha, aafai bhanchha.
-Body FACE lines (in order; 1 s silence before and after each):
-- L6: Ani demat number ko euta majja ko kura, yasle tapai ko khata kun DP ma chha, aafai bhanchha.
-- L9: Share suru garna lageka sathi ya ghar ka lai yo pathaunuhos. Ani comment ma bhannuhos, tapai ko demat bank ko DP ma chha ki broker ma?
+### 004 · Swasthya bima ma NID card aayena? · Tue 22 Dec
 
-**2026-12-009 · Utai dirham, ghar ma 4,040 kam: kina? (Price day)**  (posts Fri 8 Jan 2027 7pm)
+114 words with hook A. Allow about 59–64 seconds finished.
 
-Hooks (3 takes each; A first):
-- A (recommended): Dubai bata utai 2,000 dirham pathaunu bhayo, tara October bhanda December ma ghar ma 4,040 rupaiya kam pugyo. Kina?
-- B: Qatar ma talab utai, pathayeko utai, tara ghar ma pugne rupaiya kam. Tapai ko galti haina.
-- C: Dollar 154 bata 147 ma jharyo. Bidesh ma kamaune lai yo kina naramro khabar ho?
-Body FACE lines (in order; 1 s silence before and after each):
-- L7: Tara yo tapai ko galti haina, na Nepal ko kunai naya niyam; yo India ko rupaiya baliyo bhayeko asar ho.
-- L8: Ghar ma aama-buwa lai pani yo bujhaunuhos: talab utai, pathayeko utai, rate matra pharkiyo.
-- L11: Bidesh ma kaam garne aafno manchhe lai yo pathaunuhos. Ani comment ma bhannuhos, tapai kun desh bata paisa pathaunuhunchha?
+#### Face takes
 
-**2026-12-005 · Sun ko anuman milyo? Weekly scoreboard (Price day, recurring)**  (posts Tue 12 Jan 2027 7am (first), then every other week)
+- Hook A. Swasthya bima chha, tara parichayapatra ko card aayena?
+- Hook B. Swasthya bima ma Poush 1 dekhi naya sarta lagu hunxa.
+- Hook C. Aama-buwa ko swasthya bima chha? Aspatal janu aghi parichayapatra ko number tayar garnuhos.
+- Line 4. Tara SMS le number matra dekhauchha. Board ko suchana anusar parichayapatra ko digital card wa photocopy pani dekhauna milchha.
+- Line 6. Yo aama-buwa ko bima herne sathi lai pathaunuhos. Tapai ko card aayo ki number matra chha?
 
-Hooks (3 takes each; A first):
-- A (recommended): Sun ko bhau maile pahilai anuman garchhu, ani galat bhaye pani yahi dekhauchhu. Yo patak kati farak paryo?
-- B: Maile bhaneko Rs [X], FENEGOSIDA ko bhau aayo Rs [Y]. Kati milyo?
-- C: Sun ko bhau aunu aghi nai anuman, ani pachhi hisab. Yo FinShark ko scoreboard ho.
-Body FACE lines (in order; 1 s silence before and after each):
-- L5: Tara bhau kina [badhyo/ghatyo] bhanda, bidesh ma sun [A] percent [badhyo/ghatyo], dollar [B] percent [badhyo/ghatyo], tesaile Nepal ma [C] percent.  [ ] evening before posting
-- L9: Sun kinne yojana bhayeka aama-buwa ya sathi lai yo pathaunuhos. Ani comment ma tapai ko anuman lekhnuhos, arko patak milaunla.
+#### Voiceover
 
-## Sunday 20 Dec: VOICE (audio only, one mic position)
-Order = posting order. Read each block straight through; re-take a sentence by repeating the whole sentence (the engine keeps the later full take).
-[ ] lines are recorded later: 005's the evening before posting (Mon 11 Jan). 008 has no VOICE lines.
+- Line 2. Poush 1 dekhi sarkari swasthya bima ko sewa lina 16 barsa pugeka lai rashtriya parichayapatra number chahinchha. Number bima ko system ma chadheko chhaina bhane, card kurdai basnu aghi number khojnuhos.
+- Line 3. Number khojna aavedan number chha bhane, N lekhera euta space dinuhos, aavedan number halnuhos, ani 30001 ma SMS pathaunuhos.
+- Line 5. Tesaile aafno bima card sangai parichayapatra ko proof boknuhos. Kun proof chalchha bhanne bujhna Bima Board ko 1161 ma phone garnuhos.
 
-**2026-12-004 · Parichayapatra ko card aayena? Swasthya bima ma ke garne (How-to)**  (posts Tue 22 Dec 2026 7pm; 121 words)
+Recheck the HIB circular and accepted proof before filming and posting.
 
-- L2: Yo Nepal sarkar ko swasthya bima ho, jasma aama-buwa dekhi baal-baccha samma, 5 jana ko pariwar aauna sakchha, tara dherai lai thaha nai chhaina.
-- L3: Naya sarta chai, aba ilaj garauna ra renew garna, ghar ka 16 barsa mathi ka sabai ko rashtriya parichayapatra chahinchha.
-- L4: Samasya yo ho, 90 percent ko parichayapatra baniskeko chha, tara dherai ko card ajhai aayeko chhaina.
-- L5: Tara Chinta nagarnuhos, card nai chahidaina, photocopy ya mobile ko digital copy pani hunchha.
-- L6: Digital copy chai, Citizen Portal ma naam, janma miti ra nagarikta jari miti halera download garna sakinchha.
-- L9: Tesaile aspatal jada, aafno ra aama-buwa ko bima card sangai parichayapatra ko copy lanuhos, ek patak system ma chadhepachhi pugchha.
-- L10: Kei bujhena bhane, bima board ko 1161 ma phone garnuhos.
+[Full script and visual beats](../jobs/2026-12-004/input/script.md)
 
-**2026-12-006 · IPO kina pardaina? Lottery ko hisab (How-to, posted on Him Parbat result day)**  (posts result day 7pm (fallback Thu 24 Dec 7pm); 115 words)
+### 008 · Online thagi bhayo bhane 1247 · Mon 28 Dec
 
-- L2: IPO bhaneko company le pahilo patak janata lai share bechne ho, Meroshare bata 10 kitta dekhi bharna sakinchha.
-- L3: Samasya yo ho, share bhanda form dherai parchha: Him Parbat ma 34 lakh kitta thiyo, bharne 6 guna bhanda badhi.
-- L4: Tesaile badhima 3 lakh 46 hajar jana lai matra 10 kitta pugchha, baki ko hat khali.
-- L5: Ani ko lai parne bhanne chai lottery le chhanchha: form ko list banchha, ani harek kehi jana pachhi ek jana lai parchha.
-- L8: Result herna, iporesult.cdsc.com.np ma company chhannuhos, ani 16 ank ko BOID halnuhos.
-- L9: Meroshare ma chai, My ASBA ko Application Report ma pani dekhinchha.
-- L10: Naparnu bhaye pani chinta nagarnuhos, block bhayeko paisa fukuwa hunchha; paryo bhane share demat ma aauchha.
+108 words with hook A. Allow about 56–61 seconds finished.
 
-**2026-12-007 · NIC Asia 325 bata 250: paisa kaha gayo? (Alert)**  (posts Fri 1 Jan 2027 (Poush 17, opening day) 7am; 114 words)
+#### Face takes
 
-- L2: Tyo paisa right share ma chha: purano shareholder lai matra, kitta ko 100 rupaiya ma dine thap share.
-- L3: NIC Asia ko chai 2 kitta ma 1, arthat 100 kitta hune lai 50 kitta, Mangsir 10 samma share rakhne sabai lai.
-- L4: Bhau kina ghatyo bhanda, company ko mulya dherai kitta ma bandiyo, tesaile NEPSE le bhau milayo.
-- L5: Hisab yasto chha: 325 ka 2 kitta ra 100 ko 1 kitta, jamma 750, tin kitta le bhag garda 250.
-- L6: Aba 100 kitta hune ko 32,500 ko share 25,000 ko dekhinchha.
-- L9: Bharna chai, Poush 17 dekhi Magh 7 samma Meroshare ko My ASBA bata apply garnuhos.
-- L10: Apply garnu aghi khata ma paisa rakhnuhos: 50 kitta ko 5,000 rupaiya.
+- Hook A. Online thagi bhayo? Turuntai 1247 ma phone garnuhos.
+- Hook B. Bank bata paisa tapai le napathai katyo? 1247 ma report garnuhos.
+- Hook C. Digital wallet ma thagi bhayo? 1247 ra aafno wallet company lai turuntai khabar garnuhos.
+- Line 2. Yo Prahari ko Cyber Bureau ma 24 ghanta chalne online thagi report garne number ho.
+- Line 3. Report gardai aafno bank wa wallet company lai pani turuntai khabar garnuhos, taki uniharule tapai ko khata surakshit banauna sakun.
+- Line 4. Khabar dida transaction ID, kati paisa gayo ra kati baje gayo bhanne tayar rakhnuhos. Message ra receipt ko screenshot pani rakhnu ramro hunchha.
+- Line 5. Ani bank ko naam liyera kasaile phone garyo bhane, OTP, PIN wa screen share nadinuhos. Aafai bank ko official number ma phone garnuhos.
+- Line 6. Yo ghar ma mobile banking chalaune aama-buwa lai pathaunuhos. Tapai lai bank ko official number kaha bhetinchha, thaha chha?
 
-**2026-12-001 · Demat number kasari herne? Ani 16 ank le ke bhanchha (How-to)**  (posts Tue 5 Jan 2027 7pm; 117 words)
+[Full script and visual beats](../jobs/2026-12-008/input/script.md)
 
-- L2: Demat bhaneko share rakhne khata ho, bank khata jastai, ani yasko 16 ank ko number lai BOID pani bhanchhan.
-- L3: Phone ma herna, Meroshare ma login garera My Details ma januhos, tyaha BOID lekheko number nai demat number ho.
-- L4: Tara dherai lai demat number, CRN ra client code eutai jasto lagchha, ani form ma arkai number halinchha.
-- L5: CRN chai IPO bharna bank le dine number ho, ani client code chai share kinbech garna broker le dine.
-- L7: Pahila ko 8 ank DP ko code ho, jun 130 bata suru hunchha, ani antim 8 ank tapai ko aafnai client ID.
-- L8: Tesaile BOID dina darr chhaina, tyo number le matra share sardaina. Tara Meroshare ko password, PIN ra OTP kasailai nadinuhos.
+### 007 · NIC Asia 325 bata 250 kina? · Fri 1 Jan
 
-**2026-12-009 · Utai dirham, ghar ma 4,040 kam: kina? (Price day)**  (posts Fri 8 Jan 2027 7pm; 111 words)
+133 words with hook A. Allow about 66–71 seconds finished.
 
-- L2: Yasko jara hamro rupaiya ma chha: Nepali rupaiya Indian rupaiya sanga bandhieko chha, 100 Indian barabar 160 Nepali.
-- L3: Ani dirham, Qatar ko riyal ra Saudi ko riyal chai dollar sanga bandhieko chha.
-- L4: Tesaile India ko rupaiya dollar sanga baliyo bhaye, hamro rupaiya pani baliyo hunchha, ani dirham sasto.
-- L5: October dekhi tyahi bhayo: Rastra Bank ko rate ma dollar 154 bata 147 ma jharyo, jhandai 5 percent.
-- L6: Tyasaile 2,000 dirham ko 84,120 rupaiya aba 80,080 matra, ani 2,000 Qatari riyal ma pani jhandai 4,180 kam.
-- L9: Ani pathaunu aghi, remit company ko rate ra fee Rastra Bank ko tyo din ko rate sanga milaunuhos.
-- L10: Rate kahile pharkinchha bhanne chai, kasaile pakka bhanna sakdaina.
+#### Face takes
 
-**2026-12-005 · Sun ko anuman milyo? Weekly scoreboard (Price day, recurring)**  (posts Tue 12 Jan 2027 7am (first), then every other week; 97 words)
+- Hook A. NIC Asia ko 325 bata 250 kina bhayo?
+- Hook B. NIC Asia ko 100 kitta thiyo? Right share ma tapai ko bhag 50 kitta huna sakchha.
+- Hook C. NIC Asia ko right share 100 ma chha. Purano share ko bhau chai kina milayo?
+- Line 4. Tara bajar ma share ko bhau pachi badhna wa ghatna sakchha. Right share afai thapidaina, yogya shareholder le form bharera paisa tirnu parchha.
+- Line 6. Yo NIC Asia ko share bhayeko sathi lai pathaunuhos. Tapai lai book close ki right share ko hisab bujhna garo lagyo?
 
-- L2: Har dui hapta, purano video ko formula le ek tola ko anuman garchhu: bidesh ko bhau, dollar rate ra kharcha.
-- L3: Yo patak mero anuman thiyo Rs [X], FENEGOSIDA ko asli bhau aayo Rs [Y], arthat [Z] percent farak.  [ ] evening before posting
-- L4: Ahile samma [N] patak ma ausat farak [AVG] percent chha.  [ ] evening before posting
-- L6: Ani dherai lai thaha nabhayeko kura, October dekhi December 17 samma dollar 154 bata 147 jharda, bidesh ko bhau usai rahe pani ek tola 12 hajar bhanda badhi sasto hunthyo.
-- L7: Aba arko anuman: ek tola Rs [ANUMAN].  [ ] evening before posting
-- L8: Yo anuman matra ho, chad-parba ma farak 3 percent samma pugeko chha.
+#### Voiceover
 
-## Outro
-The 2.2 s face sign-off clip already exists (`assets/outro/`). Nothing to record.
+- Line 2. Mangsir 11 ma NEPSE le NIC Asia ko 50 percent right share ko lagi reference bhau 250 rakhyo. Reference bhau bhaneko hisabko suru bhau ho.
+- Line 3. Hisab ma 325 ka duita purana kitta ra 100 ko euta naya kitta jodda 750 hunchha. Tin kitta le bhag garda 250 aauchha.
+- Line 5. Yasma Mangsir 10 samma share rakheko bhaye, 100 kitta ko bhag 50 kitta ho. Kitta ko 100 le 5,000 parchha. Poush 17 dekhi Magh 7 ko notice Meroshare ko My ASBA ma hernuhos.
+
+Confirm the rights offer and live opening before using the dated alternate hook. Show the B.S. window as printed.
+
+[Full script and visual beats](../jobs/2026-12-007/input/script.md)
+
+### 011 · Kantipur Pharma IPO ma Rs 100 le ke bhanchha? · Mon 4 Jan
+
+123 words with hook A. Allow about 62–67 seconds finished.
+
+#### Face takes
+
+- Hook A. Kantipur Pharma ko IPO ma kitta ko 100. Yo kun bhau ho?
+- Hook B. Kantipur Pharma ko IPO khulyo. Prospectus ma 100 rupaiya sangai arko kura hernuhos.
+- Hook C. Kantipur Pharma ko 7 lakh 29 hajar kitta public lai. Prospectus ma price ra rating chhuttai chhan.
+- Line 3. Tara share list bhayepachhi bajar ko bhau alag huna sakchha. Yehi prospectus ma CARE-NP BB Plus bhanne rating pani chha.
+- Line 6. Yo Kantipur Pharma ko IPO herirako sathi lai pathaunuhos. Tapai prospectus ma price, rating ki company le ke garchha bhanne pahila hernuhunchha?
+
+#### Voiceover
+
+- Line 2. Yo Kantipur Pharmaceuticals Lab le janata lai bechna nikale ko share ko issue price ho. Prospectus ma sarbasadharan ko lagi 7 lakh 29 hajar kitta chha.
+- Line 4. Yo rating le company lai samayama tirnu parne paisa tirna nasakne madhyam khatara chha bhanera dekhauchha. Share ko bhau kati hunchha bhanera yasle bhandaina.
+- Line 5. Tesaile company ko naam, issue price ra closing date Meroshare ma notice sanga milaunuhos. Rating chai prospectus mai hernuhos.
+
+Before recording the open-now hook or posting, confirm the public tranche is live and verify its closing date.
+
+[Full script and visual beats](../jobs/2026-12-011/input/script.md)
+
+### 001 · Demat number kasari herne? · Thu 7 Jan
+
+96 words with hook A. Allow about 51–56 seconds finished.
+
+#### Face takes
+
+- Hook A. Demat number chahiyo? Meroshare mai chha.
+- Hook B. IPO result le BOID magyo? Tyo tapai ko demat number ho.
+- Hook C. Demat ko 16 ank kata herne? Phone bata Meroshare kholnuhos.
+- Line 4. Tara My ASBA ko form le CRN mageko chha bhane, tyo bank le dine arkai number ho. Form ma jasko naam lekheko chha, tyahi number halnuhos.
+- Line 5. Yo IPO result herna demat number khojdai gareko sathi lai pathaunuhos. Tapai lai BOID ra CRN madhye kun le aljhayeko chha?
+
+#### Voiceover
+
+- Line 2. Phone ko browser ma Meroshare login garnuhos. My Details ma dekheko 16 ank ko Customer ID nai tapai ko BOID, arthat demat number ho.
+- Line 3. Yo tapai ko share rakhine khata ko number ho. IPO result site le BOID magda yahi 16 ank halnuhos.
+
+[Full script and visual beats](../jobs/2026-12-001/input/script.md)
+
+### 009 · Utai dirham, rate le Rs 4,040 farak · Tue 12 Jan
+
+120 words with hook A. Allow about 61–66 seconds finished.
+
+#### Face takes
+
+- Hook A. Utai dui hajar dirham. Rate ko hisab ma ghar ko rupaiya 4,040 le farak.
+- Hook B. UAE bata ustai dirham pathauda ghar ma rupaiya kina farak parchha?
+- Hook C. Remittance ko rate ramro dekhiyo? Ghar ma pugne rupaiya chai hernuhos.
+- Line 4. Tara yo rate chart ko hisab ho. Tapai ko ghar ma pugne paisa chai remittance company ko rate ra fee le tay garchha.
+- Line 6. Yo UAE bata ghar paisa pathaune sathi lai pathaunuhos. Tapai pahila exchange rate hernuhunchha ki ghar ma pugne rakam?
+
+#### Voiceover
+
+- Line 2. Yo hisab 12 October ra 17 December ko buying rate bata ho. Dui hajar dirham ko hisab 84,120 bata 80,080 ma aayo.
+- Line 3. Kina bhanda UAE ko dirham dollar sanga bandhiyeko chha. Tyo dui miti bich ek dollar ko lagi chahine Nepali rupaiya ghatyo, ani dirham ko rate pani ghatyo.
+- Line 5. Tesaile eutai dirham rakhera, fee samet hernuhos, ani ghar ma jamma hune rupaiya compare garnuhos.
+
+[Full script and visual beats](../jobs/2026-12-009/input/script.md)
+
+### 010 · CRN kata bata line? · Fri 15 Jan
+
+102 words with hook A. Allow about 54–59 seconds finished.
+
+#### Face takes
+
+- Hook A. IPO form le CRN magyo? Yo bank bata painchha.
+- Hook B. Meroshare chha, tara CRN chhaina? Aafno IPO bank ma sodhnuhos.
+- Hook C. IPO bharda bank chhannu bhayo? Tyahi bank le diyeko CRN halnuhos.
+- Line 4. Ani Meroshare ko My ASBA ma jun bank chhannuhunchha, tyahi bank le diyeko CRN halnuhos. Demat number ko thau ra CRN ko thau chhuttai hunchha.
+- Line 5. Yo pahilo patak IPO bhardai gareko sathi lai pathaunuhos. Tapai ko bank ma CRN online bhetnu bhayo ki branch janu paryo?
+
+#### Voiceover
+
+- Line 2. CRN bhaneko IPO ko form lai tapai ko bank khata sanga jodne C-ASBA number ho. Kun khata bata paisa rokne bhanne yahi bata milauchhan.
+- Line 3. Tyo number aafno C-ASBA chalne bank ko official app wa website ma khojnuhos. Bhetiena bhane bank lai phone garnuhos wa branch ma sodhnuhos.
+
+[Full script and visual beats](../jobs/2026-12-010/input/script.md)
+
+## Gold scoreboard
+
+Hold recording until a timestamped public estimate has a matched FENEGOSIDA result. [Template and conditions](../jobs/2026-12-005/input/script.md).

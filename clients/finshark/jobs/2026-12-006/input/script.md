@@ -2,62 +2,56 @@
 id: 2026-12-006-script
 clientId: finshark
 jobId: 2026-12-006
-title: IPO kina pardaina? Lottery ko hisab
+title: IPO parena, tara paisa block chha?
 status: draft
-version: 2
+version: 3
 createdAt: 2026-12-17
 sources: research.md
 ---
-# IPO kina pardaina? Lottery ko hisab (How-to, posted on Him Parbat result day)
+# IPO parena, tara paisa block chha?
 
-Format: How-to on an event · Trigger: Him Parbat Hydropower general-public IPO (34,64,500 units, closed 9 Dec, over 6.78× by the last morning; result date not announced as of 17 Dec) + searched question "ipo result kasari herne" · Hook: FACE · First-frame label: **1,000 KITTA = 10 KITTA KO MAUKA** (result day: add the sticker "HIM PARBAT RESULT AAYO") · Length: 185 words ≈ 76 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: result day 7pm (fallback Thu 24 Dec 7pm) · Face mode: FACE hook / turn / ending · Caption search phrase: ipo result kasari herne · Checklist: all facts confirmed 17 Dec; nothing to fill on result day (the script is evergreen; only the sticker changes)
+How-to on a result · Him Parbat public allotment, 18 Dec · Source review 19 Dec 2026 · Hook A · First frame **IPO PAISA BLOCK?** · 102 words, ~42 s spoken and ~54–59 s finished including the 2.2 s sign-off · Sun 20 Dec 2026 · 7 pm NPT · Face hook, turn and ending with voiceover between · Experiment Show the Blocked → Released status change at the first payoff · Search phrase **IPO parena paisa kahile unblock huncha**
 
-**v2 (17 Dec, to the 004 standard):** the made-up "Bikash" is replaced by the real thing every applicant lives with (apply every time, rarely get it); premise after the hook; the turn is the fact most people don't know (more units ≠ more chance, and a second demat account cancels both); no [N] placeholders; "-nuhos" voice.
+Use the dated Him Parbat example through 22 December. If the first slot slips, use the evergreen alternate hook B and remove the date card from the cover. Recheck the current status labels before export.
 
 ## Hooks
 
-| | Spoken (FACE) | First-frame text | Levers |
+| Take | Spoken | First frame | Levers |
 |---|---|---|---|
-| **A (recommended)** | Har IPO bharnuhunchha, tara pardaina? 1,000 kitta bhare pani, 10 kitta jati nai mauka hunchha. | **1,000 KITTA = 10 KITTA KO MAUKA** | The viewer's own situation + pattern break (most think more units = better odds) → "kina?" |
-| B | IPO ma 10 kitta pani parena? Tyo tapai ko galti haina, euta hisab ho. | **10 KITTA PANI PARENA?** | Viewer's loss + reassurance + curiosity (which maths?) |
-| C | Him Parbat ko IPO ma 34 lakh kitta thiyo, tara badhima 3 lakh 46 hajar jana lai matra pugchha. | **3,46,450 JANA MATRA** | Named event + specific number (result day only) |
+| A | Him Parbat ko IPO parena, tara paisa ajhai block chha? | IPO PAISA BLOCK? | Named result + cash still unavailable |
+| B | IPO parena, tara bank ma paisa ajhai block chha? | IPO PAISA BLOCK? | Searched question + unresolved status |
+| C | Result ma Not Allotted dekhiyo, tara bank ko balance kina khulena? | NOT ALLOTTED? | Recognisable status + practical question |
 
-Hooks rejected (v1, 17 Dec): "Him Parbat ko IPO result aayo. Dherai lai pardaina, ani tyo kismat haina, hisab ho." and "…Kasari, hernus." (banned filler ending; the first assumes the viewer follows the IPO).
+## Script
 
-## Script (FACE = on camera · VOICE = audio only)
-
-| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | Har IPO bharnuhunchha, tara pardaina? 1,000 kitta bhare pani, 10 kitta jati nai mauka hunchha. | 1,000 KITTA = 10 KITTA KO MAUKA | Face; two generic share-stack orbs (a tall "1,000", a small "10") bounce in on the numbers and land on the same "=" bar → |
-| 2 | Premise | VOICE | **IPO bhaneko** company le pahilo patak janata lai share bechne ho, Meroshare bata 10 kitta dekhi bharna sakinchha. | IPO = pahilo patak janata lai share · min 10 kitta | → the two orbs become share blocks dropping into an illustrated company building's door (AppFlowKit style, no logos) |
-| 3 | Problem | VOICE | **Samasya yo ho**, share bhanda form dherai parchha: Him Parbat ma 34 lakh kitta thiyo, bharne 6 guna bhanda badhi. | 34,64,500 kitta · bharne: 6.78× + | The building's share pile vs a 7× taller pile of forms (ShareGrid) |
-| 4 | Problem | VOICE | **Tesaile** badhima 3 lakh 46 hajar jana lai matra 10 kitta pugchha, baki ko hat khali. | 34,64,500 ÷ 10 = 3,46,450 jana | The share pile splits into 10-unit blocks; PeopleGrid: a small lit group, the rest grey |
-| 5 | Why | VOICE | **Ani ko lai parne bhanne chai** lottery le chhanchha: form ko list banchha, ani harek kehi jana pachhi ek jana lai parchha. | list → number tanne → har [skip] jana ma 1 | Match cut: the grey PeopleGrid becomes a numbered list; a 0–9 ball drops, a highlight hops every Nth row |
-| 6 | Turn | FACE | **Yo list ma tapai ek jana nai hunuhunchha**, jati kitta bhare pani. Dherai kitta le paisa matra dherai block hunchha. | 1 jana = 1 thau | Cut to face on "Yo list" (the hopping highlight lands the cut) |
-| 7 | Turn | FACE | **Tara euta galti le** mauka nai jancha: eutai manchhe le duita demat bata bharyo bhane, duitai radda hunchha. | 2 demat = DUITAI RADDA | Face; cut-in: two form cards with the same face, both stamped ✕ |
-| 8 | Do | VOICE | **Result herna**, iporesult.cdsc.com.np ma company chhannuhos, ani 16 ank ko BOID halnuhos. | iporesult.cdsc.com.np · BOID (16 ank) | Back to graphics: AppFlowKit BrowserResultCheck: dropdown → BOID typing (dummy) → banner |
-| 9 | Do | VOICE | **Meroshare ma chai**, My ASBA ko Application Report ma pani dekhinchha. | My ASBA → Application Report · Alloted / Not Alloted · Unverified bhaye bank lai bhannuhos | AppFlowKit PhoneAppFlow: Menu → Report; status chip pulses |
-| 10 | Relief | VOICE | **Naparnu bhaye pani chinta nagarnuhos**, block bhayeko paisa fukuwa hunchha; paryo bhane share demat ma aauchha. | Not Alloted → paisa fukuwa · Alloted → share demat ma | The chip splits: a lock opens on a coin stack / blocks hop into a demat box |
-| 11 | Ending | FACE | IPO bharne ghar ka sabai lai yo pathaunuhos. **Ani** comment ma bhannuhos, ahile samma kati IPO paryo? | Kati IPO paryo? | Face (the demat box shrinks into the corner) → 2.2 s sign-off |
+| 1 | Hook | FACE | Him Parbat ko IPO parena, tara paisa ajhai block chha? | IPO PAISA BLOCK? | Face from frame one. A rupee icon locks as the word block lands. |
+| 2 | Answer | VOICE | **IPO bharda** bank le share ko lagi paisa rokera rakhchha. Napareko paisa bank le fukuwa garchha, tara result ra fukuwa ko status chhuttai hunchha. | Result ≠ release | Dated 18 Dec Him Parbat result headline slides into two labelled tiles. |
+| 3 | Walk-through | VOICE | **Tesaile** Meroshare ko My ASBA ma Application Report kholnuhos. Tyo company ko Check Application Report ma Status ra Remark dubai hernuhos. | Application Report | Zoom a masked CDSC example from menu to status. |
+| 4 | Turn | FACE | **Not Allotted** le share parena bhanchha. Remark ma Amount Released dekhiyepachhi chai rokeko paisa fukuwa bhayo bhanne bujhnuhos. | Amount Released | Cut to face. The lock icon opens only on Released. |
+| 5 | Action | VOICE | **Tara** ajhai Amount Blocked dekhiyo bhane, bank lai application ko detail diyera sodhnuhos. | Amount Blocked | Move from status highlight to an official bank-contact icon. |
+| 6 | Ending | FACE | **Yo** IPO naparera paisa kurdai gareko sathi lai pathaunuhos. Tapai ko report ma kun status dekhiyo? | Kun status? | Face question into recorded sign-off. |
 
-## Flow (one story, phase by phase)
-1. **Hook**: "tara pardaina?" + "1,000 kitta = 10 kitta ko mauka" → **Premise** says what an IPO is and that the minimum is 10 units (so the hook's numbers make sense to a stranger).
-2. Premise → **Problem** ("samasya yo ho"): far more forms than shares (Him Parbat's real numbers) → "tesaile" only 3,46,450 people at most.
-3. Problem ends on "baki sabai ko hat khali" → **Why** ("ani ko lai parne bhanne chai"): how the lottery actually picks.
-4. Why ends on the list → **Turn** ("yo list ma tapai ek jana nai"): units don't add chances; a second demat cancels both.
-5. Turn → **Do** ("result herna"): the two places to check → **Relief** ("chinta nagarnuhos"): where the money goes either way → **Ending**.
+## Flow
+
+A dated result opens on a cash problem. The report quickly shows why allotment and release can happen separately, then tells the viewer who to ask.
 
 ## Learn check
-1. When an IPO gets more forms than shares, each winner gets 10 units by lottery over the list of valid applicants, so applying for 1,000 units gives the same chance as 10 (it only blocks more money).
-2. Applying for the same IPO from two demat accounts gets every application cancelled.
-3. Check the result on iporesult.cdsc.com.np (company + BOID) or Meroshare → My ASBA → Application Report; Not Alloted means the blocked money is released, Alloted means it's debited and the shares go to demat.
+
+- Find Check Application Report in MeroShare.
+- Read Not Allotted, Amount Blocked and Amount Released as distinct signals.
 
 ## Retention map
-- 0–3 s: "tara pardaina?" (the viewer's own experience) + "1,000 = 10" (pattern break) → paid off at line 6 (≈ 40 s); the "why" builds through lines 3–5.
-- Turn ≈ 40 s: face returns for the two things people don't know.
-- Visual change every 2–3 s; each phase change is a match cut (orbs → blocks → list → highlight) or a hard cut on the bridge word.
+
+- 0–3 s: show the result-and-locked-cash problem.
+- Within ~14 s: give the release distinction and start the screen route.
+- Around 25–35 s: animate the unlock with the exact status label.
 
 ## Caption
-Har IPO bharnuhunchha tara pardaina? 🎟️ Form dherai parda lottery le 10-10 kitta dinchha, 1,000 kitta bharda pani mauka utai. Duita demat bata bharnu bhayo bhane duitai radda. Result: iporesult.cdsc.com.np ma BOID, ya Meroshare → My ASBA → Application Report. Ahile samma kati IPO paryo? 👇 Educational only, not investment advice.
-#IPOResult #HimParbatIPO #Meroshare #ShareMarketNepal #FinShark
-Instagram cover: "1,000 kitta = 10 kitta ko mauka"
+
+Him Parbat ko public IPO result 18 December ma aayo. IPO parena tara paisa block chha? My ASBA ko Application Report ma Status ra Remark dubai hernuhos. Tapai ko report ma kun status dekhiyo? Educational only, not investment advice.
+
+#IPOResult #MeroShare #NepalIPO #FinShark
+
+Instagram cover **IPO parena, paisa block?**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.

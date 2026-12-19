@@ -1,13 +1,53 @@
-# FinShark: why views dropped, and the 19–20 Dec shoot
+# FinShark relaunch calendar
 
-Written 17 Dec 2026 (Poush 2, 2083). Data read today, read-only, in Sahil's Chrome: TikTok Studio, with
-per-video analytics for 45 of 97 posts, the full post list and the account overview, plus the Instagram
-@realfinshark grid. The 12 Dec brief (`~/reels/finshark_brief/`) and the 13 Dec competitor study were read
-for context; where today's data contradicts them, it says so below.
+Updated 19 December 2026 · All times are Nepal time. This calendar takes precedence over the 17 December planning notes below.
 
-**Labels:** **[Data]** = read from analytics today. **[Hypothesis]** = my judgement, not proven on this channel.
+## What the channel data supports
+
+The 17 December audit recorded a recent TikTok median of **379 views**, versus **65K** for the 2024 MeroShare/IPO how-tos and **41.5K** for the 2025–26 named IPO/FPO alerts. Those groups come from different eras. They support bringing back searched procedures and specific, timely money stories as the first relaunch test. The latest right-share reel logged 168 views, one save, zero follows and 90.8% For You traffic. Its 6.4 s average watch from the earlier audit and the channel's older breakout posts make For You share and the 0:02 drop insufficient by themselves to explain the slump. Gold price content had the strongest recent median of the tested topic buckets (1,042 views across three posts). See [the baseline](#the-numbers-in-one-table-data) and [the recorded result](../stats.jsonl).
+
+Ship two videos weekly. Pair one searchable action with one named money event or a dated market example. In week one, the IPO and insurance reels both teach a searchable action while the underlying stories are still fresh. Keep an evergreen cut ready if a dated offer slips. Put the first action or answer before the backstory and show one source or screen path in the opening stretch. The eight active drafts target roughly 51–71 seconds at the established pace, including a short sign-off.
+
+## Calendar and release checks
+
+| Week | First upload | Second upload |
+|---|---|---|
+| Dec 20–26 · 7 pm | **Sun Dec 20** · [006 IPO result vs blocked money](../jobs/2026-12-006/input/script.md) | **Tue Dec 22** · [004 NID and health insurance](../jobs/2026-12-004/input/script.md) |
+| Dec 27–Jan 2 · 7 am | **Mon Dec 28** · [008 Online thagi / 1247](../jobs/2026-12-008/input/script.md) | **Fri Jan 1** · [007 NIC Asia right share](../jobs/2026-12-007/input/script.md), after checking the offer is open |
+| Jan 3–9 · 7 pm | **Mon Jan 4** · [011 Kantipur Pharma IPO](../jobs/2026-12-011/input/script.md), while the public issue is open | **Thu Jan 7** · [001 Demat number](../jobs/2026-12-001/input/script.md) |
+| Jan 10–16 · 7 am | **Tue Jan 12** · [009 Dirham remittance](../jobs/2026-12-009/input/script.md), a historical example | **Fri Jan 15** · [010 CRN](../jobs/2026-12-010/input/script.md) |
+
+- If 006 misses the fresh-result window, use its evergreen hook and keep the lesson on checking the release status. Prioritize 004 if only one cut is ready for the first date.
+- If either January offer slips, move Demat up into the first missed slot and move CRN into Demat's original slot if needed. Pull the dated AED example forward if the second offer slips too. Fill any resulting later gap with a verified current data reel or a fresh searched how-to. Keep each reel to one appearance.
+- Export separately for TikTok and Instagram, with an Instagram cover and no cross-platform watermark. Record the short sign-off in the [recording sheet](../research/2026-12-19-recording-sheet.md). The existing configured sign-off spans 0.15–8.40 seconds, so the batch calls for a fresh take.
+
+## Priority and fact check for every video
+
+| Priority | Video | Decision and key fact |
+|---|---|---|
+| 1 | [006 Him Parbat](../jobs/2026-12-006/research.md) | First upload. General-public result came out Dec 18. Replace the unannounced-result script with why **Not Allotted** and **Amount Released** are separate statuses. Drop the stale unit-demand snapshot and universal odds claims. |
+| 2 | [004 Health insurance](../jobs/2026-12-004/research.md) | Keep. HIB's rule starts Poush 1 for people 16 and over, with stated exceptions. Show how to find the number and confirm acceptable proof. Cut the backlog statistic, benefits detour and guaranteed-sounding treatment claim. |
+| 3 | [007 NIC Asia](../jobs/2026-12-007/research.md) | Keep the Jan 1 opening slot, subject to the live offer. Rs 325 → Rs 250 was an adjusted reference price. Keep the 2:1 equation and Rs 5,000 for 50 rights. Drop fixed-loss and no-loss language. |
+| 4 | [011 Kantipur Pharma](../jobs/2026-12-011/research.md) | New. The prospectus backs 729,000 general-public shares at Rs 100 and the CARE-NP BB+ issuer rating. Explain what the rate and rating mean while the offer is current. |
+| 5 | [001 Demat](../jobs/2026-12-001/research.md) | Strongest evergreen search bet. Show the 16-digit BOID in My Details immediately. Separate it from CRN and cut the DP-number trivia. |
+| 6 | [008 Online fraud](../jobs/2026-12-008/research.md) | Strong household-share test. NRB verifies 1247, 24-hour reporting and immediate bank or wallet notification. Show 1247 at frame one. Cut unsourced timing and implied recovery promises. |
+| 7 | [010 CRN](../jobs/2026-12-010/research.md) | New search follow-up. Demonstrate where to get a bank-issued CRN and how to match it to the bank chosen in My ASBA. |
+| 8 | [009 Dirham](../jobs/2026-12-009/research.md) | Keep as one diaspora test. The Rs 4,040 difference is a two-date, 2,000 AED benchmark calculation. Keep the dates and show how to compare actual payout and fees. |
+| Hold | [005 Gold scoreboard](../jobs/2026-12-005/research.md) | Bank the shorter format. The two logged test entries were private checks. Run an episode after documenting an estimate published in advance and its matched official rate. |
+| Archive | [002 Prabhu/Mandakini](../jobs/2026-12-002/research.md) | Published Dec 16. Rights ratios check out. Approval, book closure and opening are distinct. Revisit only when a live opening offers a useful single-company update. |
+| Monitor | [003 Insurance premium](../jobs/2026-12-003/research.md) | Studio shows delivered. The ordinance permits the SEBON-approved price under prevailing law. December 15 reporting describes a draft policy, so an approved individual offer remains the strongest next trigger. |
+
+## How to decide whether the relaunch is working
+
+After each post has 72 hours, log views, actual two-second hold where available, average watch, percent watched, shares, saves, follows and traffic sources by platform. Compare watched percentage on the new shorter cuts as well as seconds watched. Use shares and follows per 1,000 views to compare posts of different sizes. Keep the existing **over 1,000 TikTok views at 72 hours** as an early clear-beat threshold and **10% search traffic** as the existing signal to bank neighboring how-tos. A 0:02 drop plus average watch under 10 seconds calls for a hook review.
+
+Do the first four-post read on **Jan 4 after 7 am**, when the Jan 1 post has reached 72 hours. Compare medians by format and slot after all eight posts mature, then continue to the existing 12-post decision point. Slot and topic rotate together in this small sample, so treat the result as directional. Keep Instagram's native results alongside TikTok, using its own baseline. [FinShark benchmarks](../research/current-values.md) · [Weekly review rules](../skills/weekly-review.md)
 
 ---
+
+## 17 December planning notes
+
+The sections below preserve the original analytics and planning context. Use the calendar and job scripts above for production.
 
 ## 1. Diagnosis
 
@@ -463,41 +503,6 @@ call screen (use a contact saved as "Bank", no real number). Rs 100 notes.
 
 ---
 
-## 5. Posting Schedule (two reels a week: one event, one evergreen)
-
-The 7am/7pm test alternates weekly. December's 7am posts all underperformed, so the next week is a 7pm week.
-Every dated reel is re-checked on posting day, and a stale trigger is swapped, not posted.
-
-**Re-planned 17 Dec (Sahil: two uploads a week; strongest and most time-sensitive first).** Old order kept below for the record.
-
-| Week · slot | Post 1 | Post 2 |
-|---|---|---|
-| Sat 19 Dec (already scheduled) | 003 Insurance IPO premium, 7am | – |
-| **W1 20–26 Dec · 7pm** | **Tue 22 Dec**: 004 Swasthya bima, NID rule (live since 16 Dec; NID topics are the hottest in the niche) | **Him Parbat result day**, else **Thu 24 Dec**: 006 IPO result. If the result isn't out by 24 Dec, post 008 instead and move 006 to result day |
-| **W2 27 Dec – 2 Jan · 7am** | **Mon 28 Dec**: 008 Online thagi, 1247 | **Fri 1 Jan (Poush 17)**: 007 NIC Asia right share, opening day |
-| **W3 3–9 Jan · 7pm** | **Tue 5 Jan**: 001 Demat number (proven search topic, 371K) | **Fri 8 Jan**: 009 Dirham/riyal (re-pull NRB rates 7 Jan) |
-| **W4 10–16 Jan · 7am** | **Tue 12 Jan**: 005 Gold scoreboard #1 (then every other week) | next batch |
-
-Keep two edited reels in hand at all times, so a busy week never becomes another gap.
-Check after Fri 1 Jan (four posts): 2-second hold, average watch and For You share against December (watch ≈ 6–10 s, For You 57–88%). If they haven't moved, fix the hooks and first frames before changing topics.
-
-Old order (superseded):
-
-| Week | Event reel | Evergreen reel |
-|---|---|---|
-| Sat 19 Dec (already scheduled) | 003 Insurance IPO premium, 7am | – |
-| **W1 20–26 Dec · 7pm** | **Tue 22 Dec**: Reel 1 Gold anuman (numbers Mon night). Pin the actual price as a comment on Wed | **Him Parbat result day** (fallback Thu 24 Dec): Reel 2 IPO result, dated hook A |
-| **W2 27 Dec – 2 Jan · 7am** | **Fri 1 Jan (Poush 17)**: Reel 3 NIC Asia, dated hook "aaja dekhi khulyo" | **Mon 28 Dec**: Reel 4 Thagi pahilo 1 ghanta |
-| **W3 3–9 Jan · 7pm** | **Tue 5 Jan**: Reel 5 Dirham/riyal (re-pull NRB rates on 4 Jan, recompute every number) | **Fri 8 Jan**: 004 Swasthya bima, NID hook |
-| W4 bank | Gold scoreboard #2 | 001 Demat number |
-
-Instagram: post every reel natively the same day (own cover, no TikTok watermark). Instagram is the account
-prospects see.
-
-**Studio jobs:** reels 1–5 were created as jobs 2026-12-005 … 009 with these dates (see the end of this file).
-
----
-
 ## 6. Permanent changes for the content brief and the script agent
 
 1. **Make how-tos half the schedule again.** One searched procedure question every week (Meroshare, IPO, CRN,
@@ -522,4 +527,4 @@ prospects see.
 - Retention at 3 s and per-second curves aren't in Studio's text, so "3-second hold" couldn't be read.
   Instagram per-reel insights (shares, saves, watch time) weren't reachable on the web, so Instagram views only.
 - Competitor hooks are from titles and covers, not watched audio. Manish Adhikari and Janak Basnet still not found.
-- Him Parbat's result date isn't announced. Reel 2's slot moves with it.
+- On 17 December, Him Parbat's result was pending. The 19 December review confirmed the 18 December allotment.

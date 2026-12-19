@@ -40,3 +40,7 @@ auction of unsubscribed rights are standard NEPSE practice (no figures given).
 
 Needs client sign-off: none. **⚠ On posting day:** add the opening and closing dates from the issue manager's notice
 (dated hook + on screen), confirm Rs 100 a unit, and check that the market price is still well above Rs 100.
+
+## Relaunch review · 19 December 2026
+
+Published 16 December. Keep this reel in the archive. SEBON's FY 2083/84 table confirms Prabhu Insurance at 1:0.43238278 and Mandakini at 1:0.664. It lists distinct approval dates (2083/08/25 and 2083/08/28). Prabhu book closure was announced for Poush 7, with eligible holders through Poush 6. Mandakini book closure was announced for Poush 14. Book closure sets eligibility and is separate from opening. The old wording about a holder's money automatically vanishing should stay out of any future cut. Make a single-company opening update only after the offer and entitlement rules are confirmed. [SEBON approval table](https://sebon.gov.np/uploads/2026/12/17/V1xLUJPlg9KxsVDcluUvKtruoSsYwi6G1rlYS9hd.pdf) · [Prabhu book closure](https://www.eng.merolagani.com/NewsDetail.aspx?newsID=133513) · [Mandakini book closure](https://eng.merolagani.com/AnnouncementDetail.aspx?id=68996)

@@ -1,3 +1,15 @@
+# Sun ko anuman kati milyo? · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim or method | Finding | Source |
+|---|---|---|
+| First scored episode | The two maintained entries are explicitly formula checks that were not posted. The earlier November video is a performance reference, and the repo has no matching timestamp, target date and source quote for an episode. Find and document a public timestamp or start a prospective log first. | [FinShark scoreboard](../../research/current-values.md), [FENEGOSIDA](https://www.fenegosida.org/) |
+| Error | Signed error in rupees = estimate minus published actual. Absolute percent = abs(estimate − actual)/actual × 100. If exact, say “farak parena.” Carry estimate timestamp, target quote date, gold grade and unit in the log. Drop the average until comparable, public cases exist and include every qualifying case once an average is shown. | Calculation method |
+| Mechanism | Remove “gold + USD explains the entire Nepal move,” the fitted multiplier as a tax rate, and the unsupported use of private backtests as a public track record. A new prediction would require its own approved model inputs, timestamp and clearly stated historical error. | [FENEGOSIDA live rate and unit selector](https://www.fenegosida.org/) |
+
+## Earlier draft research and decisions
+
 # Research: Sun ko anuman milyo? Scoreboard (2026-12-005)
 
 **Question:** "Did FinShark's gold guess come true, and what moved the price?"

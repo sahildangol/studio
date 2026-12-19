@@ -8,6 +8,18 @@ version: 2
 createdAt: 2026-12-15
 sources: [peoplesreview 8 Dec 2026, ratopati, beemapost Dec 2026, hib.gov.np, khabarhub]
 ---
+# Swasthya bima ma NID card aayena? · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| Poush 1, 16+, requirement | Official HIB correspondence confirms commencement, applicability to enrolment, renewal and care and the exemptions. Show “90 barsa pugeka ra purna ashakta apangata” only as worded in the later circular. | [HIB correspondence hosted by DAO](https://daobaglung.moha.gov.np/assets/14/%E0%A4%9A.%E0%A4%A8%E0%A4%82._%E0%A4%B0%E0%A5%A4%E0%A5%AF%E0%A5%AE%E0%A5%A6_%E0%A4%AE%E0%A4%BF%E0%A4%A4%E0%A4%BF_%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9%E0%A5%A4%E0%A5%A6%E0%A5%AE%E0%A5%A4%E0%A5%A6%E0%A5%AE_%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A4%BF%E0%A4%AF_%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%9A%E0%A4%AF%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0_%E0%A4%A4%E0%A4%A5%E0%A4%BE_%E0%A4%AA%E0%A4%9E%E0%A5%8D_%E0%A4%9C%E0%A5%80%E0%A4%95%E0%A4%B0%E0%A4%A3_%E0%A4%B5%E0%A4%BF%E0%A4%AD%E0%A4%BE%E0%A4%97_%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A4%AF%E0%A4%83_%E0%A4%B8%E0%A4%B9%E0%A4%9C%E0%A5%80%E0%A4%95%E0%A4%B0%E0%A4%A3_%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A4%AE%E0%A4%BE%E0%A5%A4.pdf/file#page=3), [Later HIB circular cited and transcribed in v9 below](https://hib.gov.np/content/378/regarding-the-use-of-national-identity-cards/) |
+| 30001 and 1161 | SMS syntax verified against DONIDCR FAQ. HIB homepage lists 1161. | [DONIDCR FAQ](https://donidcr.gov.np/pages/abboyed-asked-questions--rational-identity-10/), [Health Insurance Board](https://hib.gov.np/) |
+| Photocopy/digital proof | Supported by the later circular transcribed in v9 and independent reporting. Neither the old portal steps nor a bare SMS number is presented as accepted proof. First/second visit, 90% adoption and benefit limits are left out of this single-action reel. If the current circular cannot be checked, shorten the proof line to the instruction to confirm with the desk. | [Ratopati](https://english.ratopati.com/story/91036/national-id-card-required-to-avail-health-insurance-services-from-today), [Gorkhapatra](https://gorkhapatraonline.com/index.php/news/232848) |
+
+## Earlier draft research and decisions
+
 # Research: Swasthya bima renew kasari garne?
 
 **Central question:** how do I renew government health insurance, and what happens if I don't? **Angle:** 19 lakh

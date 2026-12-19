@@ -1,3 +1,15 @@
+# NIC Asia 325 bata 250 kina? · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| 2:1 and Rs 100 | SEBON approved 74,587,835 shares and Rs 7,458,783,500. Their quotient is Rs 100. The original issuer notice is mirrored below. | [SEBON approval](https://sebon.gov.np/uploads/2026/11/04/ZkeJ8GWeXXOOhW3M7YtaFlFemvDolzZ5eXowZpHM.pdf), [Issuer notice mirror](https://nepsetrading.com/announcements/nic-asia-bank-rights-share-issue-notice) |
+| Mangsir 10 cutoff, Poush 17 through Magh 7 | Reproduced notice and coverage support the B.S. dates. English conversions disagree on the closing day, so only display the issuer's B.S. deadline. Ignore the 2063 machine transcription on the mirror and show the original notice image with 2083. | [Offer reporting](https://www.sharesansar.com/newsdetail/nic-asia-bank-publishes-right-share-offer-letter-issue-opens-from-poush-17-2026-12-17), [Book closure](https://www.sharesansar.com/index.php/newsdetail/reminder-last-trading-day-to-secure-nic-asia-bank-limiteds-right-share-2026-11-26) |
+| 325 → 250, Rs 5,000 application | (2×325 + 100)/3 = 250. For 100 eligible shares, 50×100 = 5,000. Removed fixed loss, no-loss copy, capital projection and auction claim. The adjustment is a benchmark and the market price can change. | [27 Nov adjustment coverage](https://nepsetrading.com/news/nepse-adjusts-share-prices-of-nic-asia-bank-and-global-ime-laghubitta-following), [325 trading close](https://sunsecurities.com/company/NICA/price-history) |
+
+## Earlier draft research and decisions
+
 # Research: NIC Asia right share (2026-12-007)
 
 **Question:** "I hold NIC Asia. What do I get, by when, and what do I lose if I ignore it?"

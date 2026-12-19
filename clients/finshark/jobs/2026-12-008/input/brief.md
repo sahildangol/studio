@@ -1,23 +1,8 @@
-# Brief: FinShark 008: Online thagi: pahilo 1 ghanta, 1247
+# Online thagi bhayo bhane 1247 · edit brief
 
-Episode facts only. Look, captions, sign-off and checklist: `clients/finshark/skills/edit-look.md` + `content-rules.md`.
-**Beats = the line table in `input/script.md`** (spoken line → on-screen text → visual). This brief doesn't repeat them.
+Mon 28 Dec 2026 · 7 am NPT. Give the number as the first usable answer. Pair it with an immediate call to the provider, show what to keep and end with one safe habit.
 
-## Story
-First hour matters → Hari dai's 'code bhannus' call → what an OTP is → banks never ask → money hops accounts → speed = chance → 1247 → block → have ID/time/amount → screenshots → caveat → send to parents
-
-## Source recording
-- FACE (Sat 19 Dec, on camera): lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 (whole reel)
-- Face clips between VOICE lines go in `work/voice.json` `"faces"` (reel.py supports it; the template still needs to show them. Fallback: the re-hook as VOICE).
-- Sign-off: 2.2 s face clip (`tail: signoff`).
-
-## Assets
-Full face plate with punch-ins (face-plate) · cut-ins: generic fake-call card (no bank name) · phone-dial 1247 · budget-kit CoinFlight · AppFlowKit WalletTxnCard · media-kit ScreenshotZoom (NRB notice)
-No screen recordings: app and web steps use AppFlowKit (original illustrated UI, "Simplified" chip, no real logos). Proof shown once as a real screenshot of the source notice.
-
-## Facts shown on screen
-1247, 24 hours, Integrated Anti-Cyber Scam Centre at the Cyber Bureau; call 1247 + tell your bank/wallet (NRB notice 2083/08/03) · 60–70% of reported stolen money frozen; Rs 1.9 crore case (Kathmandu Post 6 Dec) · banks never ask for OTP/PIN/screen share (Cyber Bureau). Not toll-free on screen (unconfirmed)
-Details and sources: `research.md`.
-
-## Notes
-Script 184 words ≈ 75 s on paper, ≈ 85–90 s recorded (cap: 185 words). Music: upbeat (edit-look). One B&W MoodGrade beat on the loss/warning line.
+- Record FACE lines 1, 2, 3, 4, 5, 6 and hook takes A/B. Use the fresh 2.2 s face sign-off from the [recording sheet](../../../research/2026-12-19-recording-sheet.md).
+- Open on **ONLINE THAGI · 1247** with the voice at frame one. The editor beats, captions and transitions are in [the script](script.md). Change the visual at least every 2–3 seconds, including within long lines.
+- Show the 1247 and immediate bank/wallet reporting instructions on the NRB notice. Mask all personal identifiers and private data. Use a labelled illustration for any interface recreation.
+- Post with separate native TikTok and Instagram exports. Reopen the official notice before recording and posting. Use its headline crop with 1247 visible.

@@ -2,60 +2,55 @@
 id: 2026-12-005-script
 clientId: finshark
 jobId: 2026-12-005
-title: Sun ko anuman milyo? Scoreboard
+title: Sun ko anuman kati milyo?
 status: draft
-version: 3
+version: 4
 createdAt: 2026-12-17
 sources: research.md
 ---
-# Sun ko anuman milyo? Weekly scoreboard (Price day, recurring)
+# Sun ko anuman kati milyo?
 
-Format: recurring gold scoreboard (Sahil 17 Dec: not a re-run of the formula video; the formula is only referenced) · Trigger: last time's posted guess vs FENEGOSIDA's actual rate · Hook: FACE · First-frame label: **ANUMAN vs ASLI** · Length: 155 words with placeholders (≈ 165 once the numbers are spoken) ≈ 67 s on paper (≈ 75–80 s recorded, incl. 2.2 s sign-off) · Slot: Tue 12 Jan 2027 7am (first), then every other week · Face mode: FACE hook / turn / ending · Caption search phrase: sun ko bhau aaja · Per-episode numbers ([ ]) are data, not open checks: they're computed with python from FENEGOSIDA, the NRB API and the scoreboard log the evening before posting, and only those lines are recorded that evening.
+Price day · recurring template · A publicly timestamped estimate and its target day's published FENEGOSIDA quote · Source review 19 Dec 2026 · Hook A · First frame **SUN · [error]** · 96 words, ~39 s spoken and ~51–56 s finished including the 2.2 s sign-off · On hold · run after a documented public estimate settles · Face hook, turn and ending with voiceover between · Experiment Put signed rupee error on screen alongside the estimate and actual · Search phrase **sun ko bhau anuman Nepal**
 
-**v3 (17 Dec, to the 004 standard):** the hook works for a stranger (it says what the series is); premise line added (what the guess is and where it comes from); the stock "Ani sabai bhanda mahatwapurna kura" is gone; the did-you-know line is dated so it stays true; "-nuhos" voice.
-
-Lines 1, 2, 7 and 8 stay word for word every episode, so they're recorded once (Sat 19 Dec) and reused. Lines 3–6 are re-recorded each time with the new numbers.
+HOLD. All bracketed fields are production inputs. Confirm a genuine estimate published before the target rate appeared, matched dates, fine-gold grade and tola units. Two private formula checks do not count toward a public scoreboard. Do not read or export this template until the research gate is met.
 
 ## Hooks
 
-| | Spoken (FACE) | First-frame text | Levers |
+| Take | Spoken | First frame | Levers |
 |---|---|---|---|
-| **A (recommended)** | Sun ko bhau maile pahilai anuman garchhu, ani galat bhaye pani yahi dekhauchhu. Yo patak kati farak paryo? | **ANUMAN vs ASLI** | Pattern break (honesty) + curiosity → answered at line 3 |
-| B | Maile bhaneko Rs [X], FENEGOSIDA ko bhau aayo Rs [Y]. Kati milyo? | **Rs [X] vs Rs [Y]** | Specific numbers + curiosity (per episode) |
-| C | Sun ko bhau aunu aghi nai anuman, ani pachhi hisab. Yo FinShark ko scoreboard ho. | **SCOREBOARD** | Series identity + curiosity |
+| A | Sun ko anuman [estimate] thiyo. [date] ko bhau [actual] aayo. | SUN · [error] | Specified date + measured error |
+| B | Mero sun ko anuman [error] rupaiya le [mathi/tala] paryo. | SUN · [error] | Accountability + precise difference |
+| C | [date] ko ek tola sun ma anuman ra prakashit bhau [error] rupaiya le farak paryo. | ANUMAN · ASLI BHAU | Dated comparison + concrete gap |
 
-Hooks rejected (v2, 17 Dec): "Pachhillo patak maile sun ko bhau anuman gareko thiye. Milyo ki milena, aaja hisab dinchhu." (a stranger doesn't know there was a guess; "aaja hisab dinchhu" is a promise line).
+## Script
 
-## Script (FACE = on camera · VOICE = audio only · [ ] = per-episode number, computed the evening before)
-
-| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | Sun ko bhau maile pahilai anuman garchhu, ani galat bhaye pani yahi dekhauchhu. Yo patak kati farak paryo? | ANUMAN vs ASLI | Face; a sealed guess card and a gold-coin orb (generic) bounce in on "anuman" and "dekhauchhu" → |
-| 2 | Premise | VOICE | **Har dui hapta**, purano video ko formula le ek tola ko anuman garchhu: bidesh ko bhau, dollar rate ra kharcha. | formula: purano video ma · bidesh + dollar + kharcha | → the sealed card opens to three input chips; a "purano video" sticker (formula not re-explained) |
-| 3 | Score | VOICE | **Yo patak** mero anuman thiyo Rs [X], FENEGOSIDA ko asli bhau aayo Rs [Y], arthat [Z] percent farak. | Rs [X] → Rs [Y] · [Z]% | Scoreboard: the guess card flips to the actual, gap marker |
-| 4 | Score | VOICE | **Ahile samma** [N] patak ma ausat farak [AVG] percent chha. | [N] patak · ausat [AVG]% | Scoreboard table grows one row |
-| 5 | Turn | FACE | **Tara bhau kina [badhyo/ghatyo] bhanda**, bidesh ma sun [A] percent [badhyo/ghatyo], dollar [B] percent [badhyo/ghatyo], tesaile Nepal ma [C] percent. | bidesh [A]% · dollar [B]% → Nepal [C]% | Cut to face on "Tara"; cut-in: two arrows add up to one |
-| 6 | Did you know | VOICE | **Ani dherai lai thaha nabhayeko kura**, October dekhi December 17 samma dollar 154 bata 147 jharda, bidesh ko bhau usai rahe pani ek tola 12 hajar bhanda badhi sasto hunthyo. | $ 154 → 147 = tola −Rs 12,000+ | Back to graphics: dollar coin shrinks, the gold price drops (swap this line each episode for the current fact) |
-| 7 | Next | VOICE | **Aba arko anuman**: ek tola Rs [ANUMAN]. | ANUMAN: Rs [ANUMAN] | A new guess card sealed with a date stamp |
-| 8 | Caveat | VOICE | **Yo anuman matra ho**, chad-parba ma farak 3 percent samma pugeko chha. | anuman matra · max 3% (chad-parba) | Small caveat chip |
-| 9 | Ending | FACE | Sun kinne yojana bhayeka aama-buwa ya sathi lai yo pathaunuhos. **Ani** comment ma tapai ko anuman lekhnuhos, arko patak milaunla. | Tapai ko anuman? | Face (the sealed card shrinks into the corner) → 2.2 s sign-off |
+| 1 | Hook | FACE | Sun ko anuman [estimate] thiyo. [date] ko bhau [actual] aayo. | SUN · [error] | Face from frame one. Place the time-stamped estimate and actual price side by side. |
+| 2 | Proof | VOICE | **Yo** [posted date] ma rakheko anuman ho. Tyahi [target date] ko FENEGOSIDA fine gold bhau sanga ek tola ko hisab milayera hereko ho. | Same date · Same unit | Show the original post timestamp and FENEGOSIDA quote date. |
+| 3 | Turn | FACE | **Tyasaile** anuman [error] rupaiya le [mathi/tala] paryo. Prakashit bhau ko hisab ma yo [absolute percent] percent farak ho. | Rs [error] · [absolute percent]% | Highlight signed rupees and absolute percentage beside both figures. |
+| 4 | Meaning | VOICE | **Yo farak** herda anuman kati najik thiyo bhanne bujhinchha. Pasal ko bill compare garda bhane aaja ko dar, sun ko suddhata ra banaune jyala chhuttai hernuhos. | Dar · Jyala | Match cut federation quote to a simplified bill illustration. |
+| 5 | Ending | FACE | **Yo** sun ko bhau herirakhne sathi lai pathaunuhos. Tapai lai farak rupaiya ma ki percent ma bujhna sajilo lagchha? | Rs ki %? | Face into sign-off. |
 
-## Flow (one story, phase by phase)
-1. **Hook**: "anuman garchhu, galat bhaye pani dekhauchhu. Kati farak paryo?" → **Premise** ("har dui hapta"): what the guess is and where it comes from.
-2. Premise → **Score** ("yo patak"): guess vs actual → the running average.
-3. Score → **Turn** ("tara bhau kina…"): which input moved the price, by how much.
-4. Turn → **Did you know** ("ani dherai lai thaha nabhayeko kura"): one dated fact about the inputs → **Next** guess → **Caveat** → **Ending** (the viewer's own guess, checked next time).
+## Flow
+
+Compare an archived estimate with the matching published quote, show the error and remind viewers which price they can compare on a bill.
 
 ## Learn check
-1. How close a simple, public formula gets to the real price (this time's miss and the running average).
-2. What moved the price this time: world gold or the dollar, and by how much each.
-3. One input fact (first episode: the dollar fall from 12 Oct to 17 Dec alone made a tola Rs 12,000+ cheaper at a constant world price).
+
+- Compare only the same gold grade, unit and date.
+- Read the size and direction of a forecast error.
 
 ## Retention map
-- 0–3 s: "kati farak paryo?" → answered at line 3 (≈ 12 s); the "why" (line 5) is the second open loop.
-- Turn ≈ 25 s with the face; the new guess at ≈ 45 s keeps people to the end.
+
+- 0–3 s: estimate and reference quote on frame one.
+- By ~12 s: show the timestamp and matching date.
+- At the face turn, reveal the signed error and one way to use the gold quote.
 
 ## Caption
-Sun ko anuman milyo? 🪙 Anuman Rs [X], asli Rs [Y] ([Z]%). Yo patak bhau [badhyo/ghatyo] kinaki [driver]. Arko anuman: Rs [ANUMAN]. Tapai ko anuman? 👇 Anuman matra, educational only, not investment advice.
-#GoldPriceNepal #SunKoBhau #FinShark #NepalFinance #FENEGOSIDA
-Instagram cover: "Anuman vs asli"
+
+Sun ko bhau anuman Nepal. [Target date], fine gold, per tola. Anuman Rs [estimate], published rate Rs [actual], farak Rs [error]. Tapai lai rupaiya ki percent sajilo? Educational only, not investment advice.
+
+#SunKoBhau #GoldPriceNepal #FinShark
+
+Instagram cover **Sun ko anuman kati milyo?**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.

@@ -35,3 +35,7 @@ named upcoming insurance IPO.
 
 Needs client sign-off: none. **⚠ On posting day:** check whether SEBON has issued a premium-pricing procedure, or
 an insurer has filed a premium IPO (if so, add a dated hook naming it).
+
+## Relaunch review · 19 December 2026
+
+Delivered in the studio. The official Gazette index lists the finance ordinance in extraordinary issue 63, dated Mangsir 23 (9 December). The news report is dated December 10. Section 45(5) changes the permissible collection to face value or the per-share price approved under applicable law. December 15 reporting describes the SEBON pricing policy as a draft. Treat the Rs 150 × 10 = Rs 1,500 example as hypothetical and drop the link between premium and intrinsic value in a future script. Revisit on a named prospectus or operative pricing rule, with the then-current regulatory text checked. [Nepal Gazette index](https://dop.gov.np/category/530/) · [Ordinance summary](https://www.urpca.com.np/our-thinking/finance-ordinance-2083-insurance/) · [Draft policy reporting](https://eng.merolagani.com/NewsDetail.aspx?newsID=133582)

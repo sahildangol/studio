@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "Sun ko anuman milyo? Scoreboard (Price day)",
   "createdAt": "2026-12-17T13:59:14.198Z",
-  "updatedAt": "2026-12-17T17:14:10.019Z",
-  "status": "client-approval",
+  "updatedAt": "2026-12-19T03:35:13.847Z",
+  "status": "script",
   "revisions": 0,
   "minutes": 6,
   "priority": false,
-  "due": "2027-01-11",
-  "publish": "2027-01-12",
+  "due": null,
+  "publish": null,
   "deliveredAt": null,
   "output": null,
-  "notes": ""
+  "notes": "Hold until a public timestamped estimate and its matching FENEGOSIDA rate are verified."
 }

@@ -8,6 +8,17 @@ version: 2
 createdAt: 2026-12-15
 sources: [onlinekhabar.com/share-shikshya-chapter/what-is-boid, sharehubnepal.com/meroshare/details, cdsc.com.np FAQ]
 ---
+# Demat number kasari herne? · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| BOID is 16 digits and identifies a demat account | Confirmed by CDSC. Menu is My Details and older official browser screenshot labels the 16-digit entry Customer ID. Use current screen wording if it differs and keep the official label in the annotation. | [CDSC FAQ](https://cdsc.com.np/downloads_files/2018_09_11_07_34_36_CDSC_FAQ_English.pdf#page=9), [CDSC MeroShare manual](https://cdsc.com.np/downloads_files/2018_09_11_07_37_28_meroshare_manual_2074_nepali_version.pdf) |
+| BOID for result, bank CRN for ASBA | Use [CDSC's result link and FAQ](https://cdsc.com.np/) and [bank registration guidance](https://helpdesk.nicasiabank.com/support/solutions/articles/35000142580-how-do-i-receive-the-crn-number-for-share-transaction-). Drop the DP digit breakdown, universal broker claim and blanket permission to share BOIDs. | CDSC and NIC ASIA Support |
+
+## Earlier draft research and decisions
+
 # Research: Demat number kasari herne?
 
 **Central question:** where do I find my demat number, and what is it? **Angle:** it's already on your phone

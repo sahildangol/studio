@@ -23,6 +23,10 @@ Read with `clients/finshark/skills/content-rules.md`. Update after every Sunday 
 - **Audience:** 89 % of viewers in Nepal; followers abroad: UAE 4.2 %, Qatar 3.3 %, Korea 2.6 %,
   Malaysia 2.4 %, Saudi 2.4 %. 47 % aged 25–34, 74 % male. Test one diaspora topic (dollar rate).
 
+## Relaunch calendar
+
+The [19 December relaunch calendar](../plans/2026-12-weekend-shoot.md) sets the active eight dates and slot checks. The 11 and 13 December gold rows below are private formula checks. A public scoreboard needs a timestamped estimate and its matched published rate.
+
 ## Decision rules (Recommended)
 
 - Most viewers still stop at 0:01–0:02 and avg watch < 10 s → hook failed: rewrite first frame and

@@ -1,3 +1,14 @@
+# Utai dirham, rate le Rs 4,040 farak · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| 42.06 → 40.04 NPR per AED; USD buying 154.48 → 147.05 | 17 Dec verified from government customs export. 12 Oct independently corroborated by a dated reproduction of NRB rates and the earlier studio NRB API check. The dated API did not open in this review. Use the dated reproduction with attribution if the archived NRB row is unavailable at capture. | [Oct rate reproduction](https://redvoicenepal.com/us-dollar-sells-at-rs-155-08-today/), [Dec government data](https://uat.nnsw.gov.np/trade/customs/rates/export?dov=17%2F12%2F2026&dov.operation=VALIDITY&format=pdf) |
+| Dated comparison and exchange-rate mechanism | 2,000×42.06 = 84,120; 2,000×40.04 = 80,080; difference 4,040. UAE central bank confirms AED/USD peg. The NRB table says bank rates can differ. These are benchmark calculations without actual provider spreads and fees. Qatar/Saudi and any claim of a specific family's actual payout were cut. | [CBUAE](https://centralbank.ae/en/our-operations/monetary-policy-and-domestic-markets/domestic-market-operations/), [NRB forex](https://www.nrb.org.np/forex/) |
+
+## Earlier draft research and decisions
+
 # Research: Dirham/riyal sasto (2026-12-009)
 
 **Question:** "Why does the same remittance bring fewer rupees home this month?"

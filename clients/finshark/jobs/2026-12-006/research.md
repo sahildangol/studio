@@ -1,3 +1,15 @@
+# IPO parena, tara paisa block chha? · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| Him Parbat result | General-public allotment already took place 18 Dec. Both reports agree on 2,244,467 valid applications and 346,450 winners; totals for all applicants diverge, so counts are off-air. | [ShareSansar allotment report](https://www.sharesansar.com/newsdetail/him-parbat-hydropower-limited-ipo-allotment-concludes-lucky-346450-applicants-allotted-10-units-each-via-lottery-system-2026-12-18), [Onlinekhabar](https://english.onlinekhabar.com/him-parbat-hydropower-ipo.html) |
+| Block, debit/release and status labels | Official instructions explicitly allow Not Allotted with either Amount Blocked or Amount Released. No release-day promise. | [CDSC investor C-ASBA instructions](https://cdsc.com.np/news_notice_files/2018_09_11_07_28_07_notice_20741213_casba_work_procedure_for_investors.pdf) |
+| 6.78× units / 1,000 vs 10 | Old partial demand metric measured units rather than people. The minimum-lot odds explanation was conditional on the allocation method. Both claims were cut in favor of answering one cash question. | [Citizens Capital prospectus](https://citizenscapital.com.np/site_uploads/him-prabat-1948233797.pdf) |
+
+## Earlier draft research and decisions
+
 # Research: IPO result kasari herne? Him Parbat (2026-12-006)
 
 **Question:** "Why didn't I get IPO shares, where do I check, and when does my money come back?"

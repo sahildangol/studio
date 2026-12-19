@@ -4,58 +4,53 @@ clientId: finshark
 jobId: 2026-12-001
 title: Demat number kasari herne?
 status: draft
-version: 4
+version: 5
 createdAt: 2026-12-15
 sources: research.md
 ---
-# Demat number kasari herne? Ani 16 ank le ke bhanchha (How-to)
+# Demat number kasari herne?
 
-Format: How-to · Trigger: searched question "demat number kasari herne" / "how to see demat account number" (TikTok Studio, 12 Dec) · Hook: FACE, **re-shot Sat 19 Dec** (the 13 Dec hook is retired) · First-frame label: **DEMAT NUMBER? TAPAI KAI PHONE MA** + "130• •••• •••• ••••" · Length: 184 words ≈ 75 s on paper (≈ 85–90 s recorded, incl. 2.2 s sign-off) · Slot: Tue 5 Jan 2027 7pm · Face mode: FACE hook / turn / ending · Caption search phrase: demat number kasari herne · Checklist: all facts confirmed 17 Dec (Onlinekhabar share-shikshya, CDSC FAQ, bank CRN notices, broker/TMS guides); no ⚠ left
+How-to · Observed TikTok search phrase · Source review 19 Dec 2026 · Hook A · First frame **DEMAT NUMBER · 16 ANK** · 96 words, ~39 s spoken and ~51–56 s finished including the 2.2 s sign-off · Thu 7 Jan 2027 · 7 pm NPT · Face hook, turn and ending with voiceover between · Experiment Show the complete navigation path in the first body beat · Search phrase **demat number kasari herne**
 
-**v4 (17 Dec, to the 004 standard):** the made-up "Sita at the counter" is replaced by the real moments people need the number (IPO result, broker, CRN form); premise after the hook (what a demat account is); banned ending "Kasari, hernus" removed; bridges; "-nuhos" voice.
+Use the browser version of MeroShare as documented by CDSC. Verify the current interface on a masked demo account before capture. If the cover uses a number, render exactly 16 masked positions.
 
 ## Hooks
 
-| | Spoken (FACE) | First-frame text | Levers |
+| Take | Spoken | First frame | Levers |
 |---|---|---|---|
-| **A (recommended)** | IPO result herna hos ya broker ma khata kholna, sabai thau demat number chahinchha. Tara tyo 16 ank tapai kai phone ma chha. | **DEMAT NUMBER? TAPAI KAI PHONE MA** | The viewer's own situation + surprise (it's already on their phone) → "kaha?" |
-| B | Demat number, CRN ra client code eutai haina. Galat number halda form nai atkinchha. | **3 NUMBER ≠ EUTAI** | Pattern break + loss |
-| C | Tapai ko 16 ank ko demat number le tapai ko khata kun DP ma chha, aafai bhanchha. | **16 ANK = THEGANA** | Specific number + curiosity (paid off at line 7) |
+| A | Demat number chahiyo? Meroshare mai chha. | DEMAT NUMBER · 16 ANK | Search wording + immediate answer |
+| B | IPO result le BOID magyo? Tyo tapai ko demat number ho. | IPO RESULT · BOID | Familiar form field + definition |
+| C | Demat ko 16 ank kata herne? Phone bata Meroshare kholnuhos. | DEMAT · 16 ANK | Concrete number + next action |
 
-Hooks rejected: "Tapai ko demat number le tapai ko broker ko naam samma bhanchha. Kasari, hernus." (v3: banned filler ending; and the number identifies the DP, which isn't always the broker) · "Tapai ko demat number kati ho, thaha cha?" (13 Dec: no stake).
+## Script
 
-## Script (FACE = on camera · VOICE = audio only)
-
-| # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
+| # | Phase | Mode | Spoken line | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
-| 1 | Hook | FACE | IPO result herna hos ya broker ma khata kholna, sabai thau demat number chahinchha. Tara tyo 16 ank tapai kai phone ma chha. | DEMAT NUMBER? TAPAI KAI PHONE MA | Face; a result-banner orb and a broker-counter orb bounce in, both with a "?" chip; 16 blurred boxes slide into a phone orb on "phone ma" → |
-| 2 | Premise | VOICE | **Demat bhaneko** share rakhne khata ho, bank khata jastai, ani yasko 16 ank ko number lai BOID pani bhanchhan. | DEMAT = share ko khata · number = BOID (16 ank) | → the phone orb opens into an illustrated vault box with share blocks; label BOID |
-| 3 | Do | VOICE | **Phone ma herna**, Meroshare ma login garera My Details ma januhos, tyaha BOID lekheko number nai demat number ho. | Meroshare → My Details → BOID | AppFlowKit: Login → Menu → DetailsScreen (dummy data) |
-| 4 | Problem | VOICE | **Tara dherai lai** demat number, CRN ra client code eutai jasto lagchha, ani form ma arkai number halinchha. | BOID ≠ CRN ≠ client code | The BOID card from the screen pops out; two look-alike cards slide beside it |
-| 5 | Problem | VOICE | **CRN chai** IPO bharna bank le dine number ho, ani client code chai share kinbech garna broker le dine. | CRN = bank (IPO) · client code = broker (TMS) | Card 2 gets a bank icon, card 3 a broker icon (generic, no logos) |
-| 6 | Turn | FACE | **Ani demat number ko euta majja ko kura**, yasle tapai ko khata kun DP ma chha, aafai bhanchha. | DEMAT NUMBER = THEGANA | Cut to face on "Ani" |
-| 7 | Turn | VOICE | **Pahila ko 8 ank** DP ko code ho, jun 130 bata suru hunchha, ani antim 8 ank tapai ko aafnai client ID. | 130••••• / •••••••• · pahila 8 = DP · antim 8 = tapai | Back to graphics: DetailsScreen fills the frame and highlights the two halves in turn |
-| 8 | Safety | VOICE | **Tesaile** BOID dina darr chhaina, tyo number le matra share sardaina. Tara Meroshare ko password, PIN ra OTP kasailai nadinuhos. | BOID ✓ · password / PIN / OTP ✕ | Back to graphics: green tick on BOID; three chips get a red ✕ |
-| 9 | Ending | FACE | Share suru garna lageka sathi ya ghar ka lai yo pathaunuhos. **Ani** comment ma bhannuhos, tapai ko demat bank ko DP ma chha ki broker ma? | Bank ki broker? | Face (the BOID card shrinks into the corner) → 2.2 s sign-off |
+| 1 | Hook | FACE | Demat number chahiyo? Meroshare mai chha. | DEMAT NUMBER · 16 ANK | Face. Use a small masked BOID chip that turns into the browser's details panel. |
+| 2 | Walk-through | VOICE | **Phone ko browser ma** Meroshare login garnuhos. My Details ma dekheko 16 ank ko Customer ID nai tapai ko BOID, arthat demat number ho. | My Details → Customer ID | Zoom official CDSC screenshot with all personal details masked. |
+| 3 | Premise | VOICE | **Yo** tapai ko share rakhine khata ko number ho. IPO result site le BOID magda yahi 16 ank halnuhos. | BOID = demat number | Match cut the masked ID into a labelled IPO result field illustration. |
+| 4 | Turn | FACE | **Tara** My ASBA ko form le CRN mageko chha bhane, tyo bank le dine arkai number ho. Form ma jasko naam lekheko chha, tyahi number halnuhos. | BOID ≠ CRN | Face, then place two clearly labelled masked fields side by side. |
+| 5 | Ending | FACE | **Yo** IPO result herna demat number khojdai gareko sathi lai pathaunuhos. Tapai lai BOID ra CRN madhye kun le aljhayeko chha? | BOID ki CRN? | Face question into sign-off. |
 
-## Flow (one story, phase by phase)
-1. **Hook**: the moments people need it + "tapai kai phone ma chha" → **Premise** says what it is (demat = share account, number = BOID).
-2. Premise → **Do** ("phone ma herna"): where it is, so the hook's promise is paid early.
-3. Do → **Problem** ("tara dherai lai"): the three look-alike numbers → what CRN and client code are.
-4. Problem → **Turn** ("ani … majja ko kura"): the number tells you your DP → how to read it.
-5. Turn → **Safety** ("tesaile"): what's safe to share and what never is → **Ending**.
+## Flow
+
+Answer the search with the official path, show where that number belongs, then distinguish the CRN field in the next workflow.
 
 ## Learn check
-1. The demat number is the 16-digit BOID, in Meroshare → My Details.
-2. CRN (from your bank, to apply for IPOs) and client code (from your broker, to trade) are different numbers.
-3. First 8 digits = your DP (starts with 130), last 8 = your client ID; sharing the BOID is fine, but never the Meroshare password, PIN or OTP.
+
+- Find the 16-digit BOID in MeroShare on a phone browser.
+- Tell the BOID and bank-issued CRN apart.
 
 ## Retention map
-- 0–3 s: "sabai thau chahinchha" (situation) + "tapai kai phone ma" (surprise) → paid off at line 3 (≈ 15 s).
-- ≈ 25 s: the three-numbers mix-up; turn ≈ 40 s (the number is an address), face returns.
-- Visual change every 2–3 s; the BOID card carries every phase change.
+
+- 0–3 s: question and immediate location.
+- By ~12 s: show the documented My Details screen and its exact label.
+- Midpoint: put BOID and CRN fields side by side to resolve confusion.
 
 ## Caption
-Demat number kasari herne? 📱 Meroshare → My Details → BOID (16 ank). Pahila ko 8 ank = DP (130 bata suru), antim 8 = tapai ko client ID. CRN = bank le dine (IPO), client code = broker le dine. BOID dina thik, password/PIN/OTP kahile pani hoina. Tapai ko demat bank ma ki broker ma? 👇 Educational only, not investment advice.
-#DematAccount #Meroshare #NEPSE #ShareMarketNepal #FinShark
-Instagram cover: "Demat number: tapai kai phone ma"
+
+Demat number kasari herne? Phone ko browser ma MeroShare → My Details → 16 ank ko Customer ID. IPO result ko BOID yehi ho. Tapai lai BOID ki CRN le aljhayeko chha? Educational only, not investment advice.
+
+#DematNumber #MeroShare #NepalIPO #FinShark
+
+Instagram cover **Demat number kasari herne?**. Export an opening-hook TikTok cut and a native Instagram cut with its own cover.

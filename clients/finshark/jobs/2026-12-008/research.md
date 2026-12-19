@@ -1,3 +1,14 @@
+# Online thagi bhayo bhane 1247 · research
+
+## Relaunch fact check · 19 December 2026
+
+| Claim | Finding | Source |
+|---|---|---|
+| 1247, 24 hours, Cyber Bureau | The primary PDF supports the number, operating hours and urgent bank/wallet notification. The PDF date line reads 2083/05/03 despite its November upload path and the previous draft's 2083/08/03. No notice date is spoken or displayed. | [NRB 1247 notice](https://www.nrb.org.np/contents/uploads/2026/11/Notice-1247-IACSC.pdf) |
+| Preserve evidence, protect OTP/PIN and use official contact | Defensive advice. Cut the guarantee-like headline, recovery case, freeze percentages and one-hour timeline. | [NRB online scam advisory](https://www.nrb.org.np/contents/uploads/2026/10/Online-Scam-Advisory-Notice.pdf), [Police reporting page](https://cyberbureau.nepalpolice.gov.np/public-services/general-police-services/19) |
+
+## Earlier draft research and decisions
+
 # Research: Online thagi, pahilo ek ghanta (2026-12-008)
 
 **Question:** "If I've been scammed through my phone, what exactly do I do, and why fast?"
