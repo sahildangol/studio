@@ -1,0 +1,9 @@
+{
+  "id": "61b256ef-8056-4057-8d22-8fa467170c94",
+  "job": "2026-12-006",
+  "note": "Two of me in the same video: an overlapping second copy of me",
+  "createdAt": "2026-12-20T12:51:00.708Z",
+  "resolution": "Cause: after the pause trim, the engine kept the old hook cut-out (the layer that puts the word behind the head), so a second out-of-sync copy showed behind the head at 8-10 s. Engine fixed (tighten now rebuilds it), cut-outs rebuilt for 006 and 008; checked every frame of both hooks at 2 fps: one head",
+  "resolvedAt": "2026-12-20T12:55:00.084Z",
+  "rule": "Before delivery, check every frame of the hook for a doubled or ghost image of Sahil"
+}

@@ -17,6 +17,7 @@ Inputs (all in clients/<client>/jobs/<job>/work/):
                voice_eq = extra ffmpeg filters after the voice chain (e.g. tame a bright/thin memo).
                gate = dB (e.g. -10) word-keyed pause gate on the voice: pulls room noise down between phrases.
                duck_ratio / duck_release_ms = lighter, smoother ducking under the voice (defaults: tokens 4 / 420).
+               pocket = dB cut (e.g. -5) on the bed's 1–4 kHz speech band so the voice sits clearly on top.
                hook_lift = bed level under a face hook (default 1.45 ≈ +6 dB over the 0.72 body level; 0 = off).
                music_in = seconds into the track where the bed starts (line its lift up with the edit).
                vacuums = real times of reveal words; the bed drops to near-silence in the
@@ -254,6 +255,9 @@ def main() -> int:
     lift = float(cfg.get("hook_lift", 1.45))
     if vcfg.get("head") and man.get("black") and man["black"][0][0] > 0.5 and lift > 0 and not ukeys:
         he = float(man["black"][0][0])
+        fj = work / "faces.json"  # face clips spliced straight after the head (e.g. 2026-12-008) end the hook first
+        if fj.exists():
+            he = min([he] + [float(f["start"]) for f in json.loads(fj.read_text())])
         ukeys = [(0.31, lift), (he - 0.45, lift), (he + 0.35, 0.72)]
     keys = [(0.0, 0.0), (0.3, 0.72)] + ukeys + [(total - fade, 0.5 if fade <= 1.2 else 0.62), (total, 0.0)]
     for v in cfg.get("vacuums", []):
@@ -273,7 +277,10 @@ def main() -> int:
 
     # Mix: token music filters, gain, duck; limiter; two-pass loudnorm; peak guard
     gain = AUDIO["musicGain"] * float(cfg.get("boost", 1.0))
-    graph = (f"[0:a]asplit=2[v][sc];[1:a]highpass=f={AUDIO['musicHighPassHz']},lowpass=f={AUDIO['musicLowPassHz']},volume={gain}[m];"
+    # pocket = dB cut on the bed's speech band (1–4 kHz) so the voice sits on top without a louder voice or a quieter bed
+    pocket = float(cfg.get("pocket", 0))
+    pk = f",equalizer=f=1400:t=q:w=0.9:g={pocket},equalizer=f=3000:t=q:w=0.9:g={pocket}" if pocket else ""
+    graph = (f"[0:a]asplit=2[v][sc];[1:a]highpass=f={AUDIO['musicHighPassHz']},lowpass=f={AUDIO['musicLowPassHz']}{pk},volume={gain}[m];"
              f"[m][sc]sidechaincompress=threshold={EDITOR['musicDuckThreshold']}:ratio={cfg.get('duck_ratio', AUDIO['duckRatio'])}:"
              f"attack={EDITOR['musicDuckAttackMs']}:release={cfg.get('duck_release_ms', EDITOR['musicDuckReleaseMs'])}[d];"
              f"[v][d][2:a]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.78:level=false[o]")

@@ -12,7 +12,6 @@ import { colors } from "../../../../../../engine/src/theme";
 import { FontGate } from "../../../../../../engine/src/reusable/FontGate";
 import { ChunkCaptions } from "../../../../../../engine/src/reusable/ChunkCaptions";
 import { Dip, Whip } from "../../../../../../engine/src/reusable/motion";
-import { GoldDust } from "../../../../../../engine/src/reusable/PaperKit";
 import { PaperScene } from "../../../../../../engine/src/reusable/SceneShell";
 import { PLATFORM_SAFE } from "../../../../../../engine/src/reusable/layout";
 import { CAPTIONS } from "../captions";
@@ -54,7 +53,7 @@ const Overlay: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   return (
     <>
-      {t < FACE ? <GoldDust t={t} opacity={0.28} /> : null}
+      {/* no floating dust: calmer paper (Sahil 20 Dec) */}
       {SCENES.filter((s) => s.cut).map((s) => (s.cut === "whip" ? <Whip key={s.start} t={t} at={s.start} /> : <Dip key={s.start} t={t} at={s.start} />))}
       <FormatChip t={t} from={HOOK.out + 0.4} to={FACE - 0.3} format={HOOK.format} />
       <ChunkCaptions captions={CAPTIONS} onFootage={t < HEAD_END - HOOK_OUT * 0.5 || t >= FACE + 0.3} keywords={KEYWORDS} maxWidth={PLATFORM_SAFE.captionMaxWidth} fontSize={64}

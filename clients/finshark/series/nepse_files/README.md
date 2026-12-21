@@ -30,7 +30,7 @@ Needs Pillow, numpy and ffmpeg — run it with the repo venv (`./.venv/bin/pytho
 | 0.00 | board wakes, grid and frame fade in | sub boom + system air |
 | 0.30–1.38 | ten candles print, interval shrinking, rise accelerating smoothly | a pluck on every candle, rising in pitch, risers underneath |
 | 1.44 | hero candle pops with balanced wicks and mint aura | last pluck, brighter |
-| 1.62 | hero punches high, diamond starburst flare | chime + sparkle, then the music drops to a vacuum |
+| 1.62 | hero punches high, diamond starburst flare | chime + sparkle (bed stays continuous, no vacuum: Sahil 20 Dec) |
 | 1.92–2.48 | hero candle flies smoothly to centre, holding candlestick form | whoosh |
 | 2.56–3.10 | candle body unfolds into paper file, tab rises, wicks retract | reverse whoosh, paper, impact + sub at landing (2.96s) |
 | 3.02 | gold seal stamps on top-right corner of folder | seal chime + pop |

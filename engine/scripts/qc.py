@@ -96,6 +96,14 @@ def voice(p: Path) -> tuple[bool, str]:
     clean, prof = p / "work/voice_clean.wav", p.parents[1] / "brand/voice_profile.json"
     if not clean.exists() or not prof.exists():
         return True, "skipped (no voice_clean.wav or no client brand/voice_profile.json)"
+    vj = p / "work/voice.json"
+    if vj.exists() and json.loads(vj.read_text()).get("natural"):  # natural mode: clips must agree with each other, no target curve
+        clips = [clean] + [x for x in [p / "work/head_df.wav", *sorted((p / "work").glob("face_[0-9]*_df.wav"))] if x.exists()]
+        bs = [np.array(vm.bands(vm.load(str(c)))) for c in clips]
+        ref = np.mean(bs, axis=0)
+        sel = [i for i, c in enumerate(vm.CENTRES) if 155 <= c <= 8100]
+        worst = max(max(abs((b - ref - np.median(b - ref))[i]) for i in sel) for b in bs)
+        return worst <= 4.5, f"natural voice, clips agree within {worst:.1f} dB (±4.5)"
     target = np.array(json.loads(prof.read_text())["db"]) + np.array([vm.CLARITY.get(round(c), 0.0) for c in vm.CENTRES])
     d = target - np.array(vm.bands(vm.load(str(clean))))
     d -= np.median(d)
@@ -203,8 +211,14 @@ def ending(p: Path) -> tuple[bool, str]:
         return True, "skipped (client has no ending rule in brand/qc.json)"
     man = json.loads((p / "work/manifest.json").read_text())
     end = (man.get("black") or [[0, man["duration"]]])[-1][1]
+    # Recorded narration can finish on camera. Include those inserts, but
+    # keep any separate sign-off after them out of the ending check.
+    faces = p / "work/faces.json"
+    if faces.exists():
+        end = max([end] + [face["end"] for face in json.loads(faces.read_text())])
     tail = " ".join(w["text"].lower() for w in words(p) if end - 12 <= w["start"] < end)
-    miss = [k for k, pat in need.items() if pat.lower() not in tail]
+    # a rule value is one substring or a list of accepted wordings (e.g. "patha" or "share gar")
+    miss = [k for k, pat in need.items() if not any(x.lower() in tail for x in ([pat] if isinstance(pat, str) else pat))]
     return not miss, f"{' + '.join(need)} present" if not miss else "missing " + " and ".join(miss) + " in the last 12 s"
 
 

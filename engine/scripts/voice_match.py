@@ -4,6 +4,8 @@
   voice_match.py profile <audio> <profile.json>   # build the reference once (speech frames only)
   voice_match.py eq <voice.wav> <profile.json>    # print an ffmpeg firequalizer filter for this voice
   voice_match.py clarity - -                      # the clarity offsets alone (for lav audio)
+  voice_match.py even <out.json> a.wav b.wav …    # natural mode: gentle FIR per clip toward the clips' own mean
+                                                  # (60 %, ±6 dB, one pass, no clarity curve) → {wav: filter}
 
 Compares 1/3-octave band energies of speech frames, smooths the difference and caps it at ±12 dB (3 passes),
 so the memo sounds like the same person on the same mic as the face sign-off.
@@ -47,6 +49,17 @@ def bands(a: np.ndarray) -> list[float]:
 
 def main() -> int:
     mode, src, prof = sys.argv[1:4]
+    if mode == "even":  # src = out.json, rest = wavs (same lav, different takes): keep one voice across cuts, no target curve
+        wavs = [w for w in sys.argv[3:] if not w.startswith("--k=")]
+        k = float(next((w[4:] for w in sys.argv[3:] if w.startswith("--k=")), 0.45))
+        bs = {w: np.array(bands(load(w))) for w in wavs}
+        ref = np.mean(list(bs.values()), axis=0)
+        out = {}
+        for w, cur in bs.items():
+            diff = np.convolve(np.pad(ref - cur, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+            out[w] = fir_anchored(np.clip(k * (diff - np.median(diff)), -6, 6))
+        json.dump(out, open(src, "w"), indent=1)
+        return 0
     if mode == "profile":
         json.dump({"centres": CENTRES, "db": bands(load(src)), "source": "video_012 lav (work/source.mov 5–105 s)"}, open(prof, "w"), indent=1)
         print(f"profile → {prof}")
@@ -67,6 +80,14 @@ def main() -> int:
 
 def fir(gain: np.ndarray) -> str:
     entries = ";".join(f"entry({c:.0f},{g:.1f})" for c, g in zip(CENTRES, gain))
+    return f"firequalizer=gain_entry='{entries}':gain='cubic_interpolate(f)'"
+
+
+def fir_anchored(gain: np.ndarray) -> str:
+    """fir() with flat anchors below 100 Hz and above 10 kHz: without them the cubic curve extrapolates and swings the
+    top octave by several dB (FinShark 2026-12-008: 8 kHz went +5 → -7 dB between passes)."""
+    pts = [(20, gain[0]), *zip(CENTRES, gain), (12000, gain[-1]), (24000, gain[-1])]
+    entries = ";".join(f"entry({c:.0f},{g:.1f})" for c, g in pts)
     return f"firequalizer=gain_entry='{entries}':gain='cubic_interpolate(f)'"
 
 

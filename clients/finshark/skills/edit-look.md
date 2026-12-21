@@ -5,6 +5,41 @@ Use for every FinShark edit (with the shared `edit-video` skill): the default lo
 Sources: video-editor `AGENTS.md` ("Default look") and `.claude/skills/edit-video/SKILL.md` (commit ca7f31d, 2026-12-14).
 Script and format rules: `content-rules.md`. Phase and slot: `../research/current-values.md`.
 
+## Sahil's standing corrections (20 Dec 2026, rounds 1–2 on 006 + 008): these override anything older below
+Do all of this on the first cut; Sahil should never have to say it again.
+- **Story, calm, face clear.** One idea at a time, each replacing the last, told as a story; never pile things up. On
+  footage only shoulder-level orbs (x ≤ 190 / ≥ 890, y ≈ 1000) or one chest item (y ≈ 1030–1260, above the captions),
+  nothing on the face. Fewer, bigger paper objects; no floating dust; ≈ 25–30 SFX.
+- **Real documents carry the story:** every reel shows the real source more than once: a cut-in on the hook's claim (e.g.
+  006: ShareSansar headline + the key number big) and on each step a document backs (e.g. 008: NRB notice point 2 under
+  "account block"). Marks cover the whole spoken phrase; the document is never cropped (zoom 1.0).
+- **Nothing clipped:** paper `Cam` with `clipTop={0} clipBottom={1920}`.
+- **Meroshare look for app steps:** `series/share_app/BlueAppKit.tsx` (navy header, white cards, blue buttons, no logo).
+- **Grade:** the clean FinShark grade in `template/work/grade.txt` (wall calmed, natural skin, slight lift, no
+  vignette). The engine's old warm/vignette grade looked "bad".
+- **Voice: natural.** `voice.json` `"natural": true` (DeepFilterNet cap 18 dB, rumble cut, soft 2:1, no EQ match, no
+  de-esser, no clarity curve; clips only evened against each other ±6 dB). The brand-profile match made him sound
+  "unnatural". No pause `gate` in `audio.json`.
+- **Natural pacing (004, 006 and 008).** Keep a continuous take through breaths, gestures and spoken numbers.
+  Preserve the space between digits as recorded in 008. Remove restarts, mistakes and genuine stalls at a
+  phrase boundary. Check the original audio and picture before cutting. Keep the necessary changes of shot.
+  Never alternate the zoom to mask a cut. Use a steady crop and smooth tracking.
+- **Framing.** Use 008 as the reference. Center the presenter on the full frame, with eyes in the upper third,
+  a little clear space above the hair, and shoulders visible. Check the hook, turns and ending separately.
+- **Graphics.** Let captions carry the sentence. Use a visual instead of a second headline or an extra
+  explanatory line. Keep source evidence, necessary interface labels and details people need to act.
+- **Music: calm, low, continuous (round 3, 20 Dec: "very loud… party music… restarting in the middle").** Educational,
+  never party/driving: `inspired.mp3` (steadiest bed, 1 dB swing; phone-audible) unless Sahil picks another; never
+  `voxel_revolution` or other driving/electro beds, never bass-only beds (`stay_the_course`, `wallpaper`: inaudible).
+  About 18 dB under the voice: `audio.json` `boost` ≈ 0.12 (0.09 on 004-style dark sets), `hook_lift: 0`, no `keys`,
+  no `vacuums`, no `pocket`/`gate`, soft ducking `duck_ratio` 1.4 / `duck_release_ms` 900 so the bed never pumps or
+  "restarts". One unbroken bed from first word to the end fade. Credit Kevin MacLeod (CC BY 4.0) in the caption.
+- **Never two of him:** after `reel.py tighten`, the hook cut-out (`public/face_cut.webm`) and `face_track.json` must
+  be rebuilt from the trimmed video (the engine now deletes them; check their timestamps are newer than `source.mov`).
+  Scrub the hook on a 1 fps tile of `output/final.mp4` before delivering: one head per frame.
+- **Text behind the head:** white with an ink outline (`stroke`).
+- **Ending:** the comment prompt sits on the chest (`top ≈ 1035`, one-line text), never over the forehead.
+
 ## Analytics behind it (2026-12-12)
 Viewers leave at 0:01–0:02 and watch 14–18 s, so frame 1 and the first spoken second decide the reel. Length: scripts ≤ 185 words (≈ 75 s on paper), because Sahil's delivery adds ≈ 10–15 s, so they land ≈ 85–90 s recorded (Sahil 17 Dec: "keep the script under 80 s, when I speak it becomes 90"); data shows length isn't what lost views (top 20 % median 2:30), but every line must earn its place; hard cap 90 s.
 
@@ -17,12 +52,12 @@ the per-episode work is the content, not the look.
 2. `reel.py takes $J`: every silence-split chunk transcribed alone; DROP = false start / earlier take. Read every line
    against the script: each script line said exactly once, the later complete take kept. It writes `work/vo_keep.json`;
    fix it by hand if a DROP is wrong. Whole-range transcripts hide repeats ("Hari dai le… Hari dai le aba").
-3. Natural pauses stay: `voice.json` `"pauses": "keep"` (template). Joins between takes ≈ 0.4–0.5 s. After `prep`, list
-   gaps in words.json: no sentence gap < 0.35 s, no dead air > 1.3 s.
-4. Voice = 002's settings (Sahil 15 Dec on 003: "make the body audio clear as in 002"): DeepFilterNet at its default
-   (no `denoise_db`), `audio.json` `"gate": -10`, `"duck_ratio": 2`, `"duck_release_ms": 300`, no `voice_eq`; the
-   on-camera hook gets the same clean-up (`work/head_df.wav`, automatic). QC voice tone within ±3 dB of
-   `../brand/voice_profile.json`.
+3. Keep `"pauses": "keep"` in `voice.json`. Skip automatic pause tightening. When an edit is needed after
+   assembly, give `reel.py tighten` explicit keep segments in `work/tighten.json`. Recheck onsets and captions
+   against the new audio and rebuild face layers before previewing.
+4. Voice (20 Dec): `voice.json` `"natural": true`; `audio.json` `"voice_chain": "clean"`, `"duck_ratio": 2`,
+   `"duck_release_ms": 400`, no `gate`, no `voice_eq`. The on-camera clips get the same light clean-up (automatic). QC
+   checks the clips agree with each other (±4.5 dB), not a target curve.
 
 ### Face hook (≈ 10 s; viewers leave at 0:01–0:02)
 - **Framing:** tight face + chest, little headroom: the engine's auto crop (face 35.5 % of frame height, eyes high) is
@@ -45,7 +80,7 @@ the per-episode work is the content, not the look.
 - **Camera:** two slow push-ins on the stake words (1.05 / 1.06, hold 1.3–1.6 s, eased), never shaky, no jump cuts.
 - **No text on the face itself:** captions carry the sentence; orbs, chips and the subject word sit around it.
 - **Sound:** swish on the orbs' bounce-in, soft pops on glows, sparkle on ✓, bubble + flutter on chips/blocks, a soft
-  `riser` into the wipe, whoosh on the wipe. Music lifted ≈ +6 dB under the hook (automatic `hook_lift`).
+  `riser` into the wipe, whoosh on the wipe. No music lift on the hook (`hook_lift: 0`, see standing corrections).
 
 ### Face segments (Sahil 17 Dec)
 - Every script's line table marks each line FACE or VOICE.
@@ -53,16 +88,22 @@ the per-episode work is the content, not the look.
   (≈ 25–35 % of runtime). VOICE = the rest, covered by graphics.
 - Mid-reel face clips go in `work/voice.json` `"faces"` (engine support added Dec 2026). If it's unavailable, use
   the re-hook as voice.
-- A full-face reel (e.g. 2026-12-008) uses `input/talking_head.*` with graphic cut-ins every 4–6 s.
+- Everything shot on camera (no separate memo, e.g. 2026-12-006): link the clip holding the VOICE lines as
+  `input/voice.mov` (symlink, raw files untouched), its retakes in `work/vo_keep.json`; hook = `"head"`, every FACE
+  line = a `"faces"` entry with `"at"` (narration seconds after `vo_keep`). `takes` DROPs a following *new* line as a
+  "restart" when it begins like the last one: read every DROP.
+- A full-face reel uses `input/talking_head.*` with graphic cut-ins every 4–6 s. Even an evergreen awareness reel
+  goes VOICE on any beat that is mostly a graphic (a notice, money flow, the details to keep ready): Sahil 20 Dec
+  on 2026-12-008, which is now FACE 1, 3, 5, 7 · VOICE 2, 4, 6.
 
 ### Body
 - **Paper, high contrast:** paper `#F7F8F4`, ink `#17211C`, large saturated objects (ink, positive, negative, gold);
   no pale low-contrast cards or abstract illustrations. Visual first: no label chips that repeat the captions; keep
   numbers, names of real things (SEBON), honesty labels (Udaharan) and ≤ 1 keyword per scene.
 - **Proof once:** the real notice/article (headless-Chrome screenshot of the source in the brief, ads cropped out,
-  marker on the number), or Sahil's screen recording. App and website steps use AppFlowKit (`engine/src/reusable/AppFlowKit.tsx`): an original illustrated, simplified app UI in the FinShark paper style with a "Simplified" chip, never styled to look like the real app (no real logos, colours or layouts). Screen recordings only when Sahil asks (Sahil 17 Dec: keep screen recordings minimal).
+  marker on the number), or Sahil's screen recording. App and website steps use BlueAppKit (Meroshare-style blue, see Sahil's standing corrections; no real logos). Screen recordings only when Sahil asks (Sahil 17 Dec: keep screen recordings minimal).
 - **Signature build:** one recurring object (share blocks) carries the story: holdings → +right shares → price adjusts →
-  unclaimed blocks to auction. One B&W `MoodGrade` beat (≤ 3 s) on the loss line, paired with a music vacuum.
+  unclaimed blocks to auction. One B&W `MoodGrade` beat (≤ 3 s) on the loss line (no music vacuum: the bed stays continuous).
 - **Transitions:** soft; body scenes crossfade 0.35 s (`Fade`), no Dip; never three same layouts in a row.
 - **Captions:** black + green only (`palette="inkGreen"`; never gold/yellow), `fontSize={64}`, ≤ 4 words a chunk,
   `palette="ink"` on the lime card, white pill on footage.
@@ -71,17 +112,15 @@ the per-episode work is the content, not the look.
 - **SFX:** rich and audible, ≈ 35–45 cues: object sounds at −1…−4 dB (coins, cash, latch, page_flip, tap, notify,
   sparkle, bubble, thud, nope), a soft whoosh (−4…−6 dB) on every scene change; every cue has a visible cause on its
   frame; QC drops stacked ones.
-- **Music:** upbeat and fun, chosen per topic (`wallpaper.mp3` light/bouncy, `electro_cabello.mp3` electro); never the
-  slow thoughtful beds. Template `boost` 0.6 → QC settles it at the loudest level that keeps the 11 dB gap; ducking
-  2:1 / 300 ms (engine default) keeps the bed present under the voice; the track's first downbeat on the first spoken
-  word (`music_in`); vacuums before the story turns (Tara / Ani / Tesaile / the warning). A bed QC set below boost 0.15 means something is wrong: check `✗ setup` and the voice noise.
+- **Music:** see Sahil's standing corrections (calm, low, continuous; no vacuums, no lift, no keys). Template settings
+  carry it.
 
 ### Frame 1 without a face hook
 Lime `HookCard` (`positive` #7df527) with the script card's 1–3 word label (max 6) in large ink Poppins Black + the one
 number, logo or notice; the label then shrinks into a small corner format chip or dissolves. No series names or "Ep. N".
 
 ### Ending and delivery
-- **No sign-off clip (Sahil 19 Dec).** The reel ends on the spoken comment question, held ~0.6 s, then it's over.
+- **No sign-off clip (Sahil 19 Dec).** Leave a clean beat after the spoken question. For 004, hold one second after the last word and fade out the bed.
   Don't add `"tail": "signoff"` to `voice.json` and don't use `OutroShareFollow` (`outro-kit` is retired; the files
   stay in `../series/outro/` and `../assets/outro/` for reference only). The template shows `SignOff` only when a tail
   exists, so nothing else needs to change. Keep reels short.
@@ -99,3 +138,10 @@ number, logo or notice; the label then shrinks into a small corner format chip o
 - Sahil drops his clips into `../shoot/<post date> <Day> - <topic>/` (a link to the job's `input/`), unrenamed: list them in `work/assemble.json` (several clips) or rename the one memo to `voice.m4a`. Proof screenshots are in `input/sources/`.
 - Raw files: the memo goes to `input/voice.m4a`, the script to `input/script.md`, a phone screen recording (if any) to
   `input/screen.mp4`, the face hook to `input/hook.mov`. (No Drive inbox yet: the team copies them in.)
+
+### 2026-12-004 revisions
+Sahil requested more readable typography, space for Reels controls, connected transitions and a quieter score on this edit.
+The job uses Poppins Bold for speech and Black for the opening figures. Preview the long phrases and the transition frames
+with the back button, right rail and collapsed description visible. Keep key text in x 86–890 and y 270–1248 on the
+1080 × 1920 canvas. The illustrated cards in `../series/story_kit/BimaKit.tsx` recur through the phone and wallet scenes.
+The revised 004 uses the quiet continuous music bed. Give the explanation about a second to land before the share line. Use the centered close-up through the final question.

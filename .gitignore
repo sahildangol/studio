@@ -27,5 +27,4 @@ clients/**/*.aac
 clients/*/.answers.json
 # API keys (ElevenLabs etc.)
 .env
-# Private meeting notes and follow-ups are local to this Studio checkout.
-/.studio/meetings/
+

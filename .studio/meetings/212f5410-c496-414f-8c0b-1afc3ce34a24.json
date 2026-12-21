@@ -1,0 +1,21 @@
+{
+  "id": "212f5410-c496-414f-8c0b-1afc3ce34a24",
+  "version": "81264d83-8df3-490b-bd4c-889e1af29fb2",
+  "updatedAt": "2026-12-18T14:48:32.066Z",
+  "actions": [
+    {
+      "text": "Update on Monday regarding Demo.",
+      "due": "2026-12-21",
+      "done": false
+    },
+    {
+      "text": "Update on January regarding work.",
+      "due": "2027-01-01",
+      "done": false
+    }
+  ],
+  "status": "open",
+  "title": "Surya Jyoti Life Insurance",
+  "date": "2026-12-16",
+  "notes": ""
+}

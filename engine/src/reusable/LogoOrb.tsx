@@ -1,4 +1,4 @@
-// logo-orb — a real logo in a floating circular mask (white disc, ink ring, soft shadow, gentle bob + tilt).
+// logo-orb — a real logo (or a generic lucide mark via `Icon`) in a floating circular mask (white disc, ink ring, soft shadow, gentle bob + tilt).
 // Optional glow pulse on a cue (its name is spoken), a check badge (approved) and a chip (a number) above it.
 // Position/size can be animated by the caller (e.g. fly from the hook into a card). Brand values only via theme.
 import React from "react";
@@ -12,8 +12,12 @@ export const LogoOrb: React.FC<{
   x: number;
   y: number;
   d: number;
-  /** File in the job's work/public/. */
-  src: string;
+  /** File in the job's work/public/ (a real logo), or leave it out and pass `Icon` for a generic vector mark. */
+  src?: string;
+  /** Generic vector mark (lucide icon) instead of a logo image; `iconColor` / `fill` colour it. */
+  Icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  iconColor?: string;
+  fill?: string;
   /** Inner padding as a share of d (logos with text want more). */
   pad?: number;
   /** Bob phase (s) so two orbs never float in sync; amp 0 = still. */
@@ -28,7 +32,7 @@ export const LogoOrb: React.FC<{
   chipAt?: number;
   opacity?: number;
   scale?: number;
-}> = ({ t, x, y, d, src, pad = 0.16, phase = 0, amp = 12, cue, checkAt, chip, chipAt, opacity = 1, scale = 1 }) => {
+}> = ({ t, x, y, d, src, Icon, iconColor = colors.ink, fill = colors.white, pad = 0.16, phase = 0, amp = 12, cue, checkAt, chip, chipAt, opacity = 1, scale = 1 }) => {
   if (opacity <= 0 || scale <= 0) return null;
   const bob = Math.sin(((t + phase) / 2.8) * Math.PI * 2) * amp;
   const tilt = Math.sin(((t + phase) / 3.6) * Math.PI * 2) * 3;
@@ -40,9 +44,10 @@ export const LogoOrb: React.FC<{
   return (
     <div style={{ position: "absolute", left: x - d / 2, top: y - d / 2 + bob, width: d, height: d, opacity, transform: `scale(${s}) rotate(${tilt}deg)` }}>
       {g > 0 ? <div style={{ position: "absolute", inset: -14 - 26 * (1 - g), borderRadius: "50%", border: `6px solid ${colors.positive}`, opacity: g }} /> : null}
-      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: colors.white, border: `5px solid ${colors.ink}`, boxShadow: "0 22px 44px rgba(0,0,0,0.38), inset 0 0 0 6px #FFFFFF",
+      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: fill, border: `5px solid ${colors.ink}`, boxShadow: "0 22px 44px rgba(0,0,0,0.38), inset 0 0 0 6px #FFFFFF",
         overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>
-        <Img src={staticFile(src)} style={{ width: `${100 - pad * 200}%`, height: `${100 - pad * 200}%`, objectFit: "contain" }} />
+        {Icon ? <Icon size={d * (1 - pad * 2) * 0.66} color={iconColor} strokeWidth={2.4} />
+          : src ? <Img src={staticFile(src)} style={{ width: `${100 - pad * 200}%`, height: `${100 - pad * 200}%`, objectFit: "contain" }} /> : null}
       </div>
       {ck > 0 ? (
         <div style={{ position: "absolute", right: -d * 0.04, top: -d * 0.04, width: d * 0.32, height: d * 0.32, borderRadius: "50%", background: colors.positive,

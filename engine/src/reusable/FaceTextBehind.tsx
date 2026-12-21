@@ -17,6 +17,8 @@ export const FaceTextBehind: React.FC<{
   wordY?: number;
   size?: number;
   color?: string;
+  /** Outline colour (e.g. colors.ink) so a white word stays readable on a light wall (Sahil 20 Dec on 2026-12-008). */
+  stroke?: string;
   /** Front pill (the number), e.g. "36.84% dividend". */
   pill?: React.ReactNode;
   pillY?: number;
@@ -28,7 +30,7 @@ export const FaceTextBehind: React.FC<{
   cut?: string;
   /** Extra layer drawn behind the head (after the word, before the cutout), e.g. a news-reference logo collage. */
   behind?: React.ReactNode;
-}> = ({ behind, t, from, word, wordY = 360, size, color = colors.white, pill, pillY = 1150, at = -0.3, track = true, punches = [], target = { x: 540, y: 800 }, cut = "face_cut.webm" }) => {
+}> = ({ behind, t, from, word, wordY = 360, size, color = colors.white, stroke, pill, pillY = 1150, at = -0.3, track = true, punches = [], target = { x: 540, y: 800 }, cut = "face_cut.webm" }) => {
   const fs = size ?? Math.min(300, Math.floor(1700 / Math.max(4, word.length)));
   const k = springIn(t, at, 110, 17); // rises from behind the head as the subject is spoken
   const pk = springIn(t, -0.2, 170, 15);
@@ -38,7 +40,8 @@ export const FaceTextBehind: React.FC<{
       <FacePlate {...plate} />
       <div style={{ position: "absolute", left: 0, right: 0, top: wordY, transform: `translateY(${-50 + (1 - k) * 60}%)`, textAlign: "center",
         fontFamily: font, fontWeight: 900, fontSize: fs, lineHeight: 0.9, letterSpacing: -fs * 0.03, color, opacity: Math.min(1, k * 2),
-        whiteSpace: "nowrap", textShadow: "0 8px 36px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18)" }}>
+        whiteSpace: "nowrap", textShadow: "0 8px 36px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18)",
+        ...(stroke ? { WebkitTextStroke: `${Math.round(fs * 0.035)}px ${stroke}`, paintOrder: "stroke fill" } : {}) }}>
         {word}
       </div>
       {behind}

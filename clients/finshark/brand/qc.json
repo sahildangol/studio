@@ -2,7 +2,10 @@
  "_note": "FinShark QC rules (content-rules.md): lime hook card on frame 0, share line + comment question at the end, format length caps.",
  "hookCard": true,
  "ending": {
-  "share line (pathaunus / pathai dinus)": "patha",
+  "share line (pathaunus / pathai dinus / share gardinus)": [
+   "patha",
+   "share gar"
+  ],
   "comment question": "comment"
  },
  "caps": [

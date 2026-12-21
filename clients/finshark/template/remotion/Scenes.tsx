@@ -91,12 +91,12 @@ export const Hook: React.FC<{ start: number }> = ({ start }) => {
       {HEAD_END > 0 ? (
         // tune wordY on a still so the head overlaps only the word's lower part
         <FaceHandOff t={t} end={HEAD_END}>
-          <FaceTextBehind t={t} from={start} word={HOOK.word} at={has(HOOK.wordRe) ? on(HOOK.wordRe) : 0.6} punches={PUNCHES} wordY={285} target={{ x: 540, y: 818 }} />
+          <FaceTextBehind t={t} from={start} word={HOOK.word} at={has(HOOK.wordRe) ? on(HOOK.wordRe) : 0.6} punches={PUNCHES} wordY={230} stroke="#17211C" target={{ x: 540, y: 810 }} />
           {has(HOOK.stakeRe) ? <RisingBlocks t={t} at={on(HOOK.stakeRe)} /> : null}
         </FaceHandOff>
       ) : (
         <>
-          <Cam t={t} moves={[[0, 1.0, 540, 860], [HOOK.out + 3, 1.04, 540, 860]]} centerY={800} clipTop={300} clipBottom={1300}>
+          <Cam t={t} moves={[[0, 1.0, 540, 860], [HOOK.out + 3, 1.04, 540, 860]]} centerY={800} clipTop={0} clipBottom={1920}>
             <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 160}px)` }}>
               <IconBadge t={t} at={HOOK.out} x={540} y={860} Icon={Lightbulb} size={360} />
             </div>

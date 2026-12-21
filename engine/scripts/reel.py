@@ -153,7 +153,7 @@ def black_plate(audio: Path, out: Path, tail: dict | None = None, tail_dir: Path
 
 
 def drop_stale(p: Path) -> None:
-    for stale in ("source.mov", "public/face.mp4", "public/face_track.json", "public/face_cut.webm", "words_source.json", "cuts.json"):
+    for stale in ("source.mov", "public/face.mp4", "public/face_track.json", "public/face_cut.webm", "words_source.json", "cuts.json", "faces_source.json"):
         (p / "work" / stale).unlink(missing_ok=True)
 
 
@@ -169,6 +169,10 @@ VO_CHAIN = "arnndn=m={model}:mix=0.85," + VO_EQ
 DF_PY = ROOT / ".venv-df/bin/python"
 VO_DYN = ("deesser=i=0.5,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=150:makeup=4dB:knee=6,"
           "alimiter=limit=0.9:level=false,aformat=sample_rates=48000:channel_layouts=stereo")
+# voice.json "natural": true — light touch for a lav recorded on camera (Sahil 20 Dec on 006/008: the matched/EQ'd voice
+# "sounds unnatural"): gentle denoise cap, rumble cut, soft 2:1 levelling, no EQ match, no de-esser, no tone passes.
+NATURAL = ("highpass=f=75,acompressor=threshold=-20dB:ratio=2:attack=12:release=220:makeup=2dB:knee=6,"
+           "alimiter=limit=0.9:level=false,aformat=sample_rates=48000:channel_layouts=stereo")
 TAIL_CHAIN = "highpass=f=80,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=5dB:knee=4,alimiter=limit=0.9:level=false"
 
 
@@ -425,8 +429,9 @@ def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None
         graph += "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
         sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
-        if not (p / "work/grade.txt").exists():  # on-camera clips are already framed here: pass them through untouched
-            (p / "work/grade.txt").write_text(f"scale={W}:{H}:flags=lanczos,setsar=1\n")
+        if not (p / "work/grade.txt").exists():  # on-camera clips are framed here; they still get the approved grade
+            # (Sahil 20 Dec on 2026-12-006: the scale-only pass shipped ungraded footage)
+            (p / "work/grade.txt").write_text(GRADE + "\n")
         if head:
             print(f"head clip {head['file']} {head['in']}–{head['out']} s prepended ({head['out'] - head['in']:.2f} s)")
         if tail:
@@ -516,8 +521,9 @@ def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None
     graph = "".join(narr_parts + parts) + "".join(f"[v{k}][a{k}]" for k in order) + f"concat=n={len(order)}:v=1:a=1[v][a]"
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
-    if not (p / "work/grade.txt").exists():  # on-camera clips are already framed here: pass them through untouched
-        (p / "work/grade.txt").write_text(f"scale={W}:{H}:flags=lanczos,setsar=1\n")
+    if not (p / "work/grade.txt").exists():  # on-camera clips are framed here; they still get the approved grade
+        # (Sahil 20 Dec on 2026-12-006: the scale-only pass shipped ungraded footage)
+        (p / "work/grade.txt").write_text(GRADE + "\n")
     faces_path.write_text(json.dumps(faces_out, indent=2, ensure_ascii=False) + "\n")
     if head:
         print(f"head clip {head['file']} {head['in']}–{head['out']} s prepended ({head['out'] - head['in']:.2f} s)")
@@ -527,21 +533,38 @@ def voice_plate(p: Path, cdir: Path, vo: Path, chain: str | None = None) -> None
         print(f"tail clip {tail['file']} {tail['in']}–{tail['out']} s appended after the narration")
 
 
-def tone_fix(wav: Path, profile: Path, tol: float = 2.0) -> str:
+def tone_fix(wav: Path, profile: Path, tol: float = 2.0, k: float = 1.0) -> str:
     """Peaking EQs for 1/3-octave bands still > tol dB off the voice profile + CLARITY target (same measure as qc.voice)."""
     code = ("import sys,json,numpy as np; sys.path.insert(0, sys.argv[3]); import voice_match as vm;"
             "t=np.array(json.load(open(sys.argv[2]))['db'])+np.array([vm.CLARITY.get(round(c),0.0) for c in vm.CENTRES]);"
             "d=t-np.array(vm.bands(vm.load(sys.argv[1]))); d-=np.median(d);"
-            f"print(','.join(f'equalizer=f={{c:.0f}}:t=q:w=3:g={{max(-6,min(6,x)):.1f}}' for c,x in zip(vm.CENTRES,d) if 155<=c<=8100 and abs(x)>{tol}))")
+            f"print(','.join(f'equalizer=f={{c:.0f}}:t=q:w=3:g={{max(-6,min(6,x*{k})):.1f}}' for c,x in zip(vm.CENTRES,d) if 155<=c<=8100 and abs(x)>{tol}))")
     return sh([PY, "-c", code, str(wav), str(profile), str(ROOT / "scripts")], capture_output=True, text=True).stdout.strip()
 
 
-def _denoise_clip(src: Path, a: float, b: float, raw: Path, out: Path) -> None:
+def _denoise_clip(src: Path, a: float, b: float, raw: Path, out: Path, cap: float | None = None) -> None:
     if not src.exists():
         raise SystemExit(f"missing {rel_display(src)}")
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(a), "-to", str(b), "-i", str(src),
         "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(raw)])
-    sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(raw), str(out)])
+    sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(raw), str(out)] + ([str(cap)] if cap is not None else []))
+
+
+def _match_wav(src_audio: Path, out: Path, prof: Path) -> None:
+    """Denoised voice → the client's lav tone: FIR match + de-ess/compression, then up to three tone_fix passes (the last
+    damped). Used for the memo AND every on-camera clip, so the voice keeps one tone across face ↔ voice-over cuts
+    (Sahil 20 Dec on 2026-12-006: the memo was matched but the face clips weren't, so the voice changed at every cut)."""
+    fir = sh([PY, str(ROOT / "scripts/voice_match.py"), "eq", str(src_audio), str(prof)], capture_output=True, text=True).stdout.strip()
+    chain = f"highpass=f=105,{fir},{VO_DYN}"
+    tmp = out.with_suffix(".m.wav")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(tmp)])
+    for k in (1.0, 1.0, 0.5):  # de-ess/compression can pull a band > 2 dB off (QC ±3); a full 3rd pass overshoots
+        fix = tone_fix(tmp, prof, k=k)
+        if not fix:
+            break
+        chain = f"{chain},{fix}"
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(tmp)])
+    tmp.replace(out)
 
 
 def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
@@ -572,28 +595,25 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
         "-map", "[out]", "-c:a", "pcm_s16le", str(cut)])
     prof = voice_profile(cdir)
     vcfg = json.loads((p / "work/voice.json").read_text()) if (p / "work/voice.json").exists() else {}
+    natural = bool(vcfg.get("natural"))
+    if natural:
+        vcfg.setdefault("denoise_db", 18)
+        prof = None  # no EQ match: the lav already is the client's voice
     if DF_PY.exists():  # neural denoise, then tonal chain
         den = p / "work/voice_df.wav"
         # voice.json "denoise_db": suppression cap (default 30); lower keeps a quiet room's voice natural
         sh([str(DF_PY), str(ROOT / "scripts/enhance_voice.py"), str(cut), str(den)] + ([str(vcfg["denoise_db"])] if "denoise_db" in vcfg else []))
-        chain, src_audio = VO_EQ, den
-        if prof:  # match the memo to the client's lav voice (same tone as their face clips)
-            fir = sh([PY, str(ROOT / "scripts/voice_match.py"), "eq", str(den), str(prof)], capture_output=True, text=True).stdout.strip()
-            chain = f"highpass=f=105,{fir},{VO_DYN}"
+        chain, src_audio = (NATURAL if natural else VO_EQ), den  # with a voice profile, _match_wav below replaces this chain
     else:
         chain, src_audio = VO_CHAIN.format(model=model), cut
         if prof:
             print(f"WARNING vo: {rel_display(DF_PY)} missing → RNNoise only, NO match to {rel_display(prof)} (QC voice will fail). "
                   "Set it up: see engine/README.md (.venv-df line).", file=sys.stderr)
     capped = 0 if vcfg.get("pauses") == "keep" else cap_pauses(src_audio)
-    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
-    if prof and DF_PY.exists():  # 2nd pass: de-ess/compression can pull a band > 2 dB off the target (QC ±3)
-        for _ in range(2):
-            fix = tone_fix(clean, prof)
-            if not fix:
-                break
-            chain = f"{chain},{fix}"
-            sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
+    if prof and DF_PY.exists():
+        _match_wav(src_audio, clean, prof)
+    else:
+        sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src_audio), "-af", chain, "-c:a", "pcm_s16le", str(clean)])
     hcfg = vcfg.get("head")
     head_df = p / "work/head_df.wav"
     head_df.unlink(missing_ok=True)
@@ -602,14 +622,38 @@ def cmd_vo(p: Path, cdir: Path, cid: str, jid: str) -> int:
     for stale in (p / "work").glob("face_[0-9]*_df.wav"):
         stale.unlink(missing_ok=True)
     if hcfg and DF_PY.exists():  # same neural denoise for the on-camera hook as for the memo
-        _denoise_clip(p / "input" / hcfg["file"], hcfg["in"], hcfg["out"], p / "work/head_raw.wav", head_df)
+        _denoise_clip(p / "input" / hcfg["file"], hcfg["in"], hcfg["out"], p / "work/head_raw.wav", head_df, vcfg.get("denoise_db"))
     for i, fcfg in enumerate(vcfg.get("faces") or []):
         if DF_PY.exists():
-            _denoise_clip(p / "input" / fcfg["file"], fcfg["in"], fcfg["out"], p / f"work/face_{i}_raw.wav", p / f"work/face_{i}_df.wav")
-    tail_chain = TAIL_CHAIN
+            _denoise_clip(p / "input" / fcfg["file"], fcfg["in"], fcfg["out"], p / f"work/face_{i}_raw.wav", p / f"work/face_{i}_df.wav", vcfg.get("denoise_db"))
+    tail_chain = NATURAL if natural else TAIL_CHAIN
+    if natural and DF_PY.exists():  # one voice across cuts: even every clip toward the clips' own mean, gently
+        clips = [x for x in [src_audio, head_df, *sorted((p / "work").glob("face_[0-9]*_df.wav"))] if x.exists()]
+        if len(clips) > 1:
+            ej = p / "work/voice_even.json"
+            sh([PY, str(ROOT / "scripts/voice_match.py"), "even", str(ej), *map(str, clips), f"--k={float(vcfg.get('even', 0.45))}"])  # voice.json "even": strength
+            filt = json.loads(ej.read_text())
+            for c in clips:
+                dst = clean if c == src_audio else c
+                tmp = dst.with_suffix(".e.wav")
+                sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(c), "-af", filt[str(c)] + ("," + NATURAL if c == src_audio else ""),
+                    "-c:a", "pcm_s16le", str(tmp)])
+                tmp.replace(dst)
+            outs = [clean if c == src_audio else c for c in clips]  # 2nd pass on the results: correct the residual
+            sh([PY, str(ROOT / "scripts/voice_match.py"), "even", str(ej), *map(str, outs), f"--k={float(vcfg.get('even', 0.45))}"])
+            filt = json.loads(ej.read_text())
+            for c in outs:
+                tmp = c.with_suffix(".e.wav")
+                sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(c), "-af", filt[str(c)], "-c:a", "pcm_s16le", str(tmp)])
+                tmp.replace(c)
     if prof:  # face clips get the same clarity offsets as the memo target
         clar = sh([PY, str(ROOT / "scripts/voice_match.py"), "clarity", "-", "-"], capture_output=True, text=True).stdout.strip()
         tail_chain = f"{clar},{TAIL_CHAIN}"
+    if prof and DF_PY.exists() and not vcfg.get("tail"):  # every on-camera clip gets the memo's exact tone match
+        for df in [head_df, *sorted((p / "work").glob("face_[0-9]*_df.wav"))]:
+            if df.exists():
+                _match_wav(df, df, prof)
+        tail_chain = "anull"
     voice_plate(p, cdir, clean, chain=tail_chain)
     (p / "work/vo.json").write_text(json.dumps({"source": src.name, "trim": keep[0][0], "lead": VO_LEAD, "keep": keep}) + "\n")
     drop_stale(p)
@@ -750,9 +794,10 @@ def cmd_prep(p: Path, cdir: Path, cid: str, jid: str) -> int:
 
 def cmd_tighten(p: Path, cdir: Path, cid: str, jid: str) -> int:
     sh([PY, str(ROOT / "scripts/tighten.py"), "--client", cid, "--job", jid])
-    face = p / "work/public/face.mp4"
-    if face.exists():
-        face.unlink()
+    # every picture product of the old timeline must go, or prep keeps them: a stale face_cut.webm showed a second,
+    # out-of-sync Sahil behind the head (FinShark 006, 20 Dec)
+    for stale in ("face.mp4", "face_cut.webm", "face_track.json"):
+        (p / "work/public" / stale).unlink(missing_ok=True)
     return cmd_prep(p, cdir, cid, jid)
 
 

@@ -1,0 +1,9 @@
+{
+  "id": "95020764-e9bc-420e-9165-ec0a1459f6c2",
+  "job": "2026-12-006",
+  "note": "Audio not clean enough; background music is bad: it must be subtle and supportive, voice clearly first, with energy only in the hook",
+  "createdAt": "2026-12-20T08:44:03.072Z",
+  "resolution": "Superseded 20 Dec round 3 (too loud)",
+  "resolvedAt": "2026-12-20T12:55:00.053Z",
+  "rule": "Calm, low, continuous educational bed: about 18 dB under the voice, no cut-outs, no hook lift, no level changes, gentle ducking; never party/driving music"
+}

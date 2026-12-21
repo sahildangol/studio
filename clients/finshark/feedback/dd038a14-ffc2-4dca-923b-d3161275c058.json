@@ -1,0 +1,9 @@
+{
+  "id": "dd038a14-ffc2-4dca-923b-d3161275c058",
+  "job": "2026-12-006",
+  "note": "Background music far too loud, party-like and restarting mid-video: make it a calm, low, continuous educational bed",
+  "createdAt": "2026-12-20T12:51:00.553Z",
+  "resolution": "Bed is Kevin MacLeod 'Inspired' (steadiest track, 1 dB swing) at boost 0.12 (004: 0.09), hook_lift 0, no keys or vacuums, ducking 1.4:1 / 900 ms; QC voice-to-bed 19.6-29.9 dB; re-rendered",
+  "resolvedAt": "2026-12-20T12:54:59.925Z",
+  "rule": "Calm, low, continuous educational bed: about 18 dB under the voice, no cut-outs, no hook lift, no level changes, gentle ducking; never party/driving music"
+}

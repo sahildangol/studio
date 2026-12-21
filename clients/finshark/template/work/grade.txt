@@ -1,0 +1,1 @@
+huesaturation=saturation=-0.32:colors=y+g:strength=1.6,huesaturation=saturation=-0.06:colors=r,eq=contrast=1.06:brightness=0.018:gamma=1.04,unsharp=3:3:0.3,scale=1080:1920:flags=lanczos,setsar=1

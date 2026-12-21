@@ -11,6 +11,8 @@ work/tighten.json (optional): {"keep": 0.6, "min": 0.9, "lead": 0.38, "tail": 0.
   start/end drop a warm-up or outro (original seconds; words outside must be absent from spoken.txt).
   "protect": [[a, b], …] = original-timeline ranges (e.g. on-camera parts) whose pauses are never shortened,
   so the face footage has no jump cuts; the lead-in and tail trims still apply.
+  "keep_sentence": s = pause kept after a sentence end (. ? ! :) when it differs from "keep" (e.g. keep 0.28, 0.5).
+  work/faces.json (all-on-camera jobs) is re-timed onto the tightened timeline (original kept in faces_source.json).
   "segments": [[a, b], …] = explicit edit list (original seconds kept, in order) — story edits: keeps every
   natural pause and only drops what you list out (repeats, false starts); all pause logic is skipped.
 Writes work/cuts.json {"segments": [[a, b], …] original seconds kept, "duration": new_s};
@@ -59,7 +61,7 @@ def main() -> int:
     if not ws_path.exists():
         shutil.copy(work / "words.json", ws_path)
     words = json.loads(ws_path.read_text())
-    cfg = {"keep": 0.6, "min": 0.9, "lead": 0.38, "tail": 0.8, "start": 0.0, "end": None, "holds": [], "protect": []}  # natural pace: trim only long pauses
+    cfg = {"keep": 0.6, "min": 0.9, "lead": 0.38, "tail": 0.8, "start": 0.0, "end": None, "holds": [], "protect": [], "keep_sentence": None}  # natural pace: trim only long pauses
     if (work / "tighten.json").exists():
         cfg.update(json.loads((work / "tighten.json").read_text()))
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout)
@@ -95,7 +97,10 @@ def main() -> int:
             continue
         if any(p0 <= g1 and g0 <= p1 for p0, p1 in cfg["protect"]):
             continue
-        keep = next((k for t, k in cfg["holds"] if abs(t - g1) <= 0.35), cfg["keep"])
+        base = cfg["keep_sentence"] if cfg["keep_sentence"] is not None and a["text"].rstrip()[-1:] in ".?!:" else cfg["keep"]
+        if g1 - g0 <= base + 0.06:
+            continue
+        keep = next((k for t, k in cfg["holds"] if abs(t - g1) <= 0.35), base)
         r = removable(g0, g1, keep)
         if r:
             cuts.append(r)
@@ -132,6 +137,16 @@ def main() -> int:
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", THREADS, "-i", str(src), "-/filter_complex", str(gfile),
                     "-map", "[v]", "-map", "[a]", *enc, "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "pcm_s16le", "-ar", "48000", str(out)], check=True)
     gfile.unlink()
+    fs_path, f_path = work / "faces_source.json", work / "faces.json"
+    if f_path.exists():
+        if not fs_path.exists():
+            shutil.copy(f_path, fs_path)
+        def remap(t: float) -> float:
+            return round(sum(max(0.0, min(b, t) - a) for a, b in segs), 3)
+        faces = json.loads(fs_path.read_text())
+        for f in faces:
+            f["start"], f["end"] = remap(f["start"]), remap(f["end"])
+        f_path.write_text(json.dumps(faces, indent=2, ensure_ascii=False) + "\n")
     (work / "cuts.json").write_text(json.dumps({"segments": segs, "duration": round(new_dur, 3), "source": src.name}, indent=1))
     print(f"tighten: {dur:.1f} s → {new_dur:.1f} s ({len(cuts)} pauses shortened) → {rel_display(out)}")
     return 0

@@ -1,0 +1,8 @@
+{
+  "id": "cd45c175-c9ca-4055-932b-2de7e77f8c5d",
+  "job": "2026-12-008",
+  "note": "Pauses wrong: unneeded pauses kept, needed pauses missing",
+  "createdAt": "2026-12-20T08:44:03.504Z",
+  "resolution": "Cut the 1.2 s mid-sentence pause after 'basnuhunchha' to 0.7 s (punch-in hides the jump); scene changes into Tara, Tesaile and the ending now breathe 0.9-1.25 s; 1247 onset re-pinned; checked in words.json",
+  "resolvedAt": "2026-12-20T09:12:29.755Z"
+}

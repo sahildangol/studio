@@ -20,8 +20,8 @@ paisa_files` (copies `voice.json` `{"tail": "signoff"}` + `audio.json`). Shared 
   "Mahina ko 20" calendar → "gate aaudai" spending flies out → "zero" sad face + moth.
 - **Story object:** one money object carries the whole reel (jars, wallet, phone balance) and
   changes with the voice; illustrative amounts are examples, never advice.
-- **Sound:** warm, playful bed (`dreamer.mp3`, boost ≈ 0.12); vacuums before "Upaya"/solution and
-  the verdict; money SFX (coin, coins, cash, latch, nope, page_flip).
+- **Sound:** warm, playful bed (`dreamer.mp3`, boost ≈ 0.12); one continuous bed, no vacuums, no lifts (Sahil 20 Dec:
+  "restarting in the middle" breaks attention); money SFX (coin, coins, cash, latch, nope, page_flip).
 - **Post captions:** Instagram = hook question, the takeaway as 3–4 emoji lines, "example only"
   line, comment question, share line, "Educational only, not investment advice", music credit,
   hashtags `#FinShark` + 3–4 topic tags from the search phrase + `#Nepal #NepaliReels`. TikTok =

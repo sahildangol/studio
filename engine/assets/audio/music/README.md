@@ -1,11 +1,12 @@
 # Music library
 
-Pick a bed whose mood fits the episode; `reel.py mix` levels, ducks and envelopes it.
+Pick a bed whose mood fits the episode and that phones can actually play (energy in 300 Hz–5 kHz, not only bass); `reel.py mix` levels, ducks and envelopes it.
 Kevin MacLeod tracks are CC BY 4.0 — put "Music: Kevin MacLeod (incompetech.com), CC BY 4.0"
 in the post caption.
 
 | File | Length | Licence | Notes |
 |---|---:|---|---|
+| `felt_pulse_101bpm.wav` | 78 s | In-house | Soft electric keys, brush percussion and a quieter middle section. Resolves at 45.38 s. |
 | `thinking_music.mp3` | 196 s | Kevin MacLeod, CC BY 4.0 | 125 BPM electric-piano suspense; NEPSE & Gold Files default |
 | `crypto.mp3` | 204 s | Kevin MacLeod, CC BY 4.0 | 80 BPM rhythmic suspense (video_008) |
 | `deliberate_thought.mp3` | 177 s | Kevin MacLeod, CC BY 4.0 | calm thoughtful (video_007, 010) |
@@ -16,7 +17,7 @@ in the post caption.
 | `division.mp3` | 66 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
 | `hitman.mp3` | 201 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
 | `investigations.mp3` | 94 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
-| `stay_the_course.mp3` | 272 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
+| `stay_the_course.mp3` | 272 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist). Almost all energy < 250 Hz: inaudible on phone speakers (FinShark 20 Dec: "music missing") |
 | `the_complex.mp3` | 268 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
 | `unanswered_questions.mp3` | 166 s | Kevin MacLeod, CC BY 4.0 | candidate (video_008 shortlist) |
 | `voxel_revolution.mp3` | 130 s | Kevin MacLeod, CC BY 4.0 | upbeat driving electronic; creator said it did not suit Gold Files (video_011) |
@@ -27,3 +28,4 @@ in the post caption.
 
 New track: download a licensed one, add a row here, never edit a track in place.
 | `dreams_become_real.mp3` | 410 s | Kevin MacLeod, CC BY 4.0 | cinematic documentary; quiet 0–45 s then a ~6 dB lift, resolves ~110 s (video_016 medical; video_014 NEPSE with music_in 12 → lift on the breakout scene) |
+| `inspired.mp3` | 159 s | Kevin MacLeod, CC BY 4.0 | uplifting piano/strings, steady level (5 dB), mid-range that phones play (21 % in 300 Hz–5 kHz) but almost nothing in the 1–4 kHz speech band; 2026-12-006 rev 2 |

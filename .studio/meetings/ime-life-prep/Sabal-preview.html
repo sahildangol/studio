@@ -1,0 +1,37 @@
+<!doctype html><html lang="ne"><meta charset="utf-8"><title>IME Life • Sabal • Concept only</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#242329;overflow:hidden;font-family:Arial,sans-serif;color:#211d24}#art{width:540px;height:960px;position:absolute;inset:50% auto auto 50%;background:#f8f5ef;overflow:hidden}
+header,footer{position:absolute;left:40px;right:46px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:1.6px;font-weight:700}header{top:91px;border-top:3px solid #211d24;padding-top:14px}header b{font-size:19px;letter-spacing:-.4px}footer{bottom:146px;font-size:12px;letter-spacing:.7px;color:#776f72}
+i{display:inline-block;width:8px;height:8px;background:#c61138;border-radius:50%;margin:0 8px 1px 0}em{color:#c61138;font-style:normal}
+.ne{font-family:"Devanagari Sangam MN","Noto Sans Devanagari",sans-serif;font-weight:bold}
+#stage{position:absolute;left:39px;top:189px;width:437px}#q{font-size:46px;line-height:1.26;min-height:135px}#visual{height:240px;padding-top:15px}#note{font-size:29px;line-height:1.42;border-top:1.5px solid #bfb6b6;padding-top:26px}
+.big{display:flex;align-items:center;font-size:123px;font-weight:700;letter-spacing:-6px;line-height:1.3}.big span{font-size:57px;letter-spacing:0;color:#afa4a4;padding:0 24px}
+.label{display:flex;align-items:baseline;justify-content:space-between;font-size:19px;font-weight:bold;margin-bottom:8px}.label strong{font-size:27px}.row{display:flex;gap:3px;height:29px;margin-bottom:22px}.row b{background:#dbd6d2;flex:1;border-radius:2px;transform-origin:bottom}.entry{background:white;padding:12px 17px;font-size:20px;font-weight:bold;margin:0 0 14px;border:2px solid;display:flex;align-items:center;justify-content:space-between}.entry strong{font-size:33px}
+#track{width:100%;height:6px;background:#c61138;position:absolute;bottom:0;transform-origin:left}
+</style>
+<div id="art"><header><b><em>IME</em> Life　/　Sabal</b><span><i></i>CONCEPT</span></header>
+<div id="stage"><div class="ne" id="q"></div><div id="visual"></div><div class="ne" id="note"></div></div>
+<footer>SAHIL DANGOL　 /　 FOR REVIEW ONLY <span id="counter"></span></footer><div id="track"></div></div>
+<script>
+let steps=[
+[0,'५ वर्ष तिरेपछि<br>बीमा पनि सकिन्छ?', 'आइएमई सवल योजनाको एउटा<br>उदाहरण हेरौँ।'],
+[4,'बीमाशुल्क तिर्ने अवधि<br><em>५ वर्ष</em> रोज्दा…','यस उदाहरणमा बीमाशुल्क<br>सुरुका ५ वर्ष तिरिन्छ।'],
+[8.6,'बीमाको अवधि भने<br><em>२० वर्ष</em> हुन सक्छ।','५ वर्षमै भुक्तानी सकिए पनि<br>बीमा अवधि बाँकी हुन्छ।'],
+[13.3,'क्याल्कुलेटरमा यी<br>दुई कुरा हेर्नुहोस्।','एउटा बीमाको अवधि हो। अर्को<br>बीमाशुल्क तिर्ने अवधि हो।'],
+[18,'आफ्नो प्रस्तावमा<br>दुवै अवधि सोध्नुहोस्।','यो एउटा उदाहरण हो। बीमालेखका<br>सर्तहरू लागू हुन्छन्।']]
+function resize(){art.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/540,innerHeight/960)+')'}resize();onresize=resize
+let ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3
+function draw(t){
+let k=steps.findLastIndex(x=>x[0]<=t),[start,title,copy]=steps[k],dt=t-start
+q.innerHTML=title;note.innerHTML=copy;counter.innerText='0'+(k+1)+'   /   05'
+const line=(label,n,c,delay)=>'<div class="label ne" style="color:'+c+'">'+label+'<strong>'+(n==5?'५':'२०')+' वर्ष</strong></div><div class="row">'+Array.from({length:20},(_,i)=>'<b style="'+(i<n?'background:'+c+';transform:scaleY('+ease((dt-delay-.046*i)*3.6)+')':'')+'"></b>').join('')+'</div>'
+const field=(label,n,color)=>'<div class="entry" style="color:'+color+'">'+label+'<strong>'+n+'</strong></div>'
+visual.innerHTML=k==0?'<div class="big">05<span>या</span><em>20?</em></div>':k<3?line('बीमाशुल्क तिर्ने अवधि',5,'#c61138',k==1?.2:-2)+(k==2?line('बीमा अवधि',20,'#211d24',.18):'<div style="font-size:17px;letter-spacing:2px;margin-top:43px">PAYING TERM</div>'):k==3?field('Policy Term','20','#211d24')+field('Paying Term','05','#c61138'):line('बीमाशुल्क तिर्ने अवधि',5,'#c61138',.1)+line('बीमा अवधि',20,'#211d24',.32)
+q.style.transform='translateY('+(1-ease(dt*2.1))*15+'px)'
+visual.style.transform='translateY('+(1-ease(dt*1.7))*22+'px)'
+note.style.opacity=ease((dt-.42)*1.95);note.style.transform='translateY('+(1-ease((dt-.42)*1.95))*19+'px)'
+track.style.transform='scaleX('+t/23+')'
+}
+let start=performance.now(),paused=false,offset=0;function tick(now){if(!paused)draw((offset+(now-start)/1000)%23);requestAnimationFrame(tick)}draw(0)
+if(new URLSearchParams(location.search).has('render')===false){requestAnimationFrame(tick);document.onclick=()=>{let t=performance.now();if(!paused)offset=(offset+(t-start)/1000)%23;start=t;paused=!paused}}
+</script></html>

@@ -4,7 +4,7 @@ clientId: finshark
 jobId: 2026-12-008
 title: Online thagi bhayo bhane 1247
 status: draft
-version: 5
+version: 7
 createdAt: 2026-12-17
 sources: research.md
 ---
@@ -19,7 +19,9 @@ sources: research.md
 - **You need to find or capture:**
   - Nothing to capture.
 
-How-to · Trigger: NRB notice asking fraud victims to call 1247 (24 hours, Cyber Bureau) + the searched question "online thagi bhayo bhane ke garne" · Hook A FACE · First frame **THAGI? 1247** · 174 words ≈ 71 s on paper → ≈ 79–84 s recorded · Tue 29 Dec 2026 7am · Full FACE with B-roll cut-ins · Experiment: full-face trust reel vs the hybrids · Search phrase **online thagi bhayo bhane ke garne** · Checklist 11/11
+How-to · Trigger: NRB notice asking fraud victims to call 1247 (24 hours, Cyber Bureau) + the searched question "online thagi bhayo bhane ke garne" · Hook A FACE · First frame **THAGI? 1247** · 174 words ≈ 71 s on paper → ≈ 79–84 s recorded · Tue 29 Dec 2026 7am · Hybrid: FACE 1, 3, 5, 7 · VOICE 2, 4, 6 (motion graphics) · Experiment: alternating FACE/VOICE beats · Search phrase **online thagi bhayo bhane ke garne** · Checklist 11/11
+
+**v7 (20 Dec, shoot split):** no longer full face (Sahil). VOICE = the three graphic beats (2 NRB notice, 4 money hopping, 6 the details to keep ready); FACE = hook, wrong belief, tip, ending (≈ 52 % of words). Lines unchanged.
 
 **v6 (19 Dec, funnel):** one tip (block first, then 1247 with three facts). Cut: how the scam works and "no bank asks OTP" (prevention is its own reel). Added the wrong belief (shame / waiting) and why speed matters, told as a description with no times or percentages. Sahil's 006 voice edits applied.
 
@@ -51,11 +53,11 @@ Hooks rejected 19 Dec: "Online thagi bhayo? Turuntai 1247 ma phone garnuhos." (v
 | # | Phase | Mode | Spoken line (bridge in bold) | On-screen text | Visual / transition |
 |---|---|---|---|---|---|
 | 1 | Hook | FACE | Bank ya wallet bata tapai le napathai paisa gayo bhane, sabai bhanda pahila yo char ank yaad garnuhos: 1247. | THAGI? 1247 | Face, lime band; 1247 punches in digit by digit on the spoken number |
-| 2 | Premise | FACE | Yo Nepal Prahari ko Cyber Bureau ma 24 ghanta chalne number ho, jaha online thagi report garna Rastra Bank le nai bhaneko chha. | 1247 · 24 GHANTA · CYBER BUREAU | Cut-in: NRB 1247 notice crop beside the face (`ScreenshotZoom`, from input/sources/) |
+| 2 | Premise | VOICE | Yo Nepal Prahari ko Cyber Bureau ma 24 ghanta chalne number ho, jaha online thagi report garna Rastra Bank le nai bhaneko chha. | 1247 · 24 GHANTA · CYBER BUREAU | Full screen: NRB 1247 notice crop (`ScreenshotZoom`, from input/sources/), 1247 and 24 ghanta highlight on the words |
 | 3 | Wrong belief | FACE | **Tara** paisa gayo bhane, dherai jana lajayera chup lagnuhunchha, ya paisa ta gaihalyo bhanera kurnuhunchha. | LAJ · KURAI ✕ | Face, softer punch-in; a phone face-down on a table |
-| 4 | Why it matters | FACE | **Kinaki** thag le paisa euta khata bata arko, ani arko bata arko khata ma sardai lagchha, tesaile chadai report garnu jaruri chha. | KHATA → KHATA → KHATA | Cut-in: `Hopper` (ShareKit) money block hopping across three account cards |
+| 4 | Why it matters | VOICE | **Kinaki** thag le paisa euta khata bata arko, ani arko bata arko khata ma sardai lagchha, tesaile chadai report garnu jaruri chha. | KHATA → KHATA → KHATA | Full screen: `Hopper` (ShareKit) money block hopping across three account cards |
 | 5 | Tip | FACE | **Tesaile** lajaunu pardaina, tapai eklai hunuhunna. Pahila aafno bank ya wallet ko official number ma phone garera account block garaunuhos, ani 1247 ma phone garnuhos. | 1. BANK/WALLET: BLOCK · 2. 1247 | Face; cut-in `PhoneDial` 1247 (call rings on "1247") |
-| 6 | How | FACE | **1247 ma phone garda**, transaction ID, kati paisa ra kati baje gayo, yo tin kura tayar rakhnuhos, sangai thag ko number, message ra link ko screenshot pani nametaunuhos. | TXN ID · RAKAM · SAMAYA · SCREENSHOT | Cut-in: `WalletTxnCard` (blurred), three fields highlight one by one; screenshot icons stack |
+| 6 | How | VOICE | **1247 ma phone garda**, transaction ID, kati paisa ra kati baje gayo, yo tin kura tayar rakhnuhos, sangai thag ko number, message ra link ko screenshot pani nametaunuhos. | TXN ID · RAKAM · SAMAYA · SCREENSHOT | Full screen: `WalletTxnCard` (blurred), three fields highlight one by one; screenshot icons stack |
 | 7 | Ending | FACE | Mobile banking chalaune aama-buwa lai yo video pathaunuhos, **ani** tapai lai yesto phone kahile aayeko chha ta, comment ma bhannuhos. | Aama-buwa lai pathaunuhos | Face, hold 0.6 s → end |
 
 ## Flow
@@ -71,7 +73,7 @@ Online thagi bhayo bhane lajaunu pardaina: pahila aafno bank ya wallet ma accoun
 - ≈ 12 s: the viewer's own reaction named (shame, waiting): the share trigger for families.
 - ≈ 20 s: why waiting costs (money hops) → the two steps on camera.
 - ≈ 35 s: the three things to keep ready; saves.
-- Cut-in every 3–4 s on the full-face reel.
+- FACE and VOICE alternate every beat; a graphic change every 2–3 s inside the VOICE beats.
 
 ## Caption
 Online thagi bhayo bhane ke garne? ⏱️ Pahila bank/wallet ko official number ma account block → 1247 (Cyber Bureau, 24 ghanta) → transaction ID, rakam, samaya tayar → screenshot rakhnuhos. OTP, PIN, screen share kasailai nadinuhos. Aama-buwa lai pathaunuhos 🙏 Educational only, not investment advice.

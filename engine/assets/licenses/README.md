@@ -2,6 +2,7 @@
 
 | Asset | Source | Licence |
 |---|---|---|
+| `audio/music/felt_pulse_101bpm.wav` | Synthesized locally for FinShark 004 using work/score.py | In-house, no external samples or attribution |
 | `audio/music/*.mp3` | Kevin MacLeod, incompetech.com | CC BY 4.0 — credit in post caption |
 | `audio/music/voxel_revolution.mp3` | Kevin MacLeod "Voxel Revolution", incompetech.com (downloaded 2026-11-21) | CC BY 4.0 — credit in post caption |
 | `audio/music/dreamer.mp3` | Kevin MacLeod "Dreamer", incompetech.com (downloaded 2026-11-28) | CC BY 4.0 — credit in post caption |

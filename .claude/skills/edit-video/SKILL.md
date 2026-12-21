@@ -160,11 +160,21 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
   profile match, so `status` flags a missing `.venv-df`) → EQ to the client's lav profile + `CLARITY` offsets
   (`scripts/voice_match.py`) → de-ess → compression; the head clip gets the same denoise. QC fails beyond ±3 dB off the
   profile. Prefer no pause `gate` (natural room tone); QC's music check subtracts the voice's own pause noise.
+- **Natural voice option:** `voice.json` `"natural": true` = DeepFilterNet capped at 18 dB, rumble cut, soft 2:1, no
+  profile/CLARITY EQ; clips (memo, head, faces) are only evened against each other (`"even"` strength, default 0.45, two
+  passes; QC: clips agree within ±4.5 dB). Use it when a client says the voice sounds processed.
+- **Tight cuts:** `work/tighten.json` (`keep`, `keep_sentence`, `min`, `lead`, `tail`) → `reel.py tighten $J` after `prep`;
+  it re-times `faces.json` and writes `cuts.json` (cut times = cumulative segment lengths, for punch-ins). Pinned
+  `onsets.json` values are on the pre-tighten timeline: remove the file before tightening, then re-pin by RMS.
+  Tighten also rebuilds `face_cut.webm` / `face_track.json`; a stale cut-out shows a second, out-of-sync person.
 - **SFX = the object's real sound:** coin/coins, page_flip, cash, latch, nope, swish, bubble/soft_pop, sparkle, flutter,
   notify; `pop` only as fallback (`assets/audio/sfx/README.md`; new ones in `scripts/generators/make_sfx_pack.py`). Each
   has a visible cause on its frame; `pan` = (x − 540) / 540 × 0.6; object sounds at −1…−4 dB, repeats −4…−6 dB (−5…−8 dB
   everywhere was inaudible on a phone); a soft whoosh (−4…−6 dB) on every scene change; no SFX for camera glides, none
   over a key word, no shower in the last 20 s. A 90 s reel lands around 35–45 cues; QC drops stacked ones.
+- **Music must reach a phone speaker** (nothing below ~250 Hz plays): a bed with most energy in the sub-bass
+  (`stay_the_course`, `wallpaper`) is "missing" on a phone at any QC-safe level. Check the README's phone-band note;
+  measure 300 Hz–5 kHz share before choosing a new track (≥ 15 %).
 - **Music:** the series bed, else grep `assets/audio/music/README.md`: upbeat and light for explainers (fun, never the
   slow thoughtful beds unless the client says so), chosen per topic. Start `boost` at 0.6; QC settles it at the loudest
   level that keeps ≥ 11 dB under the voice (a bed QC pushes below ~0.15 means a setup or noise problem: fix that, never

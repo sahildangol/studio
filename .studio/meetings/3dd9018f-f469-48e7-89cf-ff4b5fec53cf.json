@@ -1,0 +1,16 @@
+{
+  "id": "3dd9018f-f469-48e7-89cf-ff4b5fec53cf",
+  "version": "3dc7d464-ecd0-4ac0-9c24-1ef0f8c05abf",
+  "updatedAt": "2026-12-18T14:47:37.380Z",
+  "actions": [
+    {
+      "text": "Follow Up",
+      "due": "2026-12-21",
+      "done": false
+    }
+  ],
+  "status": "open",
+  "title": "Edwise Foundation",
+  "date": "2026-12-16",
+  "notes": "Edit Only Proposal Sent.\nAwaiting Reply."
+}

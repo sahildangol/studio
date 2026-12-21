@@ -1,0 +1,8 @@
+{
+  "id": "8ad5d989-65b5-4b45-91c8-e94ca1a59acf",
+  "job": "2026-12-004",
+  "note": "Same as 006/008: background music inaudible, voice over-processed/unnatural; check pauses, grade and real documents",
+  "createdAt": "2026-12-20T10:12:49.437Z",
+  "resolution": "Voice rebuilt in natural mode (clips agree within 3.7 dB); bed switched from the bass-heavy felt_pulse at boost 0.15 + pocket + gate to Kevin MacLeod 'Inspired', about 9 dB under the voice in pauses; credit added to captions.md. Pauses were already ≤ 0.8 s, the grade and real HIB notice kept; timeline unchanged (checked by cross-correlation), QC clean",
+  "resolvedAt": "2026-12-20T10:17:42.654Z"
+}
