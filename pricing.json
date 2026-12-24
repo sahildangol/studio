@@ -1,5 +1,5 @@
 {
-  "source": "The pitch PDF in pitch/ is the source of truth (built by clients/finshark/jobs/2026-12-020/deck/build_deck_v15.py). Change a price in both places.",
+  "source": "The pitch PDFs in pitch/ (same prices in all three) are the source of truth (built by clients/finshark/jobs/2026-12-020/deck/build_deck_v16.py). Change a price in both places.",
   "currency": "NPR",
   "tdsPct": 15,
   "tdsNote": "Prices are the client's total, TDS included. The client pays 15% of it to IRD as TDS, so I receive price × 0.85.",
@@ -17,16 +17,16 @@
     "3m": { "label": "3-month growth plan", "note": "Price locked 3 months, +3 extra videos over the term" }
   },
   "packages": {
-    "edit-basic":    { "service": "You record, we edit", "reels": 4,  "posts": 0, "price": 14500, "extras": [] },
-    "edit-standard": { "service": "You record, we edit", "reels": 8,  "posts": 0, "price": 24000, "extras": [] },
-    "edit-premium":  { "service": "You record, we edit", "reels": 12, "posts": 0, "price": 33000, "extras": [] },
-    "basic":    { "service": "Done for you", "reels": 4,  "posts": 2, "price": 21500, "extras": [] },
-    "standard": { "service": "Done for you", "reels": 8,  "posts": 4, "price": 38000, "extras": ["Monthly topic call"] },
-    "premium":  { "service": "Done for you", "reels": 12, "posts": 6, "price": 53000, "extras": ["Monthly topic call"] }
+    "edit-basic":    { "service": "You record, we edit", "reels": 4,  "posts": 0, "price": 14499, "extras": [] },
+    "edit-standard": { "service": "You record, we edit", "reels": 8,  "posts": 0, "price": 23999, "extras": [] },
+    "edit-premium":  { "service": "You record, we edit", "reels": 12, "posts": 0, "price": 32999, "extras": [] },
+    "basic":    { "service": "Done for you", "reels": 4,  "posts": 2, "price": 19999, "extras": [] },
+    "standard": { "service": "Done for you", "reels": 8,  "posts": 4, "price": 37999, "extras": ["Monthly topic call"] },
+    "premium":  { "service": "Done for you", "reels": 12, "posts": 6, "price": 52999, "extras": ["Monthly topic call"] }
   },
-  "single": null,
+  "single": 5499,
   "custom": {
-    "note": "One-off videos (single) and more than 12 reels (rates) have no price in the pitch, so quotes for them are off until a rate is set here.",
+    "note": "One-off Done for you videos are in the pitch (single). More than 12 reels (rates) has no price there, so quotes for it are off until a rate is set here.",
     "rates": [],
     "perPost": 500,
     "reelsPerPost": 2
