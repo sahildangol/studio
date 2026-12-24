@@ -53,7 +53,9 @@ export const ChunkCaptions: React.FC<{
    *  brand-positive keywords/numbers/active word; on footage the chunk sits on a paper pill (FinShark's look).
    *  "ink": all-ink words, for a bright HookCard where coloured words are unreadable. */
   palette?: "inkGreen" | "ink" | "gold";
-}> = ({ captions, onFootage, keywords = [], maxWords = 4, maxChars = 26, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false, maxWidth = 960, palette = "gold" }) => {
+  /** Calm style only: keyword/number colour (default: brand goldDeep), when the brand colour is too pale on paper. */
+  keyColor?: string;
+}> = ({ captions, onFootage, keywords = [], maxWords = 4, maxChars = 26, fontSize = 58, time, calm = brand.motion.calm || brand.captions.style === "calm", opacity: mul = 1, strongOnFootage = false, maxWidth = 960, palette = "gold", keyColor = colors.goldDeep }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const now = time ?? frame / fps;
@@ -133,7 +135,7 @@ export const ChunkCaptions: React.FC<{
                     display: "inline-block",
                     margin: "0 7px",
                     fontWeight: key ? 800 : 700,
-                    color: key ? colors.goldDeep : colors.ink,
+                    color: key ? keyColor : colors.ink,
                     opacity: upcoming ? 0.4 : 1,
                   }}
                 >

@@ -1,0 +1,8 @@
+{
+  "id": "8b7d4a79-58b0-4502-b722-3cac0c272dc4",
+  "job": "2026-12-020",
+  "note": "At 0:42 the transition is jittery and incomplete: something of the old picture is left over.",
+  "createdAt": "2026-12-24T01:18:47.317Z",
+  "resolution": "Overlapping fades at 0:42 and the page slide at 0:38 replaced: the old picture is gone before the new one arrives; same fix at every join, 1:38 and 1:47 included. Checked frame by frame on the final render.",
+  "resolvedAt": "2026-12-24T01:25:41.350Z"
+}

@@ -26,6 +26,32 @@ Do all of this on the first cut; Sahil should never have to say it again.
   Never alternate the zoom to mask a cut. Use a steady crop and smooth tracking.
 - **Framing.** Use 008 as the reference. Center the presenter on the full frame, with eyes in the upper third,
   a little clear space above the hair, and shoulders visible. Check the hook, turns and ending separately.
+  Head (hair to chin) ≈ 45 % of the frame height; the worn chair arms, curtain and desk stay out of frame. In a small
+  window the whole head shows, with space above the hair: zoom out or change the window's shape, never crop the head
+  (pitch 2026-12-020, 23 Dec).
+- **A line re-recorded later must sound like the first take** (pitch 2026-12-020; the first match was "still so clearly
+  visible"). Run both takes through the approved voice preset first, then match the new one to the old: tone, level
+  movement and depth between words, natural pace (≤ 4 % faster) and the old take's pauses and room sound. Judge it with
+  the new-against-old score in that job's `work/voice_blend.py` + `build_voice.py`, never by tone alone. New lines sit
+  under full-frame graphics. Ask for pick-ups with the same mic in the same place.
+- **Transitions: one picture is gone before the next arrives, nothing travels across the screen** (24 Dec: a half-second page
+  slide was "very jittery", overlapping fades left "something of the old video"). Face to graphic and back: plain paper wipes
+  over the shot with a soft edge in 0.5 s, the graphic fades in only once his face is covered and is gone before he shows
+  again. Graphic to graphic: the old one fades out fully, then the new one fades in. Never see-through over his face. If a
+  word was cut, hold the face still until he speaks, so it is never mouthed. Reference: `Page` in job 020's `Video.tsx`.
+- **Mixed recordings: as few switches as possible.** Keep all new lines together in one block instead of weaving them
+  between old ones. After any cut, read the script aloud from the top: each line must follow from the one before; if a
+  line lost its follow-up ("dui din lagthyo"), cut it too. More than a few new lines = ask for the whole script in one take.
+- **Positioning in pitches:** quality people return to and the full content cycle. Never "low rate", never a promise of
+  views. End on the thank-you, then a closing card; no extra line after it.
+- **Pitches show real work (24 Dec, on 2026-12-020: "boring… everything feels repeated").** Fill the frames with shots from finished
+  reels and real source documents, each shot used once; no icon placeholder where a real shot exists. Mix face hooks with graphic
+  shots. How: that job's `work/reels.json` + `cut_reels.py`; for the pricing PDF, `deck/build_deck.py`.
+- **Before/after (24 Dec: "not much satisfactory… make it a lot clearer").** Same photo, same size, side by side: plain on the left; on the
+  right a designed frame (new background, big title behind the head, 2–3 drawn graphics breaking out of the phone, one caption).
+  Reference: `jobs/2026-12-020/deck/page5/`.
+- **Never show raw recordings of Sahil (24 Dec).** Nothing from a job's `input/*.MOV` in a video, PDF, cover or still that leaves the
+  studio: no wide shot of the room or home clothes, no crop of one. For "before", use a plain close-up from a finished reel or a drawing.
 - **Graphics.** Let captions carry the sentence. Use a visual instead of a second headline or an extra
   explanatory line. Keep source evidence, necessary interface labels and details people need to act.
 - **Music: calm, low, continuous (round 3, 20 Dec: "very loud… party music… restarting in the middle").** Educational,
