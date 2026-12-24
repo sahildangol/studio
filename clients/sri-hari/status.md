@@ -4,7 +4,7 @@
 Sri Hari Securities · ended · no plan · 0 reels delivered this month · no billing this month · 0 open jobs · last: "Stage: ended"
 
 - Plan: no plan
-- Delivered this month: 0 reels (up to 90 s = 1 reel, up to 3 min = 2)
+- Delivered this month: 0 reels (Any video up to 3 min = 1 reel; longer = 2 reels)
 - Payments: Rs 0 paid of Rs 0
 - Open jobs:
   - none

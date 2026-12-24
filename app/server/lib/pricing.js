@@ -1,13 +1,12 @@
-// Price calculator. Rules from pricing.json (client PDF v3): one Full Service offer, prices excl. 15% TDS;
-// limits count reels (up to 90 s = 1, up to 3 min = 2); payment is 100% upfront or 50% upfront + 50% midway.
+// Price calculator. Rules from pricing.json (the pitch PDF): two services, prices include 15% TDS;
+// limits count reels (up to 3 min = 1, longer = 2); payment is 100% upfront or 50% upfront + 50% midway.
 import { PRICING, HttpError } from "./store.js";
 
 const roundUp = (x, step) => Math.ceil(x / step) * step;
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const int = (v) => Math.max(0, Math.floor(Number(v) || 0));
 
-/** What the client pays in total when they deduct TDS from `price` (price is what I receive). */
-export const withTds = (price, p = PRICING()) => Math.round(price / (1 - p.tdsPct / 100));
+/** What reaches me after the client pays TDS to IRD out of `price` (price is the client's total). */
+export const afterTds = (price, p = PRICING()) => Math.round(price * (1 - p.tdsPct / 100));
 
 export function splits(price, p = PRICING()) {
   return Object.fromEntries(Object.entries(p.payment).map(([k, o]) => [k, {
@@ -27,7 +26,7 @@ export function reelUnits(minutes, p = PRICING()) {
 }
 
 /** Custom per-reel rate for a reel count (highest `from` that applies). */
-export const customRate = (units, p = PRICING()) => p.custom.rates.filter((r) => units >= r.from).at(-1)?.perReel ?? p.custom.rates[0].perReel;
+export const customRate = (units, p = PRICING()) => p.custom.rates.filter((r) => units >= r.from).at(-1)?.perReel ?? null;
 
 export function quote({ shortReels = 0, longReels = 0, priorityReels = 0, extraRevisions = 0 } = {}) {
   const p = PRICING();
@@ -45,28 +44,31 @@ export function quote({ shortReels = 0, longReels = 0, priorityReels = 0, extraR
   };
   const finish = (o) => {
     const price = o.lines.reduce((t, x) => t + x.amount, 0);
-    options.push({ ...o, price, withTds: withTds(price, p), perReel: Math.round(price / units), payment: splits(price, p) });
+    options.push({ ...o, price, received: afterTds(price, p), perReel: Math.round(price / units), payment: splits(price, p) });
   };
   const revisions = `${p.revisionsIncluded} revision rounds on script and video`;
 
-  if (units <= 3)
+  if (units <= 3 && p.single)
     finish({ label: "One-off", kind: "single", reels: units,
       lines: addOns(p.single, [{ label: `${units} reel${units > 1 ? "s" : ""} × ${rs(p.single)}`, amount: units * p.single }]),
       includes: [revisions], notes: [] });
 
-  // Monthly packages: smallest tier that fits the reel count.
-  const fit = Object.entries(p.packages).find(([, t]) => units <= t.reels);
-  if (fit) {
+  // Monthly packages: smallest tier of each service that fits the reel count.
+  for (const service of new Set(Object.values(p.packages).map((t) => t.service))) {
+    const fit = Object.entries(p.packages).find(([, t]) => t.service === service && units <= t.reels);
+    if (!fit) continue;
     const [name, t] = fit;
-    finish({ label: cap(name), kind: "package", tier: name, reels: t.reels, posts: t.posts,
-      lines: addOns(t.price / t.reels, [{ label: `${cap(name)} plan: ${t.reels} reels + ${t.posts} posts a month`, amount: t.price }]),
+    finish({ label: `${service}, ${t.reels} videos`, kind: "package", tier: name, reels: t.reels, posts: t.posts,
+      lines: addOns(t.price / t.reels, [{ label: `${t.reels} reels${t.posts ? ` + ${t.posts} posts` : ""} a month`, amount: t.price }]),
       includes: [revisions, ...t.extras], notes: units < t.reels ? [`Uses ${units} of the ${t.reels} reels.`] : [] });
   }
 
   // Custom: more reels than the biggest package.
   const maxReels = Math.max(...Object.values(p.packages).map((t) => t.reels));
-  if (units > maxReels) {
-    const rate = customRate(units, p), posts = Math.floor(units / p.custom.reelsPerPost);
+  const rate = customRate(units, p);
+  if (units > maxReels && !rate) warnings.push(`More than ${maxReels} reels has no set price: agree one, then ./studio plan <client> custom --price N.`);
+  else if (units > maxReels) {
+    const posts = Math.floor(units / p.custom.reelsPerPost);
     const lines = [{ label: `${units} reels × ${rs(rate)}`, amount: units * rate },
       { label: `${posts} graphic posts × ${rs(p.custom.perPost)}`, amount: posts * p.custom.perPost }];
     const raw = lines[0].amount + lines[1].amount, rounded = roundUp(raw, p.roundTo);

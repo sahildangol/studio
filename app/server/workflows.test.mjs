@@ -65,6 +65,12 @@ try {
   }
   assert.match(await (await fetch(base)).text(), /Log meeting/);
   assert.equal((await fetch(`${base}/meetings.js`)).status, 200);
+  for (const name of ["local", "international"]) {
+    const pdf = await fetch(`${base}/pitch/${name}.pdf`);
+    assert.equal(pdf.headers.get("content-type"), "application/pdf");
+    assert.match(await pdf.text(), /^%PDF/);
+  }
+  assert.equal((await fetch(`${base}/pitch/other.pdf`)).status, 404);
   const [first] = (await api()).meetings;
   assert.equal(first.id, meetingId);
   assert.equal(first.actions[0].due, "2027-01-05");

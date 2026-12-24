@@ -18,9 +18,9 @@ facts in `~/buisness/outreach/<date>-<client>-deal.md`. Reference build: `~/buis
 - Package: reels/month, posts/month, length (default 70–80 s, under 90 s), language (Romanized Nepali or English),
   platforms (TikTok + Instagram/Facebook).
 - Who does what: do they bring script + raw footage? Do we refine scripts? Who posts?
-- Price **net to Sahil**, and the split (edit = main part; graphics; script). Read `~/buisness/pitch/pricing-plan-v3.html`
+- Price: the client's **total, TDS included**, and the split (edit = main part; graphics; script). Read `pricing.json`
   before quoting any number. Never raise a price the client already agreed to.
-- Tax: personal PAN → no bill/VAT; client deposits 15% TDS on top (gross = net / 0.85; show net + TDS = total).
+- Tax: personal PAN → no bill/VAT; client deposits 15% TDS out of the total (net = total × 0.85; show net + TDS = total).
 - Payment terms (default: monthly, 100% at start or month-end; no 50/50 unless Sahil says), term (trial vs 3 months).
 - Weekly rhythm (default: scripts by Friday → we refine Sat–Sun → approval by Monday → raw video → ~48 h per reel).
 
@@ -34,7 +34,7 @@ Anything not stated by Sahil or found in research is left out — never invent p
 
 ## 3. Page structure (8 A4 pages max — shorter is better)
 1. **Cover** — client logo, "For <decision-maker> ji · <Org>", one-line promise, 3 phone mock-ups, a big price card
-   (reels/month · rhythm · posts/month · Rs net/month, "TDS by <client> (page N)"). Our name/phone/email only.
+   (reels/month · rhythm · posts/month · Rs total/month, "TDS included (page N)"). Our name/phone/email only.
 2. **The plan** — their numbers today (best vs recent views), the goal (the right audience, not views), how it works
    in 4 steps (mark who owns each: Client / Us / **Both** for "ready to post": we deliver files + captions per
    platform, they post), who owns what.

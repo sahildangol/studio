@@ -1,47 +1,46 @@
 <!doctype html><meta charset="utf-8"><!-- Page 5 "after" picture. render.sh -> ../assets/after.webp. All graphics are drawn here; only the photo comes from reel 006. -->
 <style>
-@font-face{font-family:Pop;font-weight:900;src:url(file:///Users/sahil/reels/public/fonts/Poppins-Black.ttf)}
-@font-face{font-family:Pop;font-weight:800;src:url(file:///Users/sahil/reels/public/fonts/Poppins-ExtraBold.ttf)}
-@font-face{font-family:Pop;font-weight:700;src:url(file:///Users/sahil/reels/public/fonts/Poppins-Bold.ttf)}
-@font-face{font-family:Pop;font-weight:600;src:url(file:///Users/sahil/reels/public/fonts/Poppins-SemiBold.ttf)}
+@font-face{font-family:Pop;font-weight:900;src:url(../../../../../../engine/brand/typography/Poppins-Black.ttf)}
+@font-face{font-family:Pop;font-weight:800;src:url(../../../../../../engine/brand/typography/Poppins-ExtraBold.ttf)}
+@font-face{font-family:Pop;font-weight:700;src:url(../../../../../../engine/brand/typography/Poppins-Bold.ttf)}
+@font-face{font-family:Pop;font-weight:600;src:url(../../../../../../engine/brand/typography/Poppins-SemiBold.ttf)}
 *{box-sizing:border-box;margin:0}html,body{background:transparent}
 body{width:900px;height:1080px;padding-left:50px;overflow:hidden}.all{width:800px;height:1080px;position:relative;font-family:Pop;color:#15171c}
 .abs{position:absolute}
 .phone{position:absolute;left:120px;top:50px;width:560px;height:980px;border-radius:66px;background:#0c1210}
-.scr{position:absolute;inset:14px;border-radius:53px;overflow:hidden;background:radial-gradient(circle at 50% 34%,#5cc79d 0,#2f966f 38%,#14604a 74%,#0e4234 100%)}
-.scr .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:66.5px 66.5px}
-.ttl{position:absolute;left:0;right:0;top:62px;text-align:center;font-weight:900;font-size:196px;line-height:1;letter-spacing:-.045em;color:#ffd640;text-shadow:0 5px 0 #c98f00,0 16px 26px rgba(4,40,28,.45)}
-.pre{position:absolute;left:0;right:0;top:36px;text-align:center;font-weight:700;font-size:27px;color:#fff}
-.me{position:absolute;left:0;top:158px;width:532px;filter:drop-shadow(0 0 22px rgba(4,40,28,.5))}
-.fade{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(transparent,rgba(6,26,20,.92))}
-.cap{position:absolute;left:0;right:0;top:716px;text-align:center}
-.cap span{display:inline-block;background:#fff;border-radius:17px;padding:11px 21px 12px;font-weight:800;font-size:35px;line-height:1.12;letter-spacing:-.02em;box-shadow:0 10px 24px rgba(3,25,18,.4)} .cap em{font-style:normal;color:#e8552f}
-.bar{position:absolute;left:40px;right:40px;bottom:46px;height:7px;border-radius:9px;background:rgba(255,255,255,.32)} .bar i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:9px;background:#e8552f} .bar b{position:absolute;left:36.5%;top:-7px;width:21px;height:21px;border-radius:50%;background:#fff}
+.scr{position:absolute;inset:14px;border-radius:53px;overflow:hidden;background:linear-gradient(180deg,#1f5a46,#123528)}
+.halo{position:absolute;left:26px;top:176px;width:480px;height:480px;border-radius:50%;background:#86d3b1;box-shadow:0 0 0 34px rgba(159,227,196,.16),0 0 0 72px rgba(159,227,196,.08)}
+.ttl{position:absolute;left:0;right:0;top:40px;text-align:center;font-weight:900;font-size:194px;line-height:1;letter-spacing:-.05em;color:#ffd23f}
+.me{position:absolute;left:0;top:150px;width:596px;filter:url(#grade) drop-shadow(0 6px 18px rgba(6,26,20,.22))}
+.fade{position:absolute;left:0;right:0;bottom:0;height:210px;background:linear-gradient(transparent,rgba(6,26,20,.6))}
+.cap{position:absolute;left:0;right:0;top:690px;text-align:center}
+.cap span{display:inline-block;background:#fff;border-radius:17px;padding:11px 21px 12px;font-weight:800;font-size:32px;line-height:1.12;letter-spacing:-.02em;box-shadow:0 10px 24px rgba(3,25,18,.4)} .cap em{font-style:normal;color:#d4451f}
+.bar{position:absolute;left:40px;right:40px;bottom:46px;height:7px;border-radius:9px;background:rgba(255,255,255,.32)} .bar i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:9px;background:#d4451f} .bar b{position:absolute;left:36.5%;top:-7px;width:21px;height:21px;border-radius:50%;background:#fff}
 .card{position:absolute;background:#fff;border-radius:26px;box-shadow:0 18px 34px rgba(20,20,10,.32)}
 </style>
-<div class="all"><div class="phone"><div class="scr"><div class="grid"></div>
-<div class="pre">Nepal ma</div><div class="ttl">GOLD</div>
+<!-- light colour grade: lifts the midtones so the face does not look darker than in "before" -->
+<svg width="0" height="0" style="position:absolute"><filter id="grade" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="0.93"/><feFuncG type="gamma" exponent="0.93"/><feFuncB type="gamma" exponent="0.93"/></feComponentTransfer></filter></svg>
+<div class="all"><div class="phone"><div class="scr"><div class="halo"></div>
+<div class="ttl">Gold</div>
 <img class="me" src="person.png"><div class="fade"></div>
-<div class="cap"><span>bholi <em>kati hunxa?</em></span></div>
+<div class="cap"><span>bhau <em>kasari tokinchha?</em></span></div>
 <div class="bar"><i></i><b></b></div></div></div>
 
 <!-- chart card, coming out of the phone on the right -->
-<div class="card" style="right:10px;top:300px;width:212px;height:196px;transform:rotate(5deg);padding:18px 20px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:21px;line-height:1">Sun ko bhau</span>
+<div class="card" style="right:26px;top:300px;width:196px;height:190px;transform:rotate(5deg);padding:18px 20px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:17px;line-height:1">Sun ko bhau</span>
 <svg width="34" height="34"><circle cx="17" cy="17" r="17" fill="#9fe3c4"/><path d="M17 25V10M10.5 16.5L17 10l6.5 6.5" stroke="#16241f" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<svg width="172" height="112" viewBox="0 0 172 112" style="margin-top:12px;overflow:visible"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc928" stop-opacity=".55"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></linearGradient></defs>
+<svg width="156" height="102" viewBox="0 0 172 112" style="margin-top:12px;overflow:visible"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc928" stop-opacity=".55"/><stop offset="1" stop-color="#ffc928" stop-opacity="0"/></linearGradient></defs>
 <path d="M0 28H172M0 56H172M0 84H172" stroke="#ece7dc" stroke-width="2"/><path d="M0 96C22 92 30 78 48 80S76 62 92 58s22 8 38-10S152 16 164 12V112H0Z" fill="url(#g)"/><path d="M0 96C22 92 30 78 48 80S76 62 92 58s22 8 38-10S152 16 164 12" stroke="#e5a300" stroke-width="6.5" fill="none" stroke-linecap="round"/><circle cx="164" cy="12" r="10" fill="#fff" stroke="#e5a300" stroke-width="6"/></svg></div>
 
 <!-- gold bars, front left -->
-<svg class="abs" style="left:0;top:684px;filter:drop-shadow(0 16px 18px rgba(20,20,10,.38))" width="218" height="166" viewBox="0 0 250 190"><defs>
+<svg class="abs" style="left:0;top:786px;filter:drop-shadow(0 16px 16px rgba(20,20,10,.35))" width="228" height="174" viewBox="0 0 250 190"><defs>
 <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#eda80c"/></linearGradient><linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#ffdf66"/></linearGradient>
 <g id="bar"><path d="M14 22L30 0H112L98 22Z" fill="url(#t)"/><path d="M98 22L112 0L128 46L114 68Z" fill="#c98500"/><path d="M14 22H98L114 68H0Z" fill="url(#f)"/><path d="M27 34H86L93 56H20Z" fill="none" stroke="#fff3b8" stroke-width="3" opacity=".75"/></g></defs>
 <use href="#bar" x="4" y="112"/><use href="#bar" x="116" y="112"/><use href="#bar" x="60" y="44"/></svg>
-<!-- sparkles and motion strokes -->
-<svg class="abs" style="left:0;top:0" width="800" height="1080" viewBox="0 0 800 1080" fill="none" stroke-linecap="round"><g fill="#fff"><path d="M50 668q4 19 23 23q-19 4-23 23q-4-19-23-23q19-4 23-23z"/><path d="M206 640q3 12 15 15q-12 3-15 15q-3-12-15-15q12-3 15-15z"/></g>
-<path d="M738 262l14-20M764 282l22-12M712 254l3-24" stroke="#fff" stroke-width="7"/></svg>
-
+<!-- coin, left edge -->
+<svg class="abs" style="left:58px;top:330px;transform:rotate(-12deg);filter:drop-shadow(0 14px 14px rgba(20,20,10,.32))" width="118" height="118" viewBox="0 0 118 118"><circle cx="63" cy="62" r="54" fill="#c98500"/><circle cx="57" cy="57" r="54" fill="#ffd23f"/><circle cx="57" cy="57" r="42" fill="none" stroke="#eda80c" stroke-width="5"/><text x="57" y="73" font-family="Pop" font-weight="900" font-size="44" text-anchor="middle" fill="#a86a00">Rs</text></svg>
 <!-- sound pill, right -->
-<div class="abs" style="right:14px;top:826px;display:flex;align-items:center;gap:13px;background:#16241f;border-radius:99px;padding:13px 24px 13px 13px;transform:rotate(-3deg);box-shadow:0 16px 28px rgba(20,20,10,.34);border:3px solid #fff">
+<div class="abs" style="right:30px;top:826px;display:flex;align-items:center;gap:13px;transform:rotate(-3deg);background:#16241f;border-radius:99px;padding:13px 24px 13px 13px;box-shadow:0 16px 28px rgba(20,20,10,.34)">
 <svg width="46" height="46"><circle cx="23" cy="23" r="23" fill="#9fe3c4"/><path d="M19 31V15l13-3v15" stroke="#16241f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.5" cy="31" r="4" fill="#16241f"/><circle cx="28.5" cy="27.500" r="4" fill="#16241f"/></svg>
 <svg width="112" height="42" viewBox="0 0 112 42" stroke="#9fe3c4" stroke-width="5.500" stroke-linecap="round"><path d="M3 16V26M14 9V33M25 4V38M36 13V29M47 7V35M58 3V39M69 14V28M80 8V34M91 12V30M102 17V25"/></svg></div></div>

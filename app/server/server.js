@@ -2,6 +2,7 @@
 // GET  /                                  the page
 // GET  /api/overview · /api/client/<id> · /api/job/<id>/<job> · /api/schema
 // GET  /file/<id>/(assets|brand)/<image>  a client image
+// GET  /pitch/(local|international).pdf   the pitch PDFs
 // PUT  /api/job/<id>/<job>/file/<script|brief|research>  {text}
 // PATCH /api/job/<id>/<job>               {title?, status?, due?, publish?}
 // PATCH /api/client/<id>/intake           {answers}
@@ -83,6 +84,11 @@ async function handle(req, res) {
     if (p === "/api/schema") return json(res, 200, JSON.parse(read(path.join(S.STUDIO, "schema/intake.json"))));
     if ((m = p.match(new RegExp(`^/api/client/${ID}$`)))) { need(isClient(m[1]), 404, "no such client"); return json(res, 200, clientPage(m[1])); }
     if ((m = p.match(new RegExp(`^/api/job/${ID}/${ID}$`)))) { need(isClient(m[1]), 404, "no such client"); return json(res, 200, jobPage(m[1], m[2])); }
+    if ((m = p.match(/^\/pitch\/(local|international)\.pdf$/))) {
+      const file = path.join(S.STUDIO, "app/pitch", `${m[1]}.pdf`);
+      need(fs.existsSync(file), 404, "pitch not found");
+      res.writeHead(200, { "content-type": "application/pdf", "cache-control": "no-store" }); return res.end(fs.readFileSync(file));
+    }
     if ((m = p.match(new RegExp(`^/file/${ID}/((?:assets|brand)/.+)$`))) && isClient(m[1])) {
       const dir = path.join(S.CLIENTS, m[1]), file = path.resolve(dir, decodeURIComponent(m[2])), type = IMG[path.extname(file).toLowerCase()];
       if (type && file.startsWith(dir + path.sep) && fs.existsSync(file)) { res.writeHead(200, { "content-type": type }); return res.end(fs.readFileSync(file)); }

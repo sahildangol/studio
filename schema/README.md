@@ -7,15 +7,15 @@ All dates ISO-8601. Money in NPR (integers). Months as `YYYY-MM`.
 ```json
 { "id": "online-securities", "name": "Online Securities", "createdAt": "...", "updatedAt": "...",
   "stage": "lead | free-edit | proposal | active | paused | ended",
-  "plan": { "tier": "basic | standard | premium | custom", "term": "1m | 3m",
-            "reels": 8, "posts": 4, "price": 22000, "payment": "full | half", "startedAt": "2026-12-05",
+  "plan": { "tier": "edit-basic | edit-standard | edit-premium | basic | standard | premium | custom", "term": "1m | 3m",
+            "reels": 8, "posts": 4, "price": 38000, "payment": "full | half", "startedAt": "2026-12-05",
             "proposal": "link or path to the custom proposal PDF, or null" },
   "industry": "...", "language": "...", "platforms": [], "presenter": "...",
   "approver": "...", "approverContact": "...", "driveFolder": "...", "notes": "" }
 ```
-Set with `./studio plan`. `reels/posts/price` come from `pricing.json` for basic/standard/premium; custom deals type
-them in and link the proposal. Prices are what we receive, excl. 15% TDS (client total = price / 0.85). Limits count
-reels: a video up to 90 s = 1 reel, up to 3 min = 2. `payment`: `full` = 100% upfront, `half` = 50% + 50% mid-month.
+Set with `./studio plan`. `reels/posts/price` come from `pricing.json` for `edit-*` (You record, we edit) and basic/standard/premium (Done for you); custom deals type
+them in and link the proposal. Prices are the client's total, 15% TDS included (we receive price × 0.85). Limits count
+reels: a video up to 3 min = 1 reel, longer = 2. `payment`: `full` = 100% upfront, `half` = 50% + 50% mid-month.
 `term`: `1m` trial (7 days' notice) or `3m` growth plan (price locked, +3 videos over the term).
 `own` = the studio's own brand (FinShark): permanent (`term: "ongoing"`), price 0, no billing, `reels` typed in (default 8).
 
@@ -47,10 +47,10 @@ Each record has an `id`, `version`, `updatedAt`, and `actions` (each with `text`
 
 ## clients/<id>/billing/<YYYY-MM>.json — table `billing`
 ```json
-{ "month": "2026-12", "package": "Standard", "price": 22000,
+{ "month": "2026-12", "package": "Done for you, 8 videos", "price": 38000,
   "paymentOption": "50% upfront + 50% midway",
-  "payments": [ { "label": "Upfront 50%", "amount": 11000, "status": "pending | paid", "paidAt": null, "method": "" },
-                { "label": "Midway 50%",  "amount": 11000, "status": "pending", "paidAt": null, "method": "" } ],
+  "payments": [ { "label": "Upfront 50%", "amount": 19000, "status": "pending | paid", "paidAt": null, "method": "" },
+                { "label": "Midway 50%",  "amount": 19000, "status": "pending", "paidAt": null, "method": "" } ],
   "notes": "" }
 ```
 Created from the plan on the first `./studio pay` of the month; `./studio pay` marks the next pending part paid.

@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "IPO parena, tara paisa block chha? (How-to)",
   "createdAt": "2026-12-17T13:59:14.236Z",
-  "updatedAt": "2026-12-21T00:43:56.008Z",
-  "status": "revision",
+  "updatedAt": "2026-12-23T12:22:09.170Z",
+  "status": "posted",
   "revisions": 3,
   "minutes": 1.21,
   "priority": false,
   "due": "2026-12-20",
   "publish": "2026-12-20",
-  "deliveredAt": null,
+  "deliveredAt": "2026-12-23T12:22:09.170Z",
   "output": null,
   "notes": ""
 }

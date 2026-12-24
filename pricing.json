@@ -1,9 +1,9 @@
 {
-  "source": "Client PDF ~/business/pitch/pricing-plan-v3.html (v3, 2026-12-15) is the source of truth. Custom per-reel rates are internal (~/business/plan/packages.md).",
+  "source": "The pitch PDF in pitch/ is the source of truth (built by clients/finshark/jobs/2026-12-020/deck/build_deck_v15.py). Change a price in both places.",
   "currency": "NPR",
   "tdsPct": 15,
-  "tdsNote": "Prices are what I receive. The client deducts 15% TDS and pays it to IRD, so their total = price / 0.85.",
-  "reel": { "unitSeconds": 90, "maxSeconds": 180, "longUnits": 2, "note": "Up to 90 sec = 1 reel; up to 3 min = 2 reels" },
+  "tdsNote": "Prices are the client's total, TDS included. The client pays 15% of it to IRD as TDS, so I receive price × 0.85.",
+  "reel": { "unitSeconds": 180, "maxSeconds": 180, "longUnits": 2, "note": "Any video up to 3 min = 1 reel; longer = 2 reels" },
   "revisionsIncluded": 2,
   "extraRevision": 500,
   "priorityPct": 30,
@@ -17,15 +17,24 @@
     "3m": { "label": "3-month growth plan", "note": "Price locked 3 months, +3 extra videos over the term" }
   },
   "packages": {
-    "basic":    { "reels": 4,  "posts": 2, "price": 13500, "extras": [] },
-    "standard": { "reels": 8,  "posts": 4, "price": 22000, "extras": ["Monthly topic call"] },
-    "premium":  { "reels": 12, "posts": 6, "price": 30500, "extras": ["Monthly topic call", "Priority queue"] }
+    "edit-basic":    { "service": "You record, we edit", "reels": 4,  "posts": 0, "price": 14500, "extras": [] },
+    "edit-standard": { "service": "You record, we edit", "reels": 8,  "posts": 0, "price": 24000, "extras": [] },
+    "edit-premium":  { "service": "You record, we edit", "reels": 12, "posts": 0, "price": 33000, "extras": [] },
+    "basic":    { "service": "Done for you", "reels": 4,  "posts": 2, "price": 21500, "extras": [] },
+    "standard": { "service": "Done for you", "reels": 8,  "posts": 4, "price": 38000, "extras": ["Monthly topic call"] },
+    "premium":  { "service": "Done for you", "reels": 12, "posts": 6, "price": 53000, "extras": ["Monthly topic call"] }
   },
-  "single": 3500,
+  "single": null,
   "custom": {
-    "note": "More than 12 reels: per-reel rate by volume plus one graphic post per 2 reels, total rounded up to roundTo.",
-    "rates": [ { "from": 13, "perReel": 2200 }, { "from": 25, "perReel": 2100 } ],
+    "note": "One-off videos (single) and more than 12 reels (rates) have no price in the pitch, so quotes for them are off until a rate is set here.",
+    "rates": [],
     "perPost": 500,
     "reelsPerPost": 2
+  },
+  "international": {
+    "source": "~/business/pitch/international/proposal.html. Shown on the dashboard only; billing and ./studio quote stay in NPR.",
+    "currency": "USD",
+    "packages": { "basic": { "price": 179 }, "standard": { "price": 299 }, "premium": { "price": 419 } },
+    "single": 59
   }
 }

@@ -30,5 +30,7 @@ here once and accept the trust prompt; until then it ignores the studio's permis
 | `.claude/skills/` | the shared skill for each phase; a client's own skills live in `clients/<id>/skills/` |
 | `engine/` | the reel editor (`engine/ENGINE.md`) |
 | `studio` | agent tool: jobs, feedback, plans, payments, quotes, intake, context, sync, dashboard (`./studio help`) |
-| `pricing.json` | plans and rates, from `~/business/pitch/pricing-plan-v3.html` (the source of truth) |
+| `pricing.json` | plans and rates, the same as the pitch PDF in `pitch/` (the source of truth); prices include TDS |
+| `pitch/` | the current pitch PDF, built by `clients/finshark/jobs/2026-12-020/deck/build_deck_v15.py` |
+| `app/pitch/` | the pitch PDFs shown on the dashboard: `local.pdf` (NPR) is the pitch in `pitch/`, copied here by its build script; `international.pdf` (USD) is copied from `~/business/pitch/`. When a price changes, update `pricing.json` too |
 | `app/` | dashboard page + data layer (`app/server/lib/store.js`, `pricing.js`; check: `node app/server/test.mjs`) |
