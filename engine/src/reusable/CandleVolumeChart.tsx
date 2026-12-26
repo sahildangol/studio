@@ -2,8 +2,10 @@
 // Supports partial-candle open-to-close reveal, horizontal price levels, average-volume baseline,
 // per-bar colour overrides and gold volume highlights. Story-independent; all motion via props.
 import React from "react";
-import { clamp01, colors, font } from "../theme";
+import { clamp01, colors, font, mixHex, rgba } from "../theme";
+import { EDGE, EDGE_TONE, LIFT, inkOf, lit, type } from "./look";
 import { GOLD_KEY, GREEN, RED } from "./PaperKit";
+import { HALO } from "./PriceLevelChart";
 
 export type CandleBar = {
   o: number;
@@ -92,14 +94,15 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
   highlight = [],
   grid,
   gridFormat = (v) => v.toLocaleString("en-US"),
-  volLabel = "VOLUME",
+  volLabel = "Volume",
   opacity = 1,
 }) => {
+  const id = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const n = Math.max(1, candles.length);
   const slotW = w / n;
   const bodyW = Math.min(48, slotW * 0.62);
   const barW = Math.min(50, slotW * 0.64);
-  const wickW = Math.max(4, Math.min(6, bodyW * 0.14));
+  const wickW = Math.max(4, Math.min(8, bodyW * 0.16));
   const volTop = y + h + volGap;
   const volBottom = volTop + volH;
 
@@ -110,7 +113,6 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
   const gridVals: number[] = [];
   if (grid) for (let v = Math.ceil(min / grid) * grid; v <= max; v += grid) gridVals.push(v);
 
-  const id = `cvc${Math.round(x)}${Math.round(y)}`;
   const vCount = volReveal ?? reveal;
 
   return (
@@ -123,13 +125,16 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
           <filter id={`${id}bg`} x="-50%" y="-30%" width="200%" height="160%">
             <feGaussianBlur stdDeviation="10" />
           </filter>
+          {([["u", GREEN], ["d", RED]] as const).map(([k, c]) => (
+            <linearGradient key={k} id={`${id}${k}`} x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stopColor={mixHex(c, "#FFFFFF", 0.3)} /><stop offset="0.5" stopColor={c} /><stop offset="1" stopColor={mixHex(c, "#000000", 0.14)} /></linearGradient>
+          ))}
         </defs>
 
         {/* Price grid */}
         {gridVals.map((v) => (
           <g key={v}>
-            <line x1={x} x2={x + w} y1={Y(v)} y2={Y(v)} stroke="rgba(23,33,28,0.10)" strokeWidth={2} strokeDasharray="6 10" />
-            <text x={x - 14} y={Y(v) + 8} textAnchor="end" fontFamily={font} fontWeight={600} fontSize={24} fill={colors.muted}>
+            <line x1={x} x2={x + w} y1={Y(v)} y2={Y(v)} stroke={rgba(colors.ink, 0.08)} strokeWidth={2} />
+            <text x={x - 14} y={Y(v) + 10} textAnchor="end" fontFamily={font} fontWeight={600} fontSize={30} fill={colors.muted}>
               {gridFormat(v)}
             </text>
           </g>
@@ -186,7 +191,8 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
           return (
             <g key={`c-${i}`} opacity={clamp01(frac * 4)}>
               <line x1={cx} x2={cx} y1={yHigh} y2={yLow} stroke={fill} strokeWidth={wickW} strokeLinecap="round" />
-              <rect x={cx - bodyW / 2} y={bodyY} width={bodyW} height={bodyH} rx={Math.min(6, bodyH / 2)} fill={fill} />
+              <rect x={cx - bodyW / 2} y={bodyY + 6} width={bodyW} height={bodyH} rx={Math.min(bodyW * 0.2, bodyH / 2)} fill="#0B1512" opacity={0.1} />
+              <rect x={cx - bodyW / 2} y={bodyY} width={bodyW} height={bodyH} rx={Math.min(bodyW * 0.2, bodyH / 2)} fill={`url(#${id}${isUp ? "u" : "d"})`} />
             </g>
           );
         })}
@@ -209,7 +215,7 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
           const hiGlow = hi ? clamp01(hi.glow ?? 1) : 0;
           const override = resolveBarColor(barColor, i, c0);
           const fill = hiOn ? (hi?.color ?? GOLD_KEY) : (override ?? (isUp ? GREEN : RED));
-          const rx = Math.min(7, curH / 2);
+          const rx = Math.min(barW * 0.2, curH / 2);
 
           return (
             <g key={`v-${i}`} opacity={clamp01(frac * 3.5)}>
@@ -232,9 +238,7 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
                 height={curH}
                 rx={rx}
                 fill={fill}
-                fillOpacity={hiOn ? 1 : 0.86}
-                stroke={hiOn ? colors.ink : "none"}
-                strokeWidth={hiOn ? 2.5 : 0}
+                fillOpacity={hiOn ? 1 : 0.5}
               />
             </g>
           );
@@ -262,7 +266,7 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
         if (p <= 0) return null;
         const ly = Y(L.v);
         const a = clamp01(p * 1.6 - 0.6);
-        const lSize = L.labelSize ?? 32;
+        const lSize = L.labelSize ?? 36;
         return (
           <React.Fragment key={i}>
             {L.label ? (
@@ -270,12 +274,9 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
                 style={{
                   position: "absolute",
                   left: x + 6,
-                  top: ly + (L.labelBelow ? 12 : -14 - lSize),
-                  fontFamily: font,
-                  fontWeight: 900,
-                  fontSize: lSize,
-                  letterSpacing: 1.8,
-                  color: L.color,
+                  top: ly + (L.labelBelow ? 14 : -16 - lSize * 1.08),
+                  ...type("title", lSize, inkOf(L.color)),
+                  textShadow: HALO,
                   opacity: a,
                   whiteSpace: "nowrap",
                 }}
@@ -288,15 +289,15 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
                 style={{
                   position: "absolute",
                   left: x + w + 12,
-                  top: ly - 22,
-                  padding: "5px 14px",
-                  borderRadius: 12,
-                  background: L.color,
-                  color: colors.white,
-                  fontFamily: font,
-                  fontWeight: 800,
-                  fontSize: 26,
-                  fontVariantNumeric: "tabular-nums",
+                  top: ly,
+                  transform: "translateY(-50%)",
+                  padding: "8px 16px",
+                  borderRadius: 16,
+                  background: lit(L.color),
+                  boxShadow: `${EDGE_TONE}, ${LIFT[1]}`,
+                  ...type("body", 30, "#FFFFFF"),
+                  fontWeight: 700,
+                  lineHeight: 1.15,
                   opacity: a,
                   whiteSpace: "nowrap",
                 }}
@@ -314,13 +315,8 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
           style={{
             position: "absolute",
             left: x,
-            top: volTop - 28,
-            fontFamily: font,
-            fontWeight: 700,
-            fontSize: 19,
-            letterSpacing: 2.2,
-            color: colors.muted,
-            textTransform: "uppercase",
+            top: volTop - 40,
+            ...type("label", 30),
           }}
         >
           {volLabel}
@@ -333,16 +329,13 @@ export const CandleVolumeChart: React.FC<CandleVolumeChartProps> = ({
           style={{
             position: "absolute",
             left: x + 8,
-            top: VY(avgVol.v) - 34,
-            padding: "2px 10px",
-            borderRadius: 8,
-            background: "rgba(255,255,255,0.92)",
-            border: "1.5px solid rgba(23,33,28,0.16)",
-            fontFamily: font,
-            fontWeight: 800,
-            fontSize: 20,
-            letterSpacing: 1.4,
-            color: avgVol.color ?? colors.ink,
+            top: VY(avgVol.v) - 60,
+            padding: "7px 16px",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.95)",
+            boxShadow: `${EDGE}, ${LIFT[1]}`,
+            ...type("body", 30, inkOf(avgVol.color ?? colors.ink)),
+            lineHeight: 1.15,
             opacity: clamp01(avgVol.p * 1.6 - 0.5),
             whiteSpace: "nowrap",
           }}

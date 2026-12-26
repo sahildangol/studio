@@ -1,12 +1,10 @@
+// cost-layer-stack — a gold base value with add-on layers landing on top, each on its own cue: why the final price is
+// larger than the reference price. Fills its parent's width.
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { font, gradients } from "../theme";
-
-/**
- * Stacked cost meter: a gold base value with add-on layers building up on top,
- * each layer appearing on its own cue. Used to show why a final price is larger
- * than the base reference.
- */
+import { colors, rgba } from "../theme";
+import { EDGE_TONE, LIFT, TONE, lit, onColor, type } from "./look";
+import { glide } from "./motion";
 
 export type CostLayer = {
   id: string;
@@ -15,18 +13,6 @@ export type CostLayer = {
   /** Scene-local seconds when the layer lands. */
   at: number;
   color?: string;
-};
-
-const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
-const smooth = (v: number): number => {
-  const p = clamp01(v);
-  return p * p * (3 - 2 * p);
-};
-
-const useT = (): number => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return frame / fps;
 };
 
 export const CostLayerStack: React.FC<{
@@ -42,66 +28,24 @@ export const CostLayerStack: React.FC<{
   /** Resting opacity of a layer that has not landed yet. */
   ghostOpacity?: number;
   style?: React.CSSProperties;
-}> = ({
-  layers,
-  total,
-  time,
-  gap = 8,
-  layerHeight = 38,
-  totalHeight = 68,
-  ghostOpacity = 0.18,
-  style,
-}) => {
-  const localT = useT();
-  const t = time ?? localT;
-
+}> = ({ layers, total, time, gap = 12, layerHeight = 84, totalHeight = 150, ghostOpacity = 0.18, style }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = time ?? frame / fps;
   return (
     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap, ...style }}>
       {layers.map((layer) => {
-        const p = smooth((t - layer.at) / 0.55);
+        const p = glide(t, layer.at, layer.at + 0.5);
+        const fill = layer.color ?? colors.negative;
         return (
-          <div
-            key={layer.id}
-            style={{
-              height: layerHeight,
-              borderRadius: 10,
-              background: layer.color ?? "#B82520",
-              border: "1px solid rgba(255,255,255,0.22)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontFamily: font,
-              fontSize: Math.round(layerHeight * 0.53),
-              fontWeight: 700,
-              color: "#FFFFFF",
-              opacity: ghostOpacity + p * (1 - ghostOpacity),
-              transform: `translateY(${(1 - p) * 8}px)`,
-            }}
-          >
-            {layer.label}
+          <div key={layer.id} style={{ position: "relative", height: layerHeight, transform: `translateY(${(1 - p) * -26}px)` }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: layerHeight * 0.28, background: rgba(colors.ink, 0.06), opacity: 1 - p }} />
+            <div style={{ position: "absolute", inset: 0, borderRadius: layerHeight * 0.28, background: lit(fill), boxShadow: `${EDGE_TONE}, ${LIFT[1]}`, opacity: ghostOpacity * (1 - p) + p }} />
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", ...type("body", Math.max(24, layerHeight * 0.45), onColor(fill)), fontWeight: 700, opacity: 0.35 + 0.65 * p }}>{layer.label}</div>
           </div>
         );
       })}
-
-      <div
-        style={{
-          height: totalHeight,
-          borderRadius: 12,
-          background: gradients.goldPlate,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: font,
-          fontSize: Math.round(totalHeight * 0.35),
-          fontWeight: 700,
-          color: "#3A2A00",
-          fontVariantNumeric: "tabular-nums",
-          whiteSpace: "nowrap",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.55)",
-        }}
-      >
-        {total}
-      </div>
+      <div style={{ height: totalHeight, borderRadius: totalHeight * 0.24, background: TONE.gold.bg, boxShadow: `${EDGE_TONE}, ${LIFT[2]}`, display: "flex", alignItems: "center", justifyContent: "center", ...type("number", totalHeight * 0.46, TONE.gold.fg), whiteSpace: "nowrap" }}>{total}</div>
     </div>
   );
 };

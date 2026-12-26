@@ -12,6 +12,8 @@ sources: research.md
 
 ## Before you shoot (read first)
 
+- **Writer, before recording (26 Dec):** 2026-12-021 (8 Jan) already teaches "rate ≠ bill, ask jyala". Lines 5 and 6 here must refer to that video ("purano video ma") or use a new tip.
+
 - **Posts:** Tue 19 Jan 7pm · **edit due:** Mon 18 Jan · **shoot by:** Sun 17 Jan for the face lines (no numbers); number lines Mon 18 Jan after 8pm
 - **Your clips go in:** `clients/finshark/shoot/2027-01-19 Tue - Bholi sun kati/`. It is this job's folder, so this script sits in it too. Drop phone clips in as they are; no renaming needed.
 - **Already found and saved** (in `sources/` of that folder):

@@ -4,6 +4,7 @@
 // Both plates share one FacePlate transform (track + punches), so the cutout always sits exactly on the face.
 import React from "react";
 import { colors, font } from "../theme";
+import { EDGE_TONE, LIFT, TONE } from "./look";
 import { FacePlate, type FaceTrack, type Punch } from "./FacePlate";
 import { ramp, springIn } from "./motion";
 
@@ -48,8 +49,8 @@ export const FaceTextBehind: React.FC<{
       <FacePlate {...plate} src={cut} transparent />
       {pill ? (
         <div style={{ position: "absolute", left: 540, top: pillY, transform: `translate(-50%, -50%) scale(${0.85 + 0.15 * pk})`, opacity: Math.min(1, pk * 1.5),
-          padding: "14px 40px 18px", borderRadius: 999, background: colors.positive, border: `5px solid ${colors.ink}`, boxShadow: colors.shadowMedium,
-          fontFamily: font, fontWeight: 900, fontSize: 76, color: colors.ink, whiteSpace: "nowrap", letterSpacing: -1 }}>
+          padding: "14px 40px 18px", borderRadius: 999, background: TONE.lime.bg, boxShadow: `${EDGE_TONE}, ${LIFT[3]}`,
+          fontFamily: font, fontWeight: 900, fontSize: 76, color: TONE.lime.fg, whiteSpace: "nowrap", letterSpacing: -1 }}>
           {pill}
         </div>
       ) : null}

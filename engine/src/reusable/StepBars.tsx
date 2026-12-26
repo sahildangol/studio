@@ -1,7 +1,8 @@
-// step-bars — rate/level staircase on paper: bars rise from a baseline on their own
+// step-bars — rate/level staircase on paper: lit bars rise from a baseline on their own
 // progress, value label on top, period label below; `dashed` marks a projected step.
 import React from "react";
-import { colors, font } from "../theme";
+import { colors, rgba } from "../theme";
+import { EDGE_TONE, LIFT, inkOf, lit, type } from "./look";
 
 export type StepBar = {
   x: number;
@@ -19,28 +20,25 @@ export type StepBar = {
   glow?: string;
 };
 
-/** `outline={false}` drops the ink outline for flat, vibrant fills (pass gradients as `color`). */
-export const StepBars: React.FC<{ bars: StepBar[]; base: number; width?: number; axis?: [number, number]; outline?: boolean }> = ({ bars, base, width = 220, axis = [100, 980], outline = true }) => (
+/** `outline` is kept for older scenes; bars no longer draw an ink outline either way. */
+export const StepBars: React.FC<{ bars: StepBar[]; base: number; width?: number; axis?: [number, number]; outline?: boolean }> = ({ bars, base, width = 220, axis = [100, 980] }) => (
   <>
-    <div style={{ position: "absolute", left: axis[0], width: axis[1] - axis[0], top: base, height: 3, background: colors.ink, opacity: 0.25 }} />
+    <div style={{ position: "absolute", left: axis[0], width: axis[1] - axis[0], top: base, height: 5, borderRadius: 3, background: rgba(colors.ink, 0.16) }} />
     {bars.map((b) => {
       if (b.p <= 0) return null;
-      const accent = b.dashed ? (b.accent ?? colors.negative) : colors.ink;
+      const accent = b.dashed ? inkOf(b.accent ?? colors.negative) : colors.ink;
+      const h = b.h * b.p;
       return (
-        <div key={b.label} style={{ position: "absolute", left: b.x, width, top: base - b.h * b.p, height: b.h * b.p, opacity: Math.min(1, b.p * 1.4) }}>
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: "22px 22px 6px 6px",
-              background: b.dashed ? "transparent" : b.color,
-              border: b.dashed ? `5px dashed ${accent}` : outline ? `3px solid ${colors.ink}` : "none",
-              boxSizing: "border-box",
-              boxShadow: b.glow ? `0 18px 44px ${b.glow}` : "none",
-            }}
-          />
-          <div style={{ position: "absolute", top: -78, left: -20, right: -20, textAlign: "center", fontFamily: font, fontWeight: 900, fontSize: 38, color: accent, letterSpacing: -0.8 }}>{b.value}</div>
-          <div style={{ position: "absolute", bottom: -62, left: 0, right: 0, textAlign: "center", fontFamily: font, fontWeight: 800, fontSize: 32, color: b.dashed ? accent : colors.muted }}>{b.label}</div>
+        <div key={b.label} style={{ position: "absolute", left: b.x, width, top: base - h, height: h, opacity: Math.min(1, b.p * 2) }}>
+          {b.dashed ? (
+            <svg width={width} height={h} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+              <path d={`M3 ${h}V${Math.min(30, h)}Q3 3 30 3H${width - 30}Q${width - 3} 3 ${width - 3} ${Math.min(30, h)}V${h}`} fill={rgba(b.accent ?? colors.negative, 0.1)} stroke={b.accent ?? colors.negative} strokeWidth={6} strokeDasharray="18 14" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <div style={{ position: "absolute", inset: 0, borderRadius: "30px 30px 0 0", background: lit(b.color), boxShadow: `${EDGE_TONE}, ${b.glow ? `${LIFT[2]}, 0 30px 44px -18px ${b.glow}` : LIFT[2]}` }} />
+          )}
+          <div style={{ position: "absolute", top: -70, left: -40, right: -40, textAlign: "center", ...type("number", 48, accent), whiteSpace: "nowrap" }}>{b.value}</div>
+          <div style={{ position: "absolute", bottom: -66, left: -20, right: -20, textAlign: "center", ...type("body", 36, b.dashed ? accent : colors.muted), whiteSpace: "nowrap" }}>{b.label}</div>
         </div>
       );
     })}

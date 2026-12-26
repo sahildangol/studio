@@ -34,4 +34,4 @@ const Parts: React.FC = () => {
   );
 };
 
-export const RemotionRoot: React.FC = () => <Composition id="PriceDay-Parts" component={Parts} durationInFrames={120} fps={30} width={1080} height={1920} />;
+export const RemotionRoot: React.FC = () => <Composition id="PriceDay-Parts" component={Parts} defaultProps={{ stills: [3] }} durationInFrames={120} fps={30} width={1080} height={1920} />;

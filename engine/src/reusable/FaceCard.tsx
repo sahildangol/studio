@@ -4,6 +4,7 @@
 import React from "react";
 import { OffthreadVideo, staticFile } from "remotion";
 import { colors, font } from "../theme";
+import { LIFT, RADIUS } from "./look";
 import { keyframes, ramp } from "./motion";
 
 export const FaceCard: React.FC<{
@@ -29,11 +30,10 @@ export const FaceCard: React.FC<{
         style={{
           position: "absolute",
           ...box,
-          borderRadius: 44,
+          borderRadius: RADIUS.xl,
           overflow: "hidden",
           background: "#0B0F0D",
-          boxShadow: "0 40px 80px rgba(23,33,28,0.22)",
-          border: `3px solid ${colors.ink}`,
+          boxShadow: `0 0 0 10px #FFFFFF, ${LIFT[3]}`,
           opacity: e,
           transform: `translateY(${(1 - e) * 50}px) scale(${0.94 + 0.06 * e})`,
         }}

@@ -139,7 +139,7 @@ const P: Record<string, React.FC> = {
 export const RemotionRoot: React.FC = () => (
   <>
     {Object.entries(P).map(([id, C]) => (
-      <Composition key={id} id={`StoryKit-${id}`} component={C} durationInFrames={120} fps={30} width={1080} height={1920} />
+      <Composition key={id} id={`StoryKit-${id}`} component={C} defaultProps={{ stills: [0.7, 3.4] }} durationInFrames={120} fps={30} width={1080} height={1920} />
     ))}
   </>
 );

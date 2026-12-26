@@ -26,3 +26,11 @@ Reserve for a public application window. Confirm current status help and closing
 | 5 | My ASBA → Application Report → company → status | ✓ unchanged | Meroshare manual |
 | 6 | Still Unverified or Rejected by the second day → contact the bank immediately | ✓ unchanged | CDSC C-ASBA investor instructions |
 | cut | Verified ≠ allotted (allotment comes later) | true; its own reel | – |
+
+## Fact check · 26 Dec, before the 27 Dec shoot
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 4, 6 | Unverified = the form reached the bank, the amount is not blocked yet; Unverified or Rejected through the second day → contact the bank | ✓ read in the notice itself (`input/sources/cdsc-casba-notice.pdf`) | CDSC C-ASBA notice |
+| 6 | added "IPO banda hunu aghi nai": Reapply works only until the issue closes | ✓ | same notice, closing note |
+| slot | 7pm → 7am on 5 Jan: earliest close is 6 Jan | changed | ShareSansar 18 Dec |

@@ -2,7 +2,8 @@
 // pins, crosshair needle, braces, edge tags, a giant ticker and a buyers/sellers meter.
 // Every value and label is a prop; cues are word timestamps (seconds).
 import React from "react";
-import { colors, font } from "../theme";
+import { colors, font, mixHex, rgba } from "../theme";
+import { EDGE, EDGE_TONE, LIFT, TONE, appear, inkOf, lit, onColor, type } from "./look";
 import { linearKeys, ramp, springIn as pop } from "./motion";
 import { clamp01 } from "./timing";
 
@@ -52,15 +53,15 @@ export const Grid: React.FC<{ g: Geom; ticks: number[]; hot?: number[]; prefix?:
       const on = hot.some((h) => Math.abs(h - tick) < 1e-6);
       return (
         <React.Fragment key={tick}>
-          <div style={{ position: "absolute", left: g.left, right: 1080 - g.right, top: y, height: on ? 2 : 1.5, background: colors.hairline, opacity: on ? 1 : 0.7 }} />
+          <div style={{ position: "absolute", left: g.left, right: 1080 - g.right, top: y, height: on ? 3 : 2, background: rgba(colors.ink, on ? 0.16 : 0.07) }} />
           <div
             style={{
               position: "absolute",
               left: 72,
               top: y - 20,
               fontFamily: font,
-              fontSize: on ? 34 : 28,
-              fontWeight: on ? 800 : 600,
+              fontSize: on ? 36 : 30,
+              fontWeight: on ? 700 : 600,
               color: on ? PALETTE.ink : PALETTE.muted,
               fontVariantNumeric: "tabular-nums",
               letterSpacing: -0.5,
@@ -105,7 +106,8 @@ export const Candle: React.FC<{
   const wickW = Math.max(8, w * 0.045);
   const hiGlow = (part: "body" | "upper" | "lower"): boolean => highlight === part || (highlight === "both" && part !== "body");
   const partOpacity = (part: "body" | "upper" | "lower"): number => (highlight && !hiGlow(part) ? 1 - 0.65 * dim : 1);
-  const glowShadow = (on: boolean): string => (on ? `0 0 0 6px rgba(255,224,51,0.55), 0 0 40px rgba(255,224,51,0.65)` : "none");
+  const dark = mixHex(color, "#000000", 0.14);
+  const glowShadow = (on: boolean): string => (on ? `0 0 0 7px rgba(248,213,100,0.75), 0 0 44px rgba(248,213,100,0.8)` : "none");
   return (
     <div style={{ position: "absolute", inset: 0, opacity }}>
       {/* upper wick */}
@@ -116,7 +118,7 @@ export const Candle: React.FC<{
           top: yHigh,
           width: wickW,
           height: Math.max(0, yTop - yHigh + 2),
-          background: color,
+          background: `linear-gradient(90deg, ${mixHex(color, "#FFFFFF", 0.3)}, ${dark})`,
           borderRadius: wickW,
           opacity: partOpacity("upper"),
           boxShadow: glowShadow(hiGlow("upper")),
@@ -130,7 +132,7 @@ export const Candle: React.FC<{
           top: yTop + bodyH - 2,
           width: wickW,
           height: Math.max(0, yLow - (yTop + bodyH) + 2),
-          background: color,
+          background: `linear-gradient(90deg, ${mixHex(color, "#FFFFFF", 0.3)}, ${dark})`,
           borderRadius: wickW,
           opacity: partOpacity("lower"),
           boxShadow: glowShadow(hiGlow("lower")),
@@ -144,17 +146,18 @@ export const Candle: React.FC<{
           top: yTop,
           width: w,
           height: bodyH,
-          borderRadius: Math.min(14, bodyH / 2),
-          background: ghost ? "rgba(255,255,255,0.6)" : (fill ?? color),
-          border: ghost ? `4px dashed ${color}` : "none",
+          borderRadius: Math.min(w * 0.13, bodyH / 2),
+          boxSizing: "border-box",
+          background: ghost ? rgba(color, 0.1) : (fill ?? `linear-gradient(105deg, ${mixHex(color, "#FFFFFF", 0.32)} 0%, ${color} 46%, ${dark} 100%)`),
+          border: ghost ? `5px dashed ${color}` : "none",
           opacity: partOpacity("body"),
           boxShadow: hiGlow("body")
             ? glowShadow(true)
             : glow > 0
-              ? `0 0 ${50 * glow}px ${isGreen ? "rgba(63,191,0,0.45)" : "rgba(245,46,39,0.40)"}, 0 18px 36px rgba(23,33,28,0.14)`
+              ? `0 0 ${50 * glow}px ${isGreen ? "rgba(63,191,0,0.45)" : "rgba(245,46,39,0.40)"}, ${LIFT[3]}`
               : ghost
                 ? "none"
-                : "0 18px 36px rgba(23,33,28,0.14)",
+                : `${EDGE_TONE}, ${LIFT[3]}`,
         }}
       />
     </div>
@@ -175,18 +178,17 @@ export const Needle: React.FC<{ g: Geom; price: number; opacity: number; decimal
   const y = yOf(g, price);
   return (
     <div style={{ position: "absolute", inset: 0, opacity }}>
-      <div style={{ position: "absolute", left: g.left, right: 1080 - g.right, top: y - 1.5, height: 3, background: color, opacity: 0.85 }} />
+      <div style={{ position: "absolute", left: g.left, right: 1080 - g.right, top: y - 1.5, height: 4, borderRadius: 2, background: color, opacity: 0.85 }} />
       <div
         style={{
           position: "absolute",
-          left: g.cx - 13,
-          top: y - 13,
-          width: 26,
-          height: 26,
-          borderRadius: 13,
-          background: PALETTE.gold,
-          border: `4px solid ${PALETTE.ink}`,
-          boxShadow: "0 0 24px rgba(255,224,51,0.9)",
+          left: g.cx - 16,
+          top: y - 16,
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          background: "#FFFFFF",
+          boxShadow: `inset 0 0 0 7px ${color}, 0 0 0 9px ${rgba(color, 0.16)}, 0 8px 16px rgba(11,21,18,0.3)`,
         }}
       />
       {pill ? <div
@@ -194,16 +196,11 @@ export const Needle: React.FC<{ g: Geom; price: number; opacity: number; decimal
           position: "absolute",
           right: 1080 - g.right,
           top: y - 40,
-          padding: "6px 18px",
-          borderRadius: 14,
-          background: color,
-          color: "#FFFFFF",
-          fontFamily: font,
-          fontWeight: 800,
-          fontSize: 50,
-          fontVariantNumeric: "tabular-nums",
-          letterSpacing: -1,
-          boxShadow: "0 14px 30px rgba(23,33,28,0.22)",
+          padding: "12px 24px",
+          borderRadius: 22,
+          background: color === PALETTE.ink ? TONE.ink.bg : lit(color),
+          ...type("number", 50, "#FFFFFF"),
+          boxShadow: `${EDGE_TONE}, ${LIFT[2]}`,
           whiteSpace: "nowrap",
         }}
       >
@@ -229,7 +226,6 @@ export const Pin: React.FC<{
   size?: number;
 }> = ({ g, t, at, price, tag, color, value, dy = 0, side = "right", out, size = 50 }) => {
   if (t < at) return null;
-  const p = pop(t, at, 220, 13);
   const o = out !== undefined ? 1 - ramp(t, out, 0.25) : 1;
   const draw = ramp(t, at, 0.3);
   const y = yOf(g, price);
@@ -244,8 +240,9 @@ export const Pin: React.FC<{
           left: lineFrom,
           top: y - 1.5,
           width: (lineTo - lineFrom) * draw,
-          height: 3,
-          backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 16px, transparent 16px 26px)`,
+          height: 5,
+          borderRadius: 3,
+          backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 18px, transparent 18px 30px)`,
         }}
       />
       {ring < 1 ? (
@@ -268,24 +265,20 @@ export const Pin: React.FC<{
           position: "absolute",
           [side === "right" ? "right" : "left"]: side === "right" ? 1080 - g.right : 72,
           top: y - size * 0.82 + dy,
-          transform: `scale(${0.6 + 0.4 * p})`,
-          transformOrigin: side === "right" ? "right center" : "left center",
-          opacity: clamp01(p * 1.5),
+          ...appear(t, at, undefined, { rise: 0, x: side === "right" ? 36 : -36, origin: side === "right" ? "100% 50%" : "0% 50%" }),
           display: "flex",
           alignItems: "center",
-          gap: 12,
-          padding: `${size * 0.14}px ${size * 0.34}px`,
-          borderRadius: 16,
-          background: PALETTE.card,
-          border: `4px solid ${color}`,
-          boxShadow: "0 16px 34px rgba(23,33,28,0.16)",
-          fontFamily: font,
+          gap: size * 0.3,
+          padding: `${size * 0.2}px ${size * 0.4}px`,
+          borderRadius: size * 0.44,
+          background: TONE.paper.bg,
+          boxShadow: `inset 0 0 0 4px ${color}, ${LIFT[2]}`,
           whiteSpace: "nowrap",
         } as React.CSSProperties}
       >
-        <span style={{ fontSize: size * 0.46, fontWeight: 900, letterSpacing: 2, color }}>{tag}</span>
+        <span style={{ ...type("body", Math.max(30, size * 0.6), inkOf(color)), fontWeight: 700 }}>{tag}</span>
         {value ? (
-          <span style={{ fontSize: size, fontWeight: 800, color: PALETTE.ink, fontVariantNumeric: "tabular-nums", letterSpacing: -1 }}>{value}</span>
+          <span style={type("number", size, PALETTE.ink)}>{value}</span>
         ) : null}
       </div>
     </div>
@@ -312,19 +305,15 @@ export const Brace: React.FC<{
   const half = ((y2 - y1) / 2) * p;
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <div style={{ position: "absolute", left: x - 3, top: mid - half, width: 6, height: half * 2, background: color, borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: side === "right" ? x - 3 : x - 21, top: mid - half - 3, width: 24, height: 6, background: color, borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: side === "right" ? x - 3 : x - 21, top: mid + half - 3, width: 24, height: 6, background: color, borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: x - 4, top: mid - half, width: 8, height: half * 2, background: color, borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: side === "right" ? x - 3 : x - 23, top: mid - half - 3, width: 28, height: 8, background: color, borderRadius: 4 }} />
+      <div style={{ position: "absolute", left: side === "right" ? x - 3 : x - 23, top: mid + half - 3, width: 28, height: 8, background: color, borderRadius: 4 }} />
       <div
         style={{
           position: "absolute",
           top: mid - size * 0.66,
           [side === "right" ? "left" : "right"]: side === "right" ? x + 34 : 1080 - x + 34,
-          fontFamily: font,
-          fontWeight: 900,
-          fontSize: size,
-          letterSpacing: -1,
-          color,
+          ...type("title", size, inkOf(color)),
           opacity: clamp01(p * 2 - 0.5),
           transform: `translateX(${(side === "right" ? -1 : 1) * 30 * (1 - p)}px)`,
           whiteSpace: "nowrap",
@@ -343,26 +332,17 @@ export const TugMeter: React.FC<{ balance: number; opacity: number; top: number 
   const split = 50 + b * 38;
   return (
     <div style={{ position: "absolute", left: 120, right: 120, top, opacity, fontFamily: font }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, fontWeight: 900, letterSpacing: 2, marginBottom: 10 }}>
-        <span style={{ color: PALETTE.green }}>BUYERS</span>
-        <span style={{ color: PALETTE.red }}>SELLERS</span>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 18 }}>
+        <span style={type("title", 40, PALETTE.green)}>Buyers</span>
+        <span style={type("title", 40, PALETTE.red)}>Sellers</span>
       </div>
-      <div style={{ position: "relative", height: 30, borderRadius: 15, overflow: "hidden", background: PALETTE.red, boxShadow: "0 10px 24px rgba(23,33,28,0.14)" }}>
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${split}%`, background: PALETTE.green }} />
+      <div style={{ position: "relative", height: 44, borderRadius: 22, overflow: "hidden", background: TONE.red.bg, boxShadow: LIFT[2] }}>
+        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${split}%`, background: lit(PALETTE.green) }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 22, boxShadow: "inset 0 3px 0 rgba(255,255,255,0.35), inset 0 -3px 0 rgba(0,0,0,0.10)" }} />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: `calc(${split}% - 22px)`,
-          top: 38,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          background: PALETTE.card,
-          border: `5px solid ${PALETTE.ink}`,
-          boxShadow: "0 8px 18px rgba(23,33,28,0.25)",
-        }}
-      />
+      <div style={{ position: "absolute", left: `calc(${split}% - 37px)`, bottom: -15, width: 74, height: 74, borderRadius: 37, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[2]}`, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+        {[0, 1, 2].map((i) => <div key={i} style={{ width: 5, height: 26, borderRadius: 3, background: rgba(colors.ink, 0.28) }} />)}
+      </div>
     </div>
   );
 };
@@ -380,35 +360,30 @@ export const Ticker: React.FC<{
   if (t < from - 0.05 || t >= until + 0.3) return null;
   const o = Math.min(ramp(t, from - 0.05, 0.2), 1 - ramp(t, until, 0.25));
   const lock = [...pins].reverse().find((p) => t >= p.at);
-  const kick = lock ? pop(t, lock.at, 320, 12) : 1;
+  const kick = lock ? pop(t, lock.at, 260, 16) : 1;
   const color = lock ? (lock.color === PALETTE.metallic ? PALETTE.gold : lock.color) : PALETTE.muted;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 226, textAlign: "center", opacity: o, fontFamily: font }}>
       <div
         style={{
           display: "inline-block",
-          padding: "4px 22px",
-          borderRadius: 12,
-          background: lock ? color : colors.trackBg,
-          color: lock && color !== PALETTE.gold ? "#FFFFFF" : PALETTE.ink,
-          border: lock && color === PALETTE.gold ? `3px solid ${colors.stroke}` : "none",
-          fontSize: 34,
-          fontWeight: 900,
-          letterSpacing: 4,
-          transform: `scale(${1.25 - 0.25 * kick})`,
+          padding: "10px 28px",
+          borderRadius: 999,
+          background: lock ? lit(color) : TONE.mute.bg,
+          boxShadow: lock ? `${EDGE_TONE}, ${LIFT[1]}` : undefined,
+          ...type("body", 38, lock ? onColor(color) : PALETTE.muted),
+          fontWeight: 700,
+          lineHeight: 1.15,
+          transform: `scale(${1.08 - 0.08 * kick})`,
         }}
       >
-        {lock ? lock.tag : "LIVE"}
+        {lock ? lock.tag : "Live"}
       </div>
       <div
         style={{
-          fontSize: decimals ? 118 : 136,
-          fontWeight: 900,
-          lineHeight: 1.05,
-          letterSpacing: -3,
-          color: PALETTE.ink,
-          fontVariantNumeric: "tabular-nums",
-          transform: `scale(${1.08 - 0.08 * kick})`,
+          ...type("display", decimals ? 118 : 136, PALETTE.ink),
+          marginTop: 12,
+          transform: `scale(${1.04 - 0.04 * kick})`,
         }}
       >
         <span style={{ fontSize: decimals ? 0 : 70, fontWeight: 800, color: PALETTE.muted }}>{decimals ? "" : prefix}</span>
@@ -428,19 +403,16 @@ export const EdgeTag: React.FC<{ x: number; y: number; text: string; color: stri
         position: "absolute",
         top: y - 26,
         [side === "left" ? "right" : "left"]: side === "left" ? 1080 - x : x,
-        padding: "6px 14px",
-        borderRadius: 12,
-        background: PALETTE.card,
-        border: `3.5px solid ${color}`,
-        boxShadow: "0 10px 22px rgba(23,33,28,0.14)",
-        fontFamily: font,
-        fontSize: 28,
-        fontWeight: 900,
-        letterSpacing: 2,
-        color,
+        padding: "9px 20px",
+        borderRadius: 999,
+        background: TONE.paper.bg,
+        boxShadow: `inset 0 0 0 3.5px ${color}, ${LIFT[1]}`,
+        ...type("body", 32, inkOf(color)),
+        fontWeight: 700,
+        lineHeight: 1.15,
         whiteSpace: "nowrap",
         opacity: clamp01(p * 1.5),
-        transform: `translateX(${(side === "left" ? 1 : -1) * 24 * (1 - p)}px) scale(${0.7 + 0.3 * p})`,
+        transform: `translateX(${(side === "left" ? 1 : -1) * 24 * (1 - p)}px)`,
       } as React.CSSProperties}
     >
       {text}

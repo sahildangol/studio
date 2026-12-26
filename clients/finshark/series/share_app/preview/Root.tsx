@@ -25,6 +25,8 @@ import {
   RupeeLock,
   StatusChip,
 } from "../ShareAppKit";
+import { BookCloseGate, ShareCertificate } from "../ShareStoryKit";
+import { BlueAsbaScreen, BlueMenuScreen, BlueReportScreen } from "../BlueAppKit";
 
 const useT = (): number => useCurrentFrame() / 30;
 
@@ -40,6 +42,14 @@ const Frame: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 );
 
 const P: Record<string, React.FC> = {
+  Certificate: () => {
+    const t = useT();
+    return <Frame label=""><ShareCertificate t={t} at={0.05} premiumAt={1.4} premium="+ Rs 200" total="Kinne mulya Rs 300" totalAt={2.1} lockAt={2.8} /></Frame>;
+  },
+  BookClose: () => {
+    const t = useT();
+    return <Frame label=""><BookCloseGate t={t} at={0.05} month="Poush" day={7} inAt={0.9} closeAt={1.7} lateAt={2.2} /></Frame>;
+  },
   IssueList: () => {
     const t = useT();
     return (
@@ -74,7 +84,7 @@ const P: Record<string, React.FC> = {
     const t = useT();
     return (
       <Frame label="APPLICATION REPORT · ZOOM ON REMARK">
-        <PhoneShell t={t} y={1010} zoom={[1.4, 230, 340]}>
+        <PhoneShell t={t} y={1010} zoom={[1.08, 200, 340]}>
           <ApplicationReportScreen t={t} status="Not Allotted" remark="Amount Blocked" statusAt={0.2} slideAt={0.8} remarkAt={1.2} />
         </PhoneShell>
       </Frame>
@@ -225,12 +235,27 @@ const P: Record<string, React.FC> = {
   },
 };
 
+const BLUE_SCREENS: Record<string, (t: number) => React.ReactNode> = {
+  BlueMenu: (t) => <BlueMenuScreen t={t} activeAt={0.6} />,
+  BlueAsba: (t) => <BlueAsbaScreen t={t} company="Sample Hydro Ltd." tabAt={0.4} listAt={0.7} tapAt={3.5} />,
+  BlueReport: (t) => <BlueReportScreen t={t} company="Sample Hydro Ltd." statusAt={0.4} slideAt={1.4} remarkAt={2} />,
+};
+for (const [id, screen] of Object.entries(BLUE_SCREENS))
+  P[id] = () => {
+    const t = useT();
+    return (
+      <Frame label="BLUE APP">
+        <PhoneShell t={t} y={900} aspect={1.2}>{screen(t)}</PhoneShell>
+      </Frame>
+    );
+  };
+
 export const SHARE_APP_PREVIEWS = Object.keys(P);
 
 export const RemotionRoot: React.FC = () => (
   <>
     {Object.entries(P).map(([id, C]) => (
-      <Composition key={id} id={`ShareApp-${id}`} component={C} durationInFrames={120} fps={30} width={1080} height={1920} />
+      <Composition key={id} id={`ShareApp-${id}`} component={C} defaultProps={{ stills: [0.8, 3.7] }} durationInFrames={120} fps={30} width={1080} height={1920} />
     ))}
   </>
 );

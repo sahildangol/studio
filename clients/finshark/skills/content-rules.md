@@ -185,6 +185,10 @@ Two reels a week, never more (Sahil 19 Dec): **Tue + Fri**, one data reel + one 
   advance (Sahil works 10am–6pm). Separate TikTok cut (opens on the hook line) and Instagram cut
   (own cover, no TikTok watermark); never the identical file.
 
+**Demand check before a slot is given (Sahil 26 Dec: "if nic has weak demand scrap it").** Search the topic on TikTok and
+YouTube for the last month. Recent posts mostly under 100 likes → do not schedule it, even with a real trigger; give the
+slot to a topic with proven demand.
+
 **Daily trigger scan** before scripting: SEBON approvals (sebon.gov.np right-share/debenture/IPO
 approved), ShareSansar announcements (book closure, opening dates, results), NRB forex, FENEGOSIDA
 gold/silver, NEPSE index + top mover.

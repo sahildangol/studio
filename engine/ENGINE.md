@@ -35,7 +35,10 @@ Every pipeline command takes `--client <id> --job <job-id>` and uses `.venv/bin/
 ## Other tools
 - `.venv/bin/python scripts/media.py fetch "<query>" --slug X` — openly licensed photos → `assets/media/<slug>/` (credits + licence row); `media.py cutout <img>` → `_cut.png`.
 - `scripts/face_track.py`, `scripts/person_matte.py` — face tracking and person cutout (Apple Vision), run by `vo`/`prep`.
-- `scripts/generators/make_sfx_pack.py` — the in-house SFX pack (coin, page_flip, swish …).
+- `.venv/bin/python scripts/library.py --client <id> [--only REGEX]` — every shared part drawn with that client's real tokens → `out/library/<id>/index.html` + contact sheets. Look here before drawing something new; run it after changing a kit.
+- `python3 scripts/check_registry.py` — registry and duplicate check; must pass after adding a part.
+- `.venv/bin/python -I scripts/measure_beds.py out.json track.mp3 …` — swing, phone-audible share, speech-band share and best start of a music bed, before it goes in the library.
+- `.venv/bin/python scripts/generators/make_sfx_pack.py [soft|playful|name]` — the in-house SFX packs (soft: card_slide, page_wipe, typing …; playful: coin, page_flip, swish …).
 
 ## Brand Token Resolution
 1. `clients/<client-id>/brand/tokens.json` (shape: `schema/tokens.example.json`; any field may be missing or empty).

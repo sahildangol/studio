@@ -7,6 +7,7 @@
 import React from "react";
 import { colors, font } from "../theme";
 import { PLATFORM_SAFE } from "./layout";
+import { EDGE, EDGE_TONE, LIFT, TONE, type } from "./look";
 import { glide, springIn } from "./motion";
 
 /** Height of the face-hook band; FacePlate default target (y 980; pass coverTop={BAND_H}) keeps the face clear of it. */
@@ -43,13 +44,15 @@ export const HookCard: React.FC<{
     <div
       style={{
         position: "absolute",
-        ...(band ? { left: 0, right: 0, top: 0, height: BAND_H, boxShadow: "0 18px 40px rgba(0,0,0,0.25)" } : { inset: 0 }),
+        ...(band ? { left: 0, right: 0, top: 0, height: BAND_H, boxShadow: "0 24px 50px rgba(6,14,11,0.28)" } : { inset: 0 }),
         background: colors.positive,
         clipPath: `inset(0 0 ${wipe * 100}% 0)`,
         fontFamily: font,
         color: colors.ink,
       }}
     >
+      {/* light from the top left; the middle stays the exact brand colour (qc.py checks it on frame 0) */}
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 46% at 18% 4%, rgba(255,255,255,0.42), rgba(255,255,255,0) 70%), radial-gradient(ellipse 90% 40% at 86% 100%, rgba(10,60,30,0.20), rgba(10,60,30,0) 72%)" }} />
       {format ? (
         <div
           style={{
@@ -58,7 +61,8 @@ export const HookCard: React.FC<{
             left: 72,
             padding: "10px 26px 12px",
             borderRadius: 40,
-            background: colors.ink,
+            background: TONE.ink.bg,
+            boxShadow: `${EDGE_TONE}, ${LIFT[1]}`,
             color: colors.positive,
             fontSize: 40,
             fontWeight: 800,
@@ -83,17 +87,16 @@ export const HookCard: React.FC<{
           transform: `scale(${1.04 - 0.04 * settle}) translateY(${-wipe * 120}px)`,
         }}
       >
-        <div style={{ fontSize: size, fontWeight: 900, lineHeight: 0.98, letterSpacing: -3, whiteSpace: "pre-line" }}>{label}</div>
+        <div style={{ fontSize: size, fontWeight: 900, lineHeight: 0.96, letterSpacing: -size * 0.03, whiteSpace: "pre-line" }}>{label}</div>
         {value ? (
           <div
             style={{
-              fontSize: band ? 64 : 88,
-              fontWeight: 800,
-              lineHeight: 1,
-              background: colors.white,
-              borderRadius: 28,
-              padding: "18px 34px 22px",
-              boxShadow: colors.shadowMedium,
+              ...type("number", band ? 64 : Math.min(88, 1330 / Math.max(10, value.length)), "#17211C"),
+              whiteSpace: "nowrap",
+              background: TONE.paper.bg,
+              borderRadius: 36,
+              padding: "22px 40px 26px",
+              boxShadow: `${EDGE}, ${LIFT[3]}`,
               transform: `scale(${0.96 + 0.04 * pop})`, // readable on frame 0, settles with a soft pop
             }}
           >
@@ -119,7 +122,8 @@ export const FormatChip: React.FC<{ t: number; from: number; to: number; format:
         left: 72,
         padding: "8px 22px 10px",
         borderRadius: 34,
-        background: colors.ink,
+        background: TONE.ink.bg,
+        boxShadow: `${EDGE_TONE}, ${LIFT[1]}`,
         color: colors.positive,
         fontFamily: font,
         fontSize: 32,

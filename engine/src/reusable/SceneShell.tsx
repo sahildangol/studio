@@ -18,6 +18,8 @@ export const PaperScene: React.FC<{
         background: `radial-gradient(circle at 84% 14%, ${colors.greenTint}, transparent 48%), radial-gradient(circle at 16% 86%, ${colors.goldTint}, transparent 46%), radial-gradient(circle at 50% 50%, rgba(255,255,255,0.7), transparent 60%)`,
       }}
     />
+    {/* light pool from the top left, so paper has depth instead of one flat tone */}
+    <div style={{ position: "absolute", inset: 0, display: brand.isDark ? "none" : "block", background: "radial-gradient(ellipse 90% 55% at 34% 24%, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%), radial-gradient(ellipse 120% 60% at 62% 112%, rgba(16,61,50,0.055), rgba(16,61,50,0) 70%)" }} />
     <div
       style={{
         position: "absolute",
@@ -42,9 +44,9 @@ export const TopRail: React.FC<{ section: string; label?: string }> = ({ section
       alignItems: "center",
       justifyContent: "space-between",
       fontFamily: font,
-      fontSize: 22,
+      fontSize: 30,
       fontWeight: 700,
-      letterSpacing: 2.5,
+      letterSpacing: 1.8,
       textTransform: "uppercase",
       color: colors.muted,
       zIndex: 50,
@@ -54,7 +56,7 @@ export const TopRail: React.FC<{ section: string; label?: string }> = ({ section
       <span style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: colors.positive, boxShadow: `0 0 16px ${colors.positive}` }} />
       {label}
     </span>
-    <span style={{ color: colors.goldDeep }}>{section}</span>
+    <span style={{ color: colors.label }}>{section}</span>
   </div>
 );
 
@@ -66,7 +68,7 @@ export const SceneHead: React.FC<{
   p?: number;
 }> = ({ eyebrow, title, size = 66, top = 286, p = 1 }) => (
   <div style={{ position: "absolute", left: 72, right: 72, top, opacity: p, transform: `translateY(${(1 - p) * 24}px)` }}>
-    <div style={{ fontFamily: font, fontSize: 23, fontWeight: 700, letterSpacing: 3.2, textTransform: "uppercase", color: colors.goldDeep }}>
+    <div style={{ fontFamily: font, fontSize: 30, fontWeight: 700, letterSpacing: 2.2, textTransform: "uppercase", color: colors.label }}>
       {eyebrow}
     </div>
     <div style={{ fontFamily: fontHeading, fontSize: size, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2.2, whiteSpace: "pre-line", color: colors.ink, marginTop: 14 }}>

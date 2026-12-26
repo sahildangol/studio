@@ -10,6 +10,9 @@ Goal: a reel people watch to the end, learn from, share and follow. Work autonom
 reviews the final; no plan files, beat maps or QC reports. Run engine commands from `engine/` in the studio root;
 `J="--client <id> --job <job>"` below.
 
+**Claude edits.** You (Sonnet 5.6 or Opus) build every scene and graphic yourself; never hand edit work to `agy`, `oc` or
+another non-Claude model.
+
 **Client first.** Read the client skills listed in the session prompt that cover edits (e.g. a client's
 `edit-look.md` and content rules): their look, hook, captions, length caps, sign-off and checklist override
 everything here. Brand values come only from the client's `brand/tokens.json` via `src/theme.ts`; never invent them.
@@ -130,6 +133,9 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
 
 - **Captions are the only words** after the hook, plus at most one 1–3 word keyword per scene (text-behind, kinetic
   number, hook label) and small format/step/source chips. Objects, icons (lucide-react), charts, motion, real UI.
+- **Library first:** find the part in the registry (`explain-kit` steps, options, stats, tables, dates · `money-kit` transfers, wallet,
+  lines, splits · `stage-kit` transitions · `look-kit` objects); see it in the client's colours with
+  `engine/scripts/library.py --client <id>`. Draw something new only from `look.ts` + `LookKit.tsx`: depth, no black outlines.
 - **Toolbox:** paper motion graphics · `ScreenshotZoom` (real notice/page, push + marker highlight + blurs) ·
   `ScreenRecording` (`input/screen.mp4`, zooms + tap rings) · `PhotoScene` (licensed photo/b-roll, slow push) ·
   `TextBehind` · `Parallax25D` · kinetic big numbers · maps · real-data charts. Assets: grep
@@ -168,13 +174,15 @@ everything here. Brand values come only from the client's `brand/tokens.json` vi
   `onsets.json` values are on the pre-tighten timeline: remove the file before tightening, then re-pin by RMS.
   Tighten also rebuilds `face_cut.webm` / `face_track.json`; a stale cut-out shows a second, out-of-sync person.
 - **SFX = the object's real sound:** coin/coins, page_flip, cash, latch, nope, swish, bubble/soft_pop, sparkle, flutter,
-  notify; `pop` only as fallback (`assets/audio/sfx/README.md`; new ones in `scripts/generators/make_sfx_pack.py`). Each
+  notify; for soft-look parts the soft pack (card_slide, paper_slide, page_wipe, marker_swipe, number_roll, soft_tap, typing,
+  soft_success, soft_error, lock_close, hop, line_draw); `pop` only as fallback (`assets/audio/sfx/README.md`; new ones in `scripts/generators/make_sfx_pack.py`). Each
   has a visible cause on its frame; `pan` = (x − 540) / 540 × 0.6; object sounds at −1…−4 dB, repeats −4…−6 dB (−5…−8 dB
   everywhere was inaudible on a phone); a soft whoosh (−4…−6 dB) on every scene change; no SFX for camera glides, none
   over a key word, no shower in the last 20 s. A 90 s reel lands around 35–45 cues; QC drops stacked ones.
 - **Music must reach a phone speaker** (nothing below ~250 Hz plays): a bed with most energy in the sub-bass
-  (`stay_the_course`, `wallpaper`) is "missing" on a phone at any QC-safe level. Check the README's phone-band note;
-  measure 300 Hz–5 kHz share before choosing a new track (≥ 15 %).
+  (`stay_the_course`, `wallpaper`) is "missing" on a phone at any QC-safe level. The music README lists each bed's
+  phone-band share, loudness swing and best `music_in`; measure a new one with
+  `scripts/measure_beds.py` (≥ 15 % in 300 Hz–5 kHz, swing ≤ 7 dB).
 - **Music:** the series bed, else grep `assets/audio/music/README.md`: upbeat and light for explainers (fun, never the
   slow thoughtful beds unless the client says so), chosen per topic. Start `boost` at 0.6; QC settles it at the loudest
   level that keeps ≥ 11 dB under the voice (a bed QC pushes below ~0.15 means a setup or noise problem: fix that, never

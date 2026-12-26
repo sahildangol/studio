@@ -1,6 +1,6 @@
 # Kantipur Pharma IPO: 72,900 jana lai matra pugchha (Alert) · edit brief
 
-Alert · Trigger: Kantipur Pharmaceuticals Lab general-public IPO, 7,29,000 units at Rs 100, opens Poush 17 (SEBON prospectus; ShareSansar 18 Dec; checked 19 Dec) · Hook A FACE · First frame **KANTIPUR IPO · 72,900 JANA** · 147 words ≈ 60 s on paper → ≈ 68–73 s recorded · **Fri 1 Jan 2027 7am (opening day)** · Face: hook, turn, ending · Experiment: Sahil's Norvic pattern (tie to the last IPO the viewer applied for) · Search phrase **Kantipur Pharmaceuticals IPO**
+Alert · Trigger: Kantipur Pharmaceuticals Lab general-public IPO, 7,29,000 units at Rs 100, opens Poush 17 (SEBON prospectus; ShareSansar 18 Dec; checked 19 Dec) · Hook A FACE · First frame **KANTIPUR IPO · 72,900 JANA** · 148 words ≈ 60 s on paper → ≈ 68–73 s recorded · **Fri 1 Jan 2027 7am (opening day)** · Face: hook, turn, ending · Experiment: Sahil's Norvic pattern (tie to the last IPO the viewer applied for) · Search phrase **Kantipur Pharmaceuticals IPO**
 
 **Story line (one tip):** Kantipur Pharma ko IPO 72,900 jana lai matra pugchha, ani lottery manche ko hunchha: 1,000 kitta bharda chance badhdaina, badhi paisa matra block hunchha. Every beat leads there; see `## Funnel` in [script.md](script.md).
 

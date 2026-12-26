@@ -7,10 +7,12 @@
 //   RateStep     central-bank rate step (two zero-based bars + change chip)
 //   ImpactSplit  global driver (coin) → Nepal → two effect cards
 import React from "react";
-import { colors, font } from "../../../../engine/src/theme";
+import { colors, mixHex, rgba } from "../../../../engine/src/theme";
+import { Surface } from "../../../../engine/src/reusable/LookKit";
+import { EDGE, EDGE_TONE, LIFT, RADIUS, TONE, appear, fitSize, type } from "../../../../engine/src/reusable/look";
 import { PaperScene } from "../../../../engine/src/reusable/SceneShell";
 import { KineticHeadline, type KineticWord } from "../../../../engine/src/reusable/KineticHeadline";
-import { keyframes, ramp, springIn } from "../../../../engine/src/reusable/motion";
+import { keyframes, ramp } from "../../../../engine/src/reusable/motion";
 import { PriceLevelChart } from "../../../../engine/src/reusable/PriceLevelChart";
 import { StepBars } from "../../../../engine/src/reusable/StepBars";
 import { Candle, Pin, fmt2, liveOHLC, yOf, type Geom } from "../../../../engine/src/reusable/LiveCandleStage";
@@ -68,22 +70,19 @@ export const CandleHook: React.FC<{
     <PaperScene>
       <DateTile t={t} {...date} />
       <div style={{ position: "absolute", left: 110, right: 110, top: 370, opacity: chartIn, transform: `translateY(${(1 - chartIn) * 30}px)` }}>
-        <Eyebrow size={28} color={colors.goldDeep}>{eyebrow}</Eyebrow>
-        <div style={{ fontFamily: font, fontWeight: 900, fontSize: 128, letterSpacing: -4, color: INK, fontVariantNumeric: "tabular-nums", lineHeight: 1.05, marginTop: 4 }}>{fmt2(live.c)}</div>
+        <Eyebrow size={30}>{eyebrow}</Eyebrow>
+        <div style={{ ...type("display", 134), lineHeight: 1.05, marginTop: 4 }}>{fmt2(live.c)}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 14 }}>
           <div
             style={{
-              padding: "8px 28px",
+              padding: "14px 30px",
               borderRadius: 999,
               background: locked ? FILL.gold : falling ? FILL.red : FILL.green,
               color: locked ? INK : colors.white,
-              fontFamily: font,
-              fontWeight: 900,
-              fontSize: 54,
-              fontVariantNumeric: "tabular-nums",
+              ...type("number", 52, locked ? INK : colors.white),
               transform: `scale(${pulse})`,
               transformOrigin: "left center",
-              boxShadow: locked ? colors.shadowGold : colors.shadowSoft,
+              boxShadow: `${EDGE_TONE}, ${LIFT[1]}`,
             }}
           >
             {chg >= 0 ? "▲ +" : "▼ "}
@@ -96,13 +95,13 @@ export const CandleHook: React.FC<{
         <div style={{ position: "absolute", inset: 0, opacity: chartIn }}>
           {ticks.map((v) => (
             <React.Fragment key={v}>
-              <div style={{ position: "absolute", left: G.left, width: G.right - G.left, top: yOf(G, v), height: 1.5, background: "rgba(23,33,28,0.07)" }} />
-              <div style={{ position: "absolute", left: 110, top: yOf(G, v) - 18, fontFamily: font, fontSize: 28, fontWeight: 700, color: "rgba(104,115,108,0.8)", fontVariantNumeric: "tabular-nums" }}>{v.toLocaleString("en-US")}</div>
+              <div style={{ position: "absolute", left: G.left, width: G.right - G.left, top: yOf(G, v), height: 2, background: rgba(INK, 0.07) }} />
+              <div style={{ position: "absolute", left: 110, top: yOf(G, v) - 18, ...type("label", 30) }}>{v.toLocaleString("en-US")}</div>
             </React.Fragment>
           ))}
           <div style={{ position: "absolute", left: G.left, width: (G.right - G.left) * ramp(t, t0 + 0.23, 0.8), top: yOf(G, prev) - 2, height: 4, backgroundImage: `repeating-linear-gradient(90deg, ${MUTED} 0 14px, transparent 14px 26px)`, opacity: 0.7 }} />
           <div style={{ position: "absolute", left: 660, top: yOf(G, prev) + 12, opacity: ramp(t, t0 + 0.5, 0.5) * (1 - ramp(t, close.at - 0.4, 0.4)) }}>
-            <Label size={26} color={MUTED} weight={700}>HIJO {fmt2(prev)}</Label>
+            <Label size={30} color={MUTED} weight={600}>Hijo {fmt2(prev)}</Label>
           </div>
           {live.on ? <Candle g={G} open={live.o} high={live.h} low={live.l} close={live.c} fill={live.c >= live.o ? FILL.green : FILL.red} glow={locked ? 0.7 : 0.3} highlight={press > 0.02 ? (sell ? "upper" : "lower") : null} dim={press} /> : null}
           {pressure
@@ -126,8 +125,8 @@ export const CandleHook: React.FC<{
               </Chip>
             </div>
           ) : null}
-          <Pin g={G} t={t} at={high.at} price={high.value} tag="HIGH" value={fmt2(high.value)} color={RED} size={44} dy={-8} />
-          <Pin g={G} t={t} at={close.at} price={close.value} tag="CLOSE" value={fmt2(close.value)} color={GREEN} size={44} dy={-4} />
+          <Pin g={G} t={t} at={high.at} price={high.value} tag="High" value={fmt2(high.value)} color={RED} size={44} dy={-8} />
+          <Pin g={G} t={t} at={close.at} price={close.value} tag="Close" value={fmt2(close.value)} color={GREEN} size={44} dy={-4} />
         </div>
       </Cam>
     </PaperScene>
@@ -162,14 +161,16 @@ export const SectorStrip: React.FC<{
     <PaperScene>
       <Cam t={t} centerY={860} moves={[[at, 1, 540, 860], [end, 1.04, 540, 870]]}>
         <Rise t={t} at={at + 0.02} style={{ left: 110, top: 372 }}>
-          <Eyebrow size={28}>{eyebrow}</Eyebrow>
+          <Eyebrow size={30}>{eyebrow}</Eyebrow>
         </Rise>
-        <div style={{ position: "absolute", left: 110, width: 820, top: ZERO - 1, height: 3, background: INK, opacity: 0.18 * ramp(t, at, 0.4) }} />
+        <div style={{ position: "absolute", left: 110, width: 820, top: ZERO - 1, height: 4, borderRadius: 2, background: INK, opacity: 0.16 * ramp(t, at, 0.4) }} />
         {values.map((v, i) => {
           const p = ramp(t, at + 0.04 + i * 0.06, 0.7);
           const h = Math.abs(v) * px * p;
           const up = v >= 0;
-          const hot = (i === 0 && a > 0) || (i === n - 1 && b > 0);
+          const hot = i === 0 ? a : i === n - 1 ? b : 0;
+          const rad = up ? `${barW * 0.32}px ${barW * 0.32}px 0 0` : `0 0 ${barW * 0.32}px ${barW * 0.32}px`;
+          const dim = 1 - 0.55 * a;
           return (
             <div
               key={i}
@@ -179,27 +180,29 @@ export const SectorStrip: React.FC<{
                 width: barW,
                 top: up ? ZERO - h : ZERO,
                 height: Math.max(4, h),
-                borderRadius: up ? "14px 14px 4px 4px" : "4px 4px 14px 14px",
+                borderRadius: rad,
                 background: up ? FILL.green : FILL.red,
-                opacity: (hot ? 1 : 1 - 0.55 * a) * Math.min(1, p * 1.5),
-                boxShadow: hot ? `0 10px 34px ${up ? colors.greenGlow : colors.redGlow}` : "none",
-                transform: hot ? "scaleX(1.18)" : "none",
+                opacity: (dim + (1 - dim) * hot) * Math.min(1, p * 1.5),
+                boxShadow: "inset 0 2px 0 rgba(255,255,255,0.3)",
+                transform: `scaleX(${1 + 0.18 * hot})`,
               }}
-            />
+            >
+              {hot > 0 ? <div style={{ position: "absolute", inset: 0, borderRadius: rad, boxShadow: `${EDGE_TONE}, ${LIFT[2]}`, opacity: hot }} /> : null}
+            </div>
           );
         })}
-        <div style={{ position: "absolute", left: col(0) + barW / 2 - 2, top: 660, width: 4, height: Math.max(0, ZERO - hTop - 660) * a, background: GREEN }} />
+        <div style={{ position: "absolute", left: col(0) + barW / 2 - 2, top: 660, width: 5, borderRadius: 3, height: Math.max(0, ZERO - hTop - 660) * a, background: GREEN }} />
         <div style={{ position: "absolute", left: 110, top: 440, opacity: a, transform: `translateY(${(1 - a) * 24}px)` }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 24, padding: "22px 34px", borderRadius: 28, background: colors.white, border: `4px solid ${GREEN}`, boxShadow: colors.shadowSoft }}>
-            <Label size={64} weight={900}>{top.name}</Label>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 24, padding: "24px 40px", borderRadius: RADIUS.m, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[2]}`, whiteSpace: "nowrap" }}>
+            <Label size={fitSize(top.name, 480, 64)} weight={800}>{top.name}</Label>
             <Label size={64} weight={900} color={GREEN}>{top.value}</Label>
           </div>
           <Soft size={32} style={{ marginTop: 12, marginLeft: 8 }}>{top.note}</Soft>
         </div>
-        <div style={{ position: "absolute", left: col(n - 1) + barW / 2 - 2, top: ZERO + hBot - 8, width: 4, height: Math.max(0, 1168 - ZERO - hBot + 8) * b, background: RED }} />
+        <div style={{ position: "absolute", left: col(n - 1) + barW / 2 - 2, top: ZERO + hBot - 8, width: 5, borderRadius: 3, height: Math.max(0, 1168 - ZERO - hBot + 8) * b, background: RED }} />
         <div style={{ position: "absolute", right: 150, top: 1168, opacity: b, transform: `translateY(${(1 - b) * 24}px)` }}>
-          <div style={{ display: "inline-flex", alignItems: "baseline", gap: 22, padding: "16px 30px", borderRadius: 26, background: colors.white, border: `4px solid ${RED}`, boxShadow: colors.shadowSoft }}>
-            <Label size={44} weight={900}>{bottom.name}</Label>
+          <div style={{ display: "inline-flex", alignItems: "baseline", gap: 22, padding: "20px 34px", borderRadius: RADIUS.m, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[2]}`, whiteSpace: "nowrap" }}>
+            <Label size={fitSize(bottom.name, 480, 46)} weight={800}>{bottom.name}</Label>
             <Label size={52} weight={900} color={RED}>{bottom.value}</Label>
           </div>
         </div>
@@ -233,7 +236,7 @@ export const WeekBoard: React.FC<{
   const min = Math.floor(Math.min(...closes) - 4);
   const max = Math.ceil(Math.max(...closes) + 3.5);
   const X0 = 140;
-  const W = 760;
+  const W = 730;
   const Y0 = turnover ? 560 + (450 - 560) * k : 560;
   const H = turnover ? 420 + (220 - 420) * k : 420;
   const n = days.length;
@@ -249,7 +252,7 @@ export const WeekBoard: React.FC<{
       <div style={{ position: "absolute", inset: 0, opacity: 1 - away, transform: `translateY(${-30 * away}px)` }}>
         <Cam t={t} centerY={860} moves={[[at, 1, 540, 860], [(takeaway?.at ?? at + 9) - 0.4, 1.03, 540, 850]]}>
           <Rise t={t} at={at + 0.03} style={{ left: 110, top: 372 }}>
-            <Eyebrow size={28}>{eyebrow}</Eyebrow>
+            <Eyebrow size={30}>{eyebrow}</Eyebrow>
           </Rise>
           <PriceLevelChart
             x={X0}
@@ -263,18 +266,18 @@ export const WeekBoard: React.FC<{
             byIndex
             thick={10}
             opacity={ramp(t, at + 0.03, 0.5)}
-            levels={level ? [{ v: level.v, color: colors.goldMetallic, p: ramp(t, level.at, 0.7), dashed: true, label: level.label, labelSize: 32, glow: level.glowAt ? ramp(t, level.glowAt, 0.3) * (1 - ramp(t, level.glowAt + 1.1, 0.6)) : 0 }] : []}
+            levels={level ? [{ v: level.v, color: "#C98F1E", p: ramp(t, level.at, 0.7), dashed: true, tag: level.label, glow: level.glowAt ? ramp(t, level.glowAt, 0.3) * (1 - ramp(t, level.glowAt + 1.1, 0.6)) : 0 }] : []}
             xLabels={days.map((d, i) => ({ x: xs[i], text: d.label, p: ramp(t, d.at, 0.4) }))}
           />
           {days.map((d, i) => {
             if (idx < i - 0.05) return null;
             const m = marks.find((q) => q.i === i);
             const r = m ? 17 : 13;
-            return <div key={i} style={{ position: "absolute", left: CX(xs[i]) - r, top: CY(d.close) - r, width: r * 2, height: r * 2, borderRadius: r, background: m ? (m.up ? FILL.green : FILL.red) : INK, border: `5px solid ${colors.white}`, boxShadow: m ? `0 6px 20px ${m.up ? colors.greenGlow : colors.redGlow}` : colors.shadowSoft }} />;
+            return <div key={i} style={{ position: "absolute", left: CX(xs[i]) - r, top: CY(d.close) - r, width: r * 2, height: r * 2, borderRadius: r, background: m ? (m.up ? FILL.green : FILL.red) : INK, boxShadow: `0 0 0 6px #FFFFFF, ${LIFT[1]}` }} />;
           })}
           {chips.map((c) => (
             <div key={c.text} style={{ position: "absolute", left: CX(xs[c.i]) + (c.dx ?? 26), top: CY(days[c.i].close) + (c.dy ?? (c.up ? -96 : 8)), opacity: c.up ? 1 : 1 - k }}>
-              <Chip t={t} at={c.at} color={colors.white} fill={c.up ? GREEN : RED} size={c.up ? 32 : 28}>
+              <Chip t={t} at={c.at} color={colors.white} fill={c.up ? GREEN : RED} size={32}>
                 {c.text}
               </Chip>
             </div>
@@ -289,7 +292,7 @@ export const WeekBoard: React.FC<{
               </Rise>
               <div style={{ position: "absolute", left: 250, width: 660 * ramp(t, turnover.limit.at, 0.7), top: 1195 - (turnover.limit.v / lim) * 300 - 2, height: 5, backgroundImage: `repeating-linear-gradient(90deg, ${RED} 0 18px, transparent 18px 30px)` }} />
               <Rise t={t} at={turnover.limit.at} style={{ left: 110, top: 1195 - (turnover.limit.v / lim) * 300 - 21 }}>
-                <Label size={30} weight={900} color={RED}>{turnover.limit.label}</Label>
+                <Label size={32} weight={700} color={RED}>{turnover.limit.label}</Label>
               </Rise>
               {turnover.values.map((v, i) => {
                 const p = ramp(t, turnover.at + i * 0.16, 0.7);
@@ -297,10 +300,10 @@ export const WeekBoard: React.FC<{
                 const hot = i === (turnover.highlight ?? turnover.values.length - 1);
                 return (
                   <React.Fragment key={i}>
-                    <div style={{ position: "absolute", left: tX0 + i * tGap, width: tw, top: 1195 - h, height: h, borderRadius: "22px 22px 6px 6px", background: hot ? FILL.amber : FILL.amberSoft, opacity: Math.min(1, p * 1.4), boxShadow: hot ? `0 18px 44px ${colors.goldGlow}` : "none" }}>
-                      <div style={{ position: "absolute", top: 18, left: 0, right: 0, textAlign: "center", fontFamily: font, fontWeight: 900, fontSize: 46, color: INK, opacity: ramp(t, turnover.at + 0.33 + i * 0.16, 0.4) }}>{v.toFixed(2)}</div>
+                    <div style={{ position: "absolute", left: tX0 + i * tGap, width: tw, top: 1195 - h, height: h, borderRadius: "28px 28px 0 0", background: hot ? FILL.amber : FILL.amberSoft, opacity: Math.min(1, p * 1.4), boxShadow: `${EDGE_TONE}, ${LIFT[hot ? 2 : 1]}` }}>
+                      <div style={{ position: "absolute", top: 22, left: 0, right: 0, textAlign: "center", ...type("number", 48), opacity: ramp(t, turnover.at + 0.33 + i * 0.16, 0.4) }}>{v.toFixed(2)}</div>
                     </div>
-                    <div style={{ position: "absolute", left: tX0 + i * tGap, width: tw, top: 1208, textAlign: "center", fontFamily: font, fontWeight: 800, fontSize: 28, color: MUTED, opacity: p }}>{turnover.labels[i]}</div>
+                    <div style={{ position: "absolute", left: tX0 + i * tGap, width: tw, top: 1212, textAlign: "center", ...type("label", 32), opacity: p }}>{turnover.labels[i]}</div>
                   </React.Fragment>
                 );
               })}
@@ -340,7 +343,7 @@ export const RateStep: React.FC<{
           <div style={{ opacity: ramp(t, at + 0.16, 0.6), transform: `translateY(${(1 - ramp(t, at + 0.16, 0.6)) * 20}px)` }}>{icon}</div>
           <div>
             <div style={{ opacity: ramp(t, at + 0.3, 0.5) }}>
-              <Eyebrow size={28}>{eyebrow}</Eyebrow>
+              <Eyebrow size={30}>{eyebrow}</Eyebrow>
             </div>
             <Pop t={t} at={title.at} size={150} color={INK}>
               {title.text}
@@ -373,20 +376,16 @@ export const RateStep: React.FC<{
 /* ───────────── ImpactSplit ───────────── */
 export type Effect = { at: number; up: boolean; title: string; value: string; icon: React.ReactNode };
 const EffectCard: React.FC<Effect & { t: number; x: number }> = ({ t, at, x, up, title, value, icon }) => {
-  const p = ramp(t, at, 0.7);
-  if (p <= 0) return null;
-  const c = up ? GREEN : RED;
   return (
-    <div style={{ position: "absolute", left: x, top: 880, width: 380, height: 380, opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: colors.white, border: `4px solid ${c}`, boxShadow: colors.shadowSoft }} />
+    <Surface w={380} h={380} style={{ position: "absolute", left: x, top: 880, ...appear(t, at, undefined, { rise: 44 }) }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 34, display: "flex", justifyContent: "center" }}>{icon}</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 176, textAlign: "center" }}>
-        <Label size={44} weight={900}>{title}</Label>
+        <Label size={fitSize(title, 340, 48)} weight={800}>{title}</Label>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 254, display: "flex", justifyContent: "center" }}>
-        <div style={{ padding: "10px 26px", borderRadius: 999, background: up ? FILL.green : FILL.red, color: colors.white, fontFamily: font, fontWeight: 900, fontSize: 38, boxShadow: `0 8px 22px ${up ? colors.greenGlow : colors.redGlow}` }}>{value}</div>
+        <div style={{ padding: "15px 28px", borderRadius: 999, background: up ? FILL.green : FILL.red, boxShadow: `${EDGE_TONE}, ${LIFT[1]}`, ...type("body", fitSize(value, 300, 40), "#FFFFFF"), fontWeight: 700, lineHeight: 1.15, whiteSpace: "nowrap" }}>{value}</div>
       </div>
-    </div>
+    </Surface>
   );
 };
 
@@ -399,13 +398,12 @@ export const ImpactSplit: React.FC<{
   right: Effect;
   end?: number;
 }> = ({ t, at, driver, hub, left, right, end = at + 7.3 }) => {
-  const coin = springIn(t, driver.at, 140, 15);
   const hubIn = ramp(t, hub.at, 0.6);
   const shape = southAsiaPaths[hub.country ?? "Nepal"];
   return (
     <PaperScene>
       <Cam t={t} centerY={860} moves={[[at, 1, 540, 860], [end, 1.03, 540, 860]]}>
-        <div style={{ position: "absolute", left: 120, top: 380, transform: `scale(${t >= driver.at ? coin : 0})` }}>
+        <div style={{ position: "absolute", left: 120, top: 380, ...appear(t, driver.at) }}>
           <IconCoin s={220} c={colors.positive} a={t} glyph={driver.glyph} />
         </div>
         <div style={{ position: "absolute", left: 390, top: 400 }}>
@@ -426,14 +424,14 @@ export const ImpactSplit: React.FC<{
         <div style={{ position: "absolute", left: 0, right: 0, top: 676, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, opacity: hubIn }}>
           {shape ? (
             <svg width={150} height={86} viewBox="520 205 230 132">
-              <path d={shape} fill={colors.greenTint} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+              <path d={shape} fill={colors.deep} stroke={mixHex(colors.deep, "#FFFFFF", 0.3)} strokeWidth={2} strokeLinejoin="round" />
             </svg>
           ) : null}
-          <Label size={44} weight={900} style={{ letterSpacing: 4 }}>{hub.label}</Label>
+          <Label size={50} weight={800}>{hub.label}</Label>
         </div>
         <svg style={{ position: "absolute", left: 0, top: 770, overflow: "visible" }} width={1080} height={110}>
-          <path d="M540 6 C540 60 310 40 310 100" stroke={left.up ? GREEN : RED} strokeWidth={7} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ramp(t, left.at - 0.2, 0.6)} />
-          <path d="M540 6 C540 60 740 40 740 100" stroke={right.up ? GREEN : RED} strokeWidth={7} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ramp(t, right.at - 0.22, 0.6)} />
+          <path d="M540 6 C540 60 310 40 310 100" stroke={left.up ? GREEN : RED} strokeWidth={9} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1 1.1" strokeDashoffset={1 - ramp(t, left.at - 0.2, 0.6)} />
+          <path d="M540 6 C540 60 740 40 740 100" stroke={right.up ? GREEN : RED} strokeWidth={9} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1 1.1" strokeDashoffset={1 - ramp(t, right.at - 0.22, 0.6)} />
         </svg>
         <EffectCard t={t} x={120} {...left} />
         <EffectCard t={t} x={550} {...right} />

@@ -105,3 +105,10 @@ The production check above and current script supersede any conflicting angles o
 | Line | Claim | Verdict | Source |
 |---|---|---|---|
 | 1–7 | All claims unchanged from v6 (2:1, Rs 100, Magh 7, Mangsir 11 book close, Rs 5,000, ownership ⅔); only the order changed | ✓ | v6 fact check above; ShareSansar 17 Dec crop in input/sources/ |
+
+## Fact check · 26 Dec, before the 27 Dec shoot
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–6 | 2:1, Rs 100, 7,45,87,835 units, Poush 17 – Magh 7, holders before the Mangsir 11 book close, Meroshare/C-ASBA | ✓ unchanged | [ICT Frame, issuer notice of 17 Dec](https://ictframe.com/nic-asia-rights-share-notice/) |
+| dates | English dates for Magh 7 differ between outlets (20 or 21 Jan), so only the B.S. date is used | kept | same; laganisaathi.com |

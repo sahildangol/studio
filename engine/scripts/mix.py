@@ -78,6 +78,10 @@ SFX = {
     "cash": ("cash.wav", -21.5), "latch": ("latch.wav", -22), "bubble": ("bubble.wav", -25), "soft_pop": ("soft_pop.wav", -23.5),
     "toggle": ("toggle.wav", -24), "sparkle": ("sparkle.wav", -25), "flutter": ("flutter.wav", -24), "nope": ("nope.wav", -24),
     "swish": ("swish.wav", -25),
+    # soft pack for the soft-depth look (same generator, `soft`)
+    "card_slide": ("card_slide.wav", -25), "paper_slide": ("paper_slide.wav", -26), "page_wipe": ("page_wipe.wav", -25), "marker_swipe": ("marker_swipe.wav", -26.5),
+    "number_roll": ("number_roll.wav", -26), "soft_tap": ("soft_tap.wav", -23.5), "typing": ("typing.wav", -26), "soft_success": ("soft_success.wav", -24.5),
+    "soft_error": ("soft_error.wav", -24), "lock_close": ("lock_close.wav", -23), "hop": ("hop.wav", -25.5), "line_draw": ("line_draw.wav", -27.5),
 }
 
 

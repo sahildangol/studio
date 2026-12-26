@@ -132,7 +132,7 @@ export const Stamp: React.FC<{
   fill?: boolean;
 }> = ({ t, at, out, text, color, x, y, size = 64, rotate = -6, fill = false }) => {
   if (t < at) return null;
-  const p = springIn(t, at, 260, 14);
+  const p = springIn(t, at, 240, 17);
   const o = out !== undefined ? 1 - ramp(t, out, 0.25) : 1;
   return (
     <div
@@ -140,19 +140,19 @@ export const Stamp: React.FC<{
         position: "absolute",
         left: x,
         top: y,
-        transform: `translate(-50%, -50%) rotate(${rotate}deg) scale(${1.9 - 0.9 * p})`,
+        transform: `translate(-50%, -50%) rotate(${rotate}deg) scale(${1.35 - 0.35 * p})`,
         opacity: Math.min(1, p * 1.6) * o,
-        padding: `${size * 0.14}px ${size * 0.38}px`,
-        border: `${Math.max(5, size * 0.09)}px solid ${color}`,
-        borderRadius: size * 0.22,
+        padding: `${size * 0.2}px ${size * 0.46}px`,
+        borderRadius: size * 0.3,
         background: fill ? color : colors.cardBg,
         color: fill ? "#FFFFFF" : color,
         fontFamily: font,
         fontWeight: 900,
         fontSize: size,
-        letterSpacing: size * 0.04,
+        letterSpacing: size * 0.02,
+        lineHeight: 1.1,
         whiteSpace: "nowrap",
-        boxShadow: "0 18px 40px rgba(23,33,28,0.16)",
+        boxShadow: `inset 0 0 0 ${Math.max(4, size * 0.07)}px ${fill ? "rgba(255,255,255,0.35)" : color}, inset 0 0 0 ${Math.max(7, size * 0.13)}px ${fill ? color : colors.cardBg}, 0 6px 12px rgba(11,21,18,0.12), 0 26px 44px -14px rgba(11,21,18,0.34)`,
       }}
     >
       {text}
@@ -194,7 +194,7 @@ export const Arrow: React.FC<{
         height={head * 1.6}
         style={{ position: "absolute", left: x - head, top: up ? yEnd - 2 : yEnd - head * 1.6 + 2, transform: up ? "none" : "rotate(180deg)" }}
       >
-        <polygon points={`${head},0 ${head * 2},${head * 1.6} 0,${head * 1.6}`} fill={color} />
+        <path d={`M${head} 4L${head * 1.86} ${head * 1.5}H${head * 0.14}Z`} fill={color} stroke={color} strokeWidth={6} strokeLinejoin="round" />
       </svg>
       {label ? (
         <div

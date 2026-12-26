@@ -2,7 +2,7 @@
 
 **19 Dec 2026 · Nepal time** · [Recording sheet](../research/2026-12-19-recording-sheet.md) · [Studio shoot plan](http://localhost:4317/#/c/finshark/jobs)
 
-**Lead with the viewer's number.** Every reel opens on the figure that is about the viewer (22 lakh applied → 3.46 lakh got it; 72,900 people at most; 100 kitta → +50; −Rs 4,040), then the premise, then the turn on camera with the fact most people miss. Scripts follow Sahil's own speaking patterns from his top videos (`skills/content-rules.md`). If capacity is two this week, post 006 and 004 and move the 012 gold estimate to the next open data slot with fresh inputs.
+**Lead with the viewer's number.** Every reel opens on the figure that is about the viewer (22 lakh applied → 3.46 lakh got it; 72,900 people at most; 100 kitta → +50; −Rs 3,300), then the premise, then the turn on camera with the fact most people miss. Scripts follow Sahil's own speaking patterns from his top videos (`skills/content-rules.md`). If capacity is two this week, post 006 and 004 and move the 012 gold estimate to the next open data slot with fresh inputs.
 
 ## What earns a slot
 
@@ -22,11 +22,13 @@ The Dec 16 rights post had 90.8% For You traffic, 6.4 seconds average watch and 
 | 2 | Tue Dec 22 · 7 pm | [004 Health insurance](../jobs/2026-12-004/input/script.md) · family shares | Sahil's approved hook: Rs 3,500 → family's Rs 1 lakh treatment, naya sarta | [HIB proof and SMS](../jobs/2026-12-004/research.md). Show 30001 for lookup and 1161 for insurance questions separately. |
 | 3 | Tue Dec 29 · 7 am | [008 Fraud reporting](../jobs/2026-12-008/input/script.md) · family shares | 1247 plus the bank or wallet action | [NRB instructions](../jobs/2026-12-008/research.md). Keep 1247 visible during the example call. |
 | 4 | Fri Jan 1 · 7 am | [011 Kantipur Pharma](../jobs/2026-12-011/input/script.md) · public offer with a short window | 72,900 people at most (7,29,000 ÷ 10); more kitta ≠ more chance; BB+ second | [Prospectus and window](../jobs/2026-12-011/research.md). At 7 am use scheduled wording unless applications are already live. |
-| 5 | Tue Jan 5 · 7 pm | [013 Unverified](../jobs/2026-12-013/input/script.md) · what to do before allotment | Show the difference between Verified and Allotted | [CDSC guidance](../jobs/2026-12-013/research.md). If 001 moves up, use 013 in the vacated slot while an IPO is open. |
-| 6 | Fri Jan 8 · 7 pm | [007 NIC Asia](../jobs/2026-12-007/input/script.md) · holder eligibility | 100 kitta → +50 at Rs 100, Magh 7 deadline; 325 → 250 as the re-hook | [Offer and cutoff](../jobs/2026-12-007/research.md). Verify the current close. This longer offer can follow Kantipur. |
-| 7 | Tue Jan 12 · 7 am | [009 Dirham](../jobs/2026-12-009/input/script.md) · test diaspora demand | 2,000 AED = −Rs 4,040 (12 Oct vs 17 Dec NRB rates) | [Archived reference rates](../jobs/2026-12-009/research.md). Use the documented single-day alternative if archive proof is unavailable. |
+| 5 | Tue Jan 5 · 7 am | [013 Unverified](../jobs/2026-12-013/input/script.md) · what to do before allotment | Show the difference between Verified and Allotted | [CDSC guidance](../jobs/2026-12-013/research.md). If 001 moves up, use 013 in the vacated slot while an IPO is open. |
+| 6 | Fri Jan 8 · 7 pm | [021 Gold −90 hajar](../jobs/2026-12-021/input/script.md) · the strongest topic, tied to the shop bill | −Rs 90,900 a tola; one tola of gold ≠ a one-tola ornament | [Dated Mahasangh rates](../jobs/2026-12-021/research.md). Re-check the rate on 7 Jan. |
+| 7 | Tue Jan 12 · 7 pm | [022 40-year home loan](../jobs/2026-12-022/input/script.md) · the most-watched money topic this month | Rs 80 lakh loan, Rs 1.37 crore interest; 20 against 40 years | [NRB Circular 7](../jobs/2026-12-022/research.md). Check for a rule change on 11 Jan. |
 | 8 | Fri Jan 15 · 7 am | [010 CRN](../jobs/2026-12-010/input/script.md) · follow the Demat search | "Bank le dinchha": one bank’s online and branch routes | [Bank guidance](../jobs/2026-12-010/research.md). Check live labels. |
 | 9 | Tue Jan 19 · 7 pm | [012 Gold](../jobs/2026-12-012/input/script.md) · repeat the strongest recent topic | Tomorrow's estimate in the first frame; the 13 Dec miss (0.5%) as the honest caveat | [December 13 quote and holiday auction hours](../jobs/2026-12-012/research.md). Writer fills the estimate Mon 18 Jan 8pm (inputs + timestamp in research); Sahil records the number lines after that. |
+| Spare | No date | [009 Dirham](../jobs/2026-12-009/input/script.md) | 2,000 AED, two dated rates | Refresh the NRB rate before recording. |
+| Scrapped 26 Dec | – | [007 NIC Asia](../jobs/2026-12-007/input/script.md) | – | Weak demand. |
 | 10 | Fri Jan 22 · 7 pm | [001 Demat](../jobs/2026-12-001/input/script.md) · search | 16 digits in My Details within 20 s; BOID ≠ CRN ≠ account number | [CDSC manual](../jobs/2026-12-001/research.md). Check the present browser screen. First substitute if an offer moves. |
 | Evergreen | Tue Jan 26 (suggested) | [015 NRB gunaso](../jobs/2026-12-015/input/script.md) · trust, family shares | gunaso.nrb.org.np; bank first, then NRB | [Portal steps + phone 01-5719605](../jobs/2026-12-015/research.md). Re-open the portal on the shoot day. |
 | Evergreen | Tue Feb 2 (suggested) | [014 Deposit guarantee](../jobs/2026-12-014/input/script.md) · trust, family shares | 5 lakh per person per institution; sahakari ✕ | [DCGF site](../jobs/2026-12-014/research.md). Re-check the Rs 5,00,000 line. |
@@ -40,6 +42,7 @@ The Dec 16 rights post had 90.8% For You traffic, 6.4 seconds average watch and 
 
 ## Batch and review
 
+- **Sun 27 Dec session** · 011, 013, 021 and 022 in one batch: [recording sheet](../research/2026-12-27-recording-sheet.md). This replaces the older session notes below for those four.
 - **First session** · Finish 006 and 004, then the 012 face lines (no numbers); the 012 face lines any time; its number lines Mon 18 Jan after 8pm. Record 001 as a reusable backup. No sign-off or follow take: every reel ends on its comment question (Sahil 19 Dec).
 - **Second session** · Record 008, 011 and 007. Capture date-free explanations separately from the offer timing. Check each notice at export. Keep the mobile banking clip full face.
 - **Bank** · Record 009 (after the 9 Jan rate check), 010 and 012's face lines. 013 is now scheduled (Tue Jan 5, inside the Kantipur window) and needs your own Kantipur status screen from Jan 1–3. Use the client Jobs view to move a finished recording to Editing. Keep 005 off the recording list.

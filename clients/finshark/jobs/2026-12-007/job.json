@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "NIC Asia right share ma 100 kitta ko kati? (Alert)",
   "createdAt": "2026-12-17T13:59:14.273Z",
-  "updatedAt": "2026-12-19T15:20:52.401Z",
-  "status": "client-approval",
+  "updatedAt": "2026-12-26T12:48:45.489Z",
+  "status": "idea",
   "revisions": 0,
   "minutes": 6,
   "priority": false,
-  "due": "2027-01-07",
-  "publish": "2027-01-08",
+  "due": null,
+  "publish": null,
   "deliveredAt": null,
   "output": null,
-  "notes": ""
+  "notes": "Scrapped 26 Dec: weak demand (December right-share posts mostly under 100 likes on TikTok)."
 }

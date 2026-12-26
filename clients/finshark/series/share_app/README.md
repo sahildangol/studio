@@ -42,6 +42,15 @@ Preview: `preview/Root.tsx`, with stills in `preview/stills/`. Type-check from `
 | `MatchChips` | `t, left, right, rightMatched, at, mismatchAt, matchAt, x, y, size=48, out` |
 | `DateChip` | `t, x, y, month, day, sub, at, out, nudgeAt, size=260` |
 
+## Share stories (`ShareStoryKit.tsx`)
+
+| Export | Key props |
+|---|---|
+| `ShareCertificate` | `t, at, price, title, caption, premiumAt, premium, total, totalAt, lockAt, out, x, y, w=720` |
+| `BookCloseGate` | `t, at, month, day, inAt, closeAt, lateAt, title, inLabel, lateLabel, out, top=270` |
+
+For numbered Meroshare steps use the engine's `NumberedSteps` (`engine/src/reusable/ExplainKit.tsx`).
+
 ## Which job uses what
 - 006: ApplicationReportScreen (Status → Remark, zoom), RupeeLock, BankCounter, ScreenRecording (own clip).
 - 013: StatusChip "Unverified", BankCounter, ApplicationReportScreen (status "Unverified").

@@ -1,6 +1,6 @@
 # IPO Unverified dekhiyo, aba ke garne? (How-to) · edit brief
 
-How-to · Trigger: searched status question during an open IPO window; Tue 5 Jan 2027 7pm, during the Kantipur Pharma general-public window (Poush 17 onward) · Hook A FACE · First frame **IPO · UNVERIFIED?** · 129 words ≈ 53 s on paper → ≈ 61–66 s recorded · Face: hook, turn, ending · Experiment: a status question asked while the viewer's own application is live · Search phrase **MeroShare IPO Unverified**
+How-to · Trigger: searched status question during an open IPO window; Tue 5 Jan 2027 7am, during the Kantipur Pharma general-public window (Poush 17 onward) · Hook A FACE · First frame **IPO · UNVERIFIED?** · 133 words ≈ 54 s on paper → ≈ 62–67 s recorded · Face: hook, turn, ending · Experiment: a status question asked while the viewer's own application is live · Search phrase **MeroShare IPO Unverified**
 
 **Story line (one tip):** Unverified bhaneko radda haina, bank le ajhai form verify gareko chhaina: dosro din samma pani Unverified ya Rejected dekhiyo bhane, aafno bank lai sodhnuhos. Every beat leads there; see `## Funnel` in [script.md](script.md).
 
@@ -19,5 +19,5 @@ How-to · Trigger: searched status question during an open IPO window; Tue 5 Jan
 | 3 | Wrong belief | FACE | RADDA BHAYO? ✕ | Cut to face; the chip shakes |
 | 4 | Answer | FACE | UNVERIFIED = BANK LE AJHAI HERENA | Face; cut-in `RupeeLock` open (not yet blocked), chip stays amber |
 | 5 | Where | VOICE | My ASBA → Application Report → Status | `PhoneShell` + `ApplicationReportScreen` status "Unverified", ring on Status; or Sahil's own masked recording |
-| 6 | Tip | FACE | DOSRO DIN SAMMA? → BANK LAI SODHNUHOS | Face; the chip slides to `BankCounter`, a phone icon appears |
+| 6 | Tip | FACE | DOSRO DIN SAMMA? → BANDA HUNU AGHI BANK LAI SODHNUHOS | Face; the chip slides to `BankCounter`, a phone icon appears |
 | 7 | Ending | FACE | Tapai ko status? | Face, hold 0.6 s → end |

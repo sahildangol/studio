@@ -1,15 +1,11 @@
+// order-balance-board — buy and sell orders on a beam scale: slips land on each pan on their cues, the beam levels when
+// the flow balances, then the result shows. For auctions, matching engines, supply and demand. scale 1 = 940 × 860 px.
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { colors, font } from "../theme";
-
-/**
- * Two-sided order balance.
- *
- * A physical beam scale with a stack of order slips on each tray. The beam
- * starts tilted, the slips land on their cues, and the beam levels when the
- * order flow balances. Copy and colours are props, so the component works for
- * any auction, matching engine, or supply/demand explanation.
- */
+import { colors } from "../theme";
+import { ScaleRig, beamEnds, type RigGeo } from "./BalanceScale";
+import { EDGE_TONE, LIFT, appear, lit, onColor, type } from "./look";
+import { glide, ramp } from "./motion";
 
 export type OrderSide = {
   /** Slip text, e.g. "BUY" or "SELL". */
@@ -18,80 +14,14 @@ export type OrderSide = {
   count?: number;
   /** Scene-local seconds when this side's slips start landing. */
   at: number;
-  /** Slip edge and text colours. */
+  /** Slip and text colours. */
   color?: string;
   textColor?: string;
 };
 
-const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
-const smooth = (v: number): number => {
-  const p = clamp01(v);
-  return p * p * (3 - 2 * p);
-};
-
-const useT = (): number => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return frame / fps;
-};
-
-const DESIGN_W = 560;
-const DESIGN_H = 500;
-const BEAM_Y = 150;
-const ARM = 190;
-const TRAY_DROP = 122;
-const SLIP_W = 92;
-const SLIP_H = 26;
-
-const SlipStack: React.FC<{
-  side: OrderSide;
-  cx: number;
-  trayY: number;
-  t: number;
-}> = ({ side, cx, trayY, t }) => {
-  const count = side.count ?? 2;
-  const color = side.color ?? colors.positive;
-  const textColor = side.textColor ?? "#2C6A12";
-  const stackH = count * SLIP_H + (count - 1) * 6;
-  const topY = trayY - stackH - 2;
-
-  return (
-    <div style={{ position: "absolute", left: cx - SLIP_W / 2, top: topY, width: SLIP_W }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        {Array.from({ length: count }, (_, i) => {
-          const p = smooth((t - side.at - i * 0.1) / 0.5);
-          return (
-            <div
-              key={i}
-              style={{
-                width: SLIP_W - i * 8,
-                height: SLIP_H,
-                boxSizing: "border-box",
-                padding: "0 8px",
-                borderRadius: 5,
-                background: colors.cardBg,
-                border: `1.5px solid ${color}80`,
-                borderLeft: `5px solid ${color}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontFamily: font,
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: 1.8,
-                color: textColor,
-                opacity: p,
-                transform: `translateY(${(1 - p) * (i * 8 + 16)}px)`,
-              }}
-            >
-              {side.label}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+const W = 940;
+const H = 860;
+const RIG: RigGeo = { cx: W / 2, beamY: 130, arm: 290, post: 540, hang: 300, panW: 260 };
 
 export const OrderBalanceBoard: React.FC<{
   buy: OrderSide;
@@ -100,129 +30,43 @@ export const OrderBalanceBoard: React.FC<{
   balancedAt: number;
   /** Scene-local seconds when the result label appears; defaults to balancedAt. */
   resultAt?: number;
-  /** Result copy under the scale. Omit to hide. */
   resultLabel?: string;
-  /** Supporting caption below everything. Omit to hide. */
   caption?: string;
   /** Scene-local time override; defaults to the current sequence time. */
   time?: number;
-  /** Scale the whole diagram; 1 = 560×500 px. */
+  /** Scale the whole diagram. */
   scale?: number;
+  /** Kept for older scenes; the scale is always brass and graphite. */
   accent?: string;
   ink?: string;
   style?: React.CSSProperties;
-}> = ({
-  buy,
-  sell,
-  balancedAt,
-  resultAt,
-  resultLabel,
-  caption,
-  time,
-  scale = 1,
-  accent = colors.goldDeep,
-  ink = colors.ink,
-  style,
-}) => {
-  const localT = useT();
-  const t = time ?? localT;
-
-  const balanceP = smooth((t - balancedAt) / 0.9);
-  const tilt = (1 - balanceP) * 7;
-  const rad = (tilt * Math.PI) / 180;
-  const leftX = DESIGN_W / 2 - Math.cos(rad) * ARM;
-  const leftY = BEAM_Y - Math.sin(rad) * ARM;
-  const rightX = DESIGN_W / 2 + Math.cos(rad) * ARM;
-  const rightY = BEAM_Y + Math.sin(rad) * ARM;
-
-  const trayTop = (y: number) => y + TRAY_DROP;
-
+}> = ({ buy, sell, balancedAt, resultAt, resultLabel, caption, time, scale = 1, ink = colors.ink, style }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = time ?? frame / fps;
+  const settleP = glide(t, balancedAt, balancedAt + 0.9);
+  const swing = t > balancedAt ? Math.sin((t - balancedAt) * 5) * Math.exp(-(t - balancedAt) * 1.8) * 1.6 : 0;
+  const tilt = (1 - settleP) * 8 + swing;
+  const e = beamEnds(RIG, tilt);
+  const res = resultAt ?? balancedAt;
+  const slips = (s: OrderSide, x: number, y: number, base: string): React.ReactNode =>
+    Array.from({ length: s.count ?? 2 }, (_, i) => {
+      const fill = s.color ?? base;
+      const w = 190 - i * 8;
+      return (
+        <div key={i} style={{ position: "absolute", left: x - w / 2, top: y + RIG.hang - 66 - i * 62, width: w, ...appear(t, s.at + i * 0.12, undefined, { rise: -60, from: 1 }) }}>
+          <div style={{ height: 58, borderRadius: 15, background: lit(fill), boxShadow: `${EDGE_TONE}, ${LIFT[1]}`, display: "flex", alignItems: "center", justifyContent: "center", ...type("title", 32, s.textColor ?? onColor(fill)) }}>{s.label}</div>
+        </div>
+      );
+    });
   return (
-    <div style={{ width: DESIGN_W * scale, height: DESIGN_H * scale, ...style }}>
-      <div
-        style={{
-          position: "relative",
-          width: DESIGN_W,
-          height: DESIGN_H,
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
-        }}
-      >
-        <svg width={DESIGN_W} height={DESIGN_H} viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} style={{ position: "absolute", inset: 0 }}>
-          <rect x={DESIGN_W / 2 - 110} y={368} width={220} height={16} rx={8} fill={ink} />
-          <rect x={DESIGN_W / 2 - 60} y={348} width={120} height={22} rx={6} fill={accent} />
-          <line x1={DESIGN_W / 2} y1={BEAM_Y} x2={DESIGN_W / 2} y2={350} stroke={ink} strokeWidth={9} strokeLinecap="round" />
-          <circle cx={DESIGN_W / 2} cy={BEAM_Y} r={15} fill={colors.gold} stroke={ink} strokeWidth={4} />
-
-          <line x1={leftX} y1={leftY} x2={rightX} y2={rightY} stroke={ink} strokeWidth={7} strokeLinecap="round" />
-          <circle cx={leftX} cy={leftY} r={6} fill={accent} />
-          <circle cx={rightX} cy={rightY} r={6} fill={accent} />
-
-          <line x1={leftX} y1={leftY} x2={leftX - 74} y2={leftY + TRAY_DROP} stroke="rgba(23,33,28,0.40)" strokeWidth={2} />
-          <line x1={leftX} y1={leftY} x2={leftX + 74} y2={leftY + TRAY_DROP} stroke="rgba(23,33,28,0.40)" strokeWidth={2} />
-          <line x1={rightX} y1={rightY} x2={rightX - 74} y2={rightY + TRAY_DROP} stroke="rgba(23,33,28,0.40)" strokeWidth={2} />
-          <line x1={rightX} y1={rightY} x2={rightX + 74} y2={rightY + TRAY_DROP} stroke="rgba(23,33,28,0.40)" strokeWidth={2} />
-
-          <path
-            d={`M ${leftX - 100} ${leftY + TRAY_DROP - 13} L ${leftX - 80} ${leftY + TRAY_DROP} L ${leftX + 80} ${leftY + TRAY_DROP} L ${leftX + 100} ${leftY + TRAY_DROP - 13}`}
-            fill="none"
-            stroke={ink}
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d={`M ${rightX - 100} ${rightY + TRAY_DROP - 13} L ${rightX - 80} ${rightY + TRAY_DROP} L ${rightX + 80} ${rightY + TRAY_DROP} L ${rightX + 100} ${rightY + TRAY_DROP - 13}`}
-            fill="none"
-            stroke={ink}
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-
-        <SlipStack side={buy} cx={leftX} trayY={trayTop(leftY)} t={t} />
-        <SlipStack side={sell} cx={rightX} trayY={trayTop(rightY)} t={t} />
-
-        {resultLabel ? (
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 420,
-              textAlign: "center",
-              fontFamily: font,
-              fontSize: 30,
-              fontWeight: 700,
-              letterSpacing: -0.8,
-              color: ink,
-              opacity: smooth((t - (resultAt ?? balancedAt)) / 0.6),
-            }}
-          >
-            {resultLabel}
-          </div>
-        ) : null}
-
-        {caption ? (
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 466,
-              textAlign: "center",
-              fontFamily: font,
-              fontSize: 13,
-              fontWeight: 700,
-              letterSpacing: 3.2,
-              color: colors.muted,
-              opacity: smooth((t - (resultAt ?? balancedAt)) / 0.6),
-            }}
-          >
-            {caption}
-          </div>
-        ) : null}
+    <div style={{ width: W * scale, height: H * scale, ...style }}>
+      <div style={{ position: "relative", width: W, height: H, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
+        <ScaleRig {...RIG} tilt={tilt} width={W} height={H} />
+        {slips(buy, e.lx, e.ly, colors.positive)}
+        {slips(sell, e.rx, e.ry, colors.negative)}
+        {resultLabel ? <div style={{ position: "absolute", left: 0, right: 0, top: 738, textAlign: "center", ...type("title", 54, ink), opacity: ramp(t, res, 0.5) }}>{resultLabel}</div> : null}
+        {caption ? <div style={{ position: "absolute", left: 0, right: 0, top: 808, textAlign: "center", ...type("label", 34), opacity: ramp(t, res + 0.15, 0.5) }}>{caption}</div> : null}
       </div>
     </div>
   );

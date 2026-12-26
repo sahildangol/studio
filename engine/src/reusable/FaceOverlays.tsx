@@ -1,9 +1,9 @@
 // face-overlays — chest-zone overlays for talking-head footage (y 860–1260, never chin/neck): a white card that
 // glides in/out, a comment prompt bubble with typing dots (or a custom icon), and a FOLLOW button that is tapped on a cue.
 import React from "react";
-import { colors, font } from "../theme";
+import { colors } from "../theme";
+import { EDGE, EDGE_TONE, LIFT, RADIUS, TONE, settle, type } from "./look";
 import { ramp } from "./motion";
-import { GOLD_KEY, RED } from "./PaperKit";
 
 /** White chest-zone card that glides up in on `inAt` and down out on `outAt`. */
 export const ChestCard: React.FC<{ t: number; inAt: number; outAt: number; top?: number; h?: number; x?: number; w?: number; children: React.ReactNode }> = ({ t, inAt, outAt, top = 905, h = 340, x = 60, w = 960, children }) => {
@@ -12,48 +12,59 @@ export const ChestCard: React.FC<{ t: number; inAt: number; outAt: number; top?:
   const o = ramp(t, outAt, 0.5);
   return (
     <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - i) * 110 + o * 110}px)`, opacity: i * (1 - o) }}>
-      <div style={{ position: "absolute", left: x, top, width: w, height: h, borderRadius: 30, background: "rgba(255,255,255,0.96)", border: "2px solid rgba(23,33,28,0.10)", boxShadow: colors.shadowSoft }} />
+      <div style={{ position: "absolute", left: x, top, width: w, height: h, borderRadius: RADIUS.l, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[3]}` }} />
       {children}
     </div>
   );
 };
 
 export const CommentPrompt: React.FC<{ t: number; at: number; eyebrow: string; text: string; top?: number; icon?: React.ReactNode }> = ({ t, at, eyebrow, text, top = 960, icon }) => {
-  const p = ramp(t, at, 0.55);
-  const tick = Math.sin((t - at) * 5) * 0.5 + 0.5;
+  const p = settle(t, at);
+  const tick = Math.sin((t - at) * 4.2) * 0.5 + 0.5;
+  if (t < at) return null;
   return (
-    <div style={{ position: "absolute", left: 190, top, width: 700, opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>
-      <div style={{ position: "relative", background: colors.white, borderRadius: 36, border: "3px solid #17211C", padding: "34px 40px", boxShadow: colors.shadowSoft, display: "flex", alignItems: "center", gap: 26 }}>
+    <div style={{ position: "absolute", left: 190, top, width: 700, opacity: ramp(t, at, 0.26), transform: `translateY(${(1 - p) * 44}px) scale(${0.95 + 0.05 * p})`, transformOrigin: "50% 100%" }}>
+      <div style={{ position: "relative", background: TONE.paper.bg, borderRadius: RADIUS.l, padding: "30px 36px", boxShadow: `${EDGE}, ${LIFT[3]}`, display: "flex", alignItems: "center", gap: 28 }}>
         {icon ?? (
-          <svg width={86} height={86} viewBox="0 0 40 40">
-          <path d="M6 8 h28 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-16 l-8 7 v-7 h-4 a4 4 0 0 1 -4 -4 v-14 a4 4 0 0 1 4 -4 z" fill={GOLD_KEY} stroke="#17211C" strokeWidth={2.4} strokeLinejoin="round" />
-          {[14, 20, 26].map((cx, i) => (
-            <circle key={cx} cx={cx} cy={19} r={2.4} fill="#17211C" opacity={0.35 + 0.65 * (i === Math.floor(((t - at) * 3) % 3) ? 1 : 0)} />
-          ))}
-        </svg>
+          <div style={{ flex: "0 0 auto", width: 104, height: 104, borderRadius: 32, background: TONE.lime.bg, boxShadow: EDGE_TONE, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width={64} height={64} viewBox="0 0 40 40">
+              <path d="M9 7h22a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H19l-8 7v-7H9a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5z" fill={TONE.lime.fg} />
+              {[13, 20, 27].map((cx, i) => (
+                <circle key={cx} cx={cx} cy={17.5} r={2.5} fill={colors.positive} opacity={0.4 + 0.6 * Math.max(0, Math.sin((t - at) * 6 - i * 0.9))} />
+              ))}
+            </svg>
+          </div>
         )}
-        <div style={{ fontFamily: font }}>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 3, color: colors.muted }}>{eyebrow}</div>
-          <div style={{ fontSize: 62, fontWeight: 900, color: colors.ink, letterSpacing: -1 }}>{text}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ ...type("label", 30), letterSpacing: 1.6 }}>{eyebrow}</div>
+          <div style={{ ...type("title", Math.min(62, (text.length > 14 ? 868 : 62 * 14) / Math.max(14, text.length))), whiteSpace: "nowrap", marginTop: 2 }}>{text}</div>
         </div>
-        <div style={{ position: "absolute", right: 34, bottom: -64, fontSize: 64, fontWeight: 900, color: colors.ink, transform: `translateY(${tick * 10}px)` }}>↓</div>
+        <svg width={54} height={54} viewBox="0 0 24 24" style={{ position: "absolute", left: "50%", marginLeft: -27, bottom: -74, transform: `translateY(${tick * 9}px)`, filter: "drop-shadow(0 4px 8px rgba(6,14,11,0.45))" }}>
+          <path d="M5 8.5l7 7 7-7" fill="none" stroke="#FFFFFF" strokeWidth={3.6} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
     </div>
   );
 };
 
 export const FollowButton: React.FC<{ t: number; at: number; tap: number; y?: number }> = ({ t, at, tap, y = 1080 }) => {
-  const p = ramp(t, at, 0.55);
-  const press = t >= tap ? 1 - 0.08 * Math.max(0, 1 - Math.abs(t - tap - 0.12) / 0.12) : 1;
-  const done = t >= tap + 0.25;
+  const p = settle(t, at);
+  const press = t >= tap ? 1 - 0.06 * Math.max(0, 1 - Math.abs(t - tap - 0.12) / 0.12) : 1;
+  const done = ramp(t, tap + 0.2, 0.25);
   const ring = Math.max(0, Math.min(1, (t - tap) / 0.7));
+  if (t < at) return null;
   return (
-    <div style={{ position: "absolute", left: 540, top: y, transform: `translate(-50%, -50%) scale(${(0.8 + 0.2 * p) * press})`, opacity: p }}>
-      {ring > 0 && ring < 1 ? <div style={{ position: "absolute", inset: -24 * ring, borderRadius: 999, border: `4px solid ${GOLD_KEY}`, opacity: 1 - ring }} /> : null}
-      <div style={{ padding: "26px 64px", borderRadius: 999, background: done ? colors.white : RED, border: "3px solid #17211C", fontFamily: font, fontWeight: 900, fontSize: 58, letterSpacing: 2, color: done ? colors.ink : colors.white, boxShadow: colors.shadowSoft, whiteSpace: "nowrap" }}>
-        {done ? "✓ FOLLOWING" : "+ FOLLOW"}
+    <div style={{ position: "absolute", left: 540, top: y, transform: `translate(-50%, -50%) translateY(${(1 - p) * 36}px) scale(${(0.93 + 0.07 * p) * press})`, opacity: ramp(t, at, 0.24) }}>
+      {ring > 0 && ring < 1 ? <div style={{ position: "absolute", inset: -30 * ring, borderRadius: 999, boxShadow: `0 0 0 5px ${colors.positive}`, opacity: 1 - ring }} /> : null}
+      <div style={{ position: "relative", width: 480, height: 128, borderRadius: 999, background: TONE.red.bg, boxShadow: `${EDGE_TONE}, ${LIFT[3]}`, overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, background: TONE.paper.bg, boxShadow: EDGE, borderRadius: 999, opacity: done }} />
+        {[{ o: 1 - done, c: "#FFFFFF", d: "M12 5v14M5 12h14", l: "Follow" }, { o: done, c: colors.ink, d: "M5 12.5l4.6 4.6L19 7.5", l: "Following" }].map((s) => (
+          <div key={s.l} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 20, opacity: s.o, ...type("title", 56, s.c) }}>
+            <svg width={52} height={52} viewBox="0 0 24 24"><path d={s.d} fill="none" stroke={s.c} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {s.l}
+          </div>
+        ))}
       </div>
     </div>
   );
 };
-

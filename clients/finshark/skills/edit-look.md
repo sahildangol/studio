@@ -29,11 +29,15 @@ Do all of this on the first cut; Sahil should never have to say it again.
   Head (hair to chin) ≈ 45 % of the frame height; the worn chair arms, curtain and desk stay out of frame. In a small
   window the whole head shows, with space above the hair: zoom out or change the window's shape, never crop the head
   (pitch 2026-12-020, 23 Dec).
-- **A line re-recorded later must sound like the first take** (pitch 2026-12-020; the first match was "still so clearly
-  visible"). Run both takes through the approved voice preset first, then match the new one to the old: tone, level
-  movement and depth between words, natural pace (≤ 4 % faster) and the old take's pauses and room sound. Judge it with
-  the new-against-old score in that job's `work/voice_blend.py` + `build_voice.py`, never by tone alone. New lines sit
-  under full-frame graphics. Ask for pick-ups with the same mic in the same place.
+- **A line re-recorded later should sit close to the first take, but stay his real voice** (pitch 2026-12-020). Match level, pauses and
+  room sound, and only gently the tone. New lines sit under full-frame graphics. Ask for pick-ups with the same mic in the same place.
+  **His own voice comes first** (24 Dec: "you made my voice sound a lot different… that was never the goal"): never a voice model, never
+  EQ that moves from moment to moment (it sounded like reverb), never the heavy voice preset on a roomy recording. A small difference
+  from the older lines is fine. Light cleanup only: job 020's `work/vc/prepare.py` → `match.py` (echo and room noise down, one fixed
+  tone of at most 4 dB, soft levelling, real pace). `match.py` prints dryness and decay next to the original's. A person listens
+  before it goes to a client.
+- **Cut in silence, never inside a breath of speech** (24 Dec, "jasle tapai ko…" cut after "jasle"): the removed word's echo stays
+  under the next one. Move the cut to the last real pause, or keep the linking word.
 - **Transitions: one picture is gone before the next arrives, nothing travels across the screen** (24 Dec: a half-second page
   slide was "very jittery", overlapping fades left "something of the old video"). Face to graphic and back: plain paper wipes
   over the shot with a soft edge in 0.5 s, the graphic fades in only once his face is covered and is gone before he shows
@@ -42,6 +46,9 @@ Do all of this on the first cut; Sahil should never have to say it again.
 - **Mixed recordings: as few switches as possible.** Keep all new lines together in one block instead of weaving them
   between old ones. After any cut, read the script aloud from the top: each line must follow from the one before; if a
   line lost its follow-up ("dui din lagthyo"), cut it too. More than a few new lines = ask for the whole script in one take.
+  A new subject needs its lead-in line too: going from "10 years" straight to "tapai ko research verify garnu" felt like "some
+  random switch" (24 Dec). Keep the lead-in and carry one layout across the join; never leave an empty page between two scenes.
+  The picture must introduce it as well: show the list first, light up the item, then open it (020: five service steps → Research).
 - **Positioning in pitches:** quality people return to and the full content cycle. Never "low rate", never a promise of
   views. End on the thank-you, then a closing card; no extra line after it.
 - **Pitches show real work (24 Dec, on 2026-12-020: "boring… everything feels repeated").** Fill the frames with shots from finished
@@ -52,6 +59,14 @@ Do all of this on the first cut; Sahil should never have to say it again.
   Reference: `jobs/2026-12-020/deck/page5/`.
 - **Never show raw recordings of Sahil (24 Dec).** Nothing from a job's `input/*.MOV` in a video, PDF, cover or still that leaves the
   studio: no wide shot of the room or home clothes, no crop of one. For "before", use a plain close-up from a finished reel or a drawing.
+- **Stills of Sahil: a natural smile, eyes open, looking at the camera, never mid-word (24 Dec).** Pick the frame by looking at the mouth at
+  full size, then heal smudges. Reference: `jobs/2026-12-020/deck/stills/stills.py` (pitch "Our work" photos).
+- **Outreach emails tell the whole story (24 Dec: "doesn't tell a complete story").** In order: who Sahil is and what we make, what we noticed
+  about them, the video idea with its opening line, how it works, past work in a full sentence that says what it was, the attached proposal, one easy question.
+  Never drop a client or agency name on its own ("We worked on X, via Y").
+- **Pitch drawings look grown-up (24 Dec: "a little childish").** No cartoon faces or characters: show the video in real settings (a chat,
+  a training laptop, an event screen, a lesson slide). Mint, sand, muted gold and deep green, with orange-red as the only accent; no confetti.
+  Files clients receive are named `Sahil Dangol - <Field> Video Proposal.pdf`, with no version numbers.
 - **Graphics.** Let captions carry the sentence. Use a visual instead of a second headline or an extra
   explanatory line. Keep source evidence, necessary interface labels and details people need to act.
 - **Music: calm, low, continuous (round 3, 20 Dec: "very loud… party music… restarting in the middle").** Educational,
@@ -133,6 +148,8 @@ the per-episode work is the content, not the look.
 - **Transitions:** soft; body scenes crossfade 0.35 s (`Fade`), no Dip; never three same layouts in a row.
 - **Captions:** black + green only (`palette="inkGreen"`; never gold/yellow), `fontSize={64}`, ≤ 4 words a chunk,
   `palette="ink"` on the lime card, white pill on footage.
+  If a scene already writes out the spoken sentence, hide the captions there; never show it twice. Check numbers and words after
+  a pause on the waveform: the aligner can light them up to 0.5 s early ("28 percent" in 020, 24 Dec).
 
 ### Sound (002 standard)
 - **SFX:** rich and audible, ≈ 35–45 cues: object sounds at −1…−4 dB (coins, cash, latch, page_flip, tap, notify,
@@ -171,3 +188,9 @@ The job uses Poppins Bold for speech and Black for the opening figures. Preview 
 with the back button, right rail and collapsed description visible. Keep key text in x 86–890 and y 270–1248 on the
 1080 × 1920 canvas. The illustrated cards in `../series/story_kit/BimaKit.tsx` recur through the phone and wallet scenes.
 The revised 004 uses the quiet continuous music bed. Give the explanation about a second to land before the share line. Use the centered close-up through the final question.
+
+### Library upgrade (25 Dec 2026)
+All kits were redrawn in one look: soft depth, no black outlines, true gold, Poppins everywhere. See every part in FinShark's
+colours: from `engine/`, `.venv/bin/python scripts/library.py --client finshark`, then `out/library/finshark/index.html`. New:
+engine `explain-kit`, `money-kit`, `stage-kit`; FinShark `share-story-kit`. `inspired.mp3` stays the music default until Sahil
+picks another from the calm beds in `engine/assets/audio/music/README.md`. SFX for these parts: the soft pack.

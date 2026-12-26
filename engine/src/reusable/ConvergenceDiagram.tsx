@@ -1,18 +1,14 @@
+// convergence-diagram — many inputs, one result: icon nodes arrive on their cues, each connector runs into a dark hub that
+// locks when they are all in. Positions, labels, icons and cues are props.
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { colors, font } from "../theme";
-
-/**
- * Radial "many inputs -> one result" diagram.
- *
- * Each input is a small icon node whose connector draws toward a dark central
- * hub. Positions, labels, icons and cue times are all passed in, so nothing in
- * this component is story-specific.
- */
+import { colors, rgba } from "../theme";
+import { EDGE, EDGE_TONE, LIFT, TONE, appear, settle, type } from "./look";
+import { glide, ramp } from "./motion";
 
 export type ConvergenceNode = {
   id: string;
-  /** Short uppercase label under the node. */
+  /** Short label under the node. */
   label: string;
   /** Scene-local seconds when this input joins the hub. */
   at: number;
@@ -27,22 +23,10 @@ export type ConvergenceHub = {
   x: number;
   y: number;
   icon?: React.ReactNode;
-  /** Small uppercase caption inside the hub. */
+  /** Short caption inside the hub. */
   caption?: string;
   /** Scene-local seconds when the hub locks. */
   at?: number;
-};
-
-const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
-const smooth = (v: number): number => {
-  const p = clamp01(v);
-  return p * p * (3 - 2 * p);
-};
-
-const useT = (): number => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return frame / fps;
 };
 
 export const ConvergenceDiagram: React.FC<{
@@ -56,127 +40,44 @@ export const ConvergenceDiagram: React.FC<{
   /** Scene-local time override; defaults to the current sequence time. */
   time?: number;
   style?: React.CSSProperties;
-}> = ({
-  nodes,
-  hub,
-  width = 1080,
-  height = 1290,
-  nodeSize = 78,
-  labelSize = 13,
-  hubSize = 196,
-  time,
-  style,
-}) => {
-  const localT = useT();
-  const t = time ?? localT;
-  const hubP = smooth((t - (hub.at ?? 0)) / 0.65);
-
+}> = ({ nodes, hub, width = 1080, height = 1290, nodeSize = 150, labelSize = 34, hubSize = 290, time, style }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = time ?? frame / fps;
+  const lock = settle(t, hub.at ?? 0);
+  const on = glide(t, hub.at ?? 0, (hub.at ?? 0) + 0.4);
+  const ring = Math.min(1, Math.max(0, (t - (hub.at ?? 0)) / 0.9));
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", ...style }}>
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}
-      >
-        {nodes.map((node) => {
-          const p = smooth((t - node.at) / 0.55);
-          const curve = `M ${node.x} ${node.y} Q ${(node.x + hub.x) / 2} ${(node.y + hub.y) / 2 - 30} ${hub.x} ${hub.y}`;
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        {nodes.map((n) => {
+          const p = glide(t, n.at + 0.1, n.at + 0.65);
+          if (p <= 0) return null;
+          const qx = (n.x + hub.x) / 2 + (hub.y - n.y) * 0.1;
+          const qy = (n.y + hub.y) / 2 - (hub.x - n.x) * 0.1;
+          const at = (u: number): [number, number] => [(1 - u) ** 2 * n.x + 2 * (1 - u) * u * qx + u * u * hub.x, (1 - u) ** 2 * n.y + 2 * (1 - u) * u * qy + u * u * hub.y];
+          const pts = Array.from({ length: 25 }, (_, i) => at((i / 24) * p));
+          const u = (t * 0.55 + n.x * 0.001) % 1;
+          const [dx, dy] = at(u);
           return (
-            <path
-              key={node.id}
-              d={curve}
-              pathLength={1}
-              fill="none"
-              stroke={colors.goldDeep}
-              strokeWidth={2.2}
-              strokeDasharray="1"
-              strokeDashoffset={1 - p}
-              opacity={0.55}
-            />
+            <g key={n.id}>
+              <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("")} fill="none" stroke={TONE.lime.line} strokeOpacity={0.75} strokeWidth={7} strokeLinecap="round" />
+              {p >= 1 ? <circle cx={dx} cy={dy} r={9} fill={colors.positive} stroke="#FFFFFF" strokeWidth={3.5} /> : null}
+            </g>
           );
         })}
       </svg>
-
-      {nodes.map((node) => {
-        const p = smooth((t - node.at) / 0.55);
-        return (
-          <React.Fragment key={node.id}>
-            <div
-              style={{
-                position: "absolute",
-                left: node.x - nodeSize / 2,
-                top: node.y - nodeSize / 2,
-                width: nodeSize,
-                height: nodeSize,
-                borderRadius: 999,
-                background: colors.cardBg,
-                border: `2px solid ${colors.goldBorder}`,
-                boxShadow: colors.shadowSoft,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                opacity: 0.25 + p * 0.75,
-                transform: `scale(${0.92 + p * 0.08})`,
-              }}
-            >
-              {node.icon}
-            </div>
-            <div
-              style={{
-                position: "absolute",
-                left: node.x - nodeSize,
-                top: node.y + nodeSize / 2 - 7,
-                width: nodeSize * 2,
-                textAlign: "center",
-                opacity: p,
-                fontFamily: font,
-                fontSize: labelSize,
-                fontWeight: 700,
-                letterSpacing: 2.0,
-                textTransform: "uppercase",
-                color: colors.ink,
-              }}
-            >
-              {node.label}
-            </div>
-          </React.Fragment>
-        );
-      })}
-
-      <div style={{ position: "absolute", left: hub.x, top: hub.y, transform: "translate(-50%, -50%)" }}>
-        <div
-          style={{
-            width: hubSize,
-            height: hubSize,
-            borderRadius: 999,
-            background: "radial-gradient(circle at 36% 28%, #222C26 0%, #0B0F0D 72%)",
-            border: "2px solid rgba(255,215,0,0.65)",
-            boxShadow: `0 28px 68px rgba(15,22,18,0.34), 0 0 ${40 + hubP * 30}px rgba(255,215,0,${0.18 + hubP * 0.22})`,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            transform: `scale(${1 + hubP * 0.04})`,
-          }}
-        >
+      {nodes.map((n) => (
+        <div key={n.id} style={{ position: "absolute", left: n.x - nodeSize, top: n.y - nodeSize / 2, width: nodeSize * 2, ...(t < n.at ? { opacity: 0 } : appear(t, n.at, undefined, { rise: 24 })) }}>
+          <div style={{ width: nodeSize, height: nodeSize, margin: "0 auto", borderRadius: nodeSize * 0.3, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[2]}`, display: "flex", alignItems: "center", justifyContent: "center" }}>{n.icon}</div>
+          <div style={{ ...type("body", labelSize), marginTop: 14, textAlign: "center" }}>{n.label}</div>
+        </div>
+      ))}
+      <div style={{ position: "absolute", left: hub.x - hubSize / 2, top: hub.y - hubSize / 2, width: hubSize, height: hubSize, transform: `scale(${0.95 + 0.05 * lock})` }}>
+        {ring > 0 && ring < 1 ? <div style={{ position: "absolute", inset: -70 * ring, borderRadius: "50%", boxShadow: `inset 0 0 0 6px ${TONE.lime.line}`, opacity: 1 - ring }} /> : null}
+        <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: TONE.deep.bg, boxShadow: `${EDGE_TONE.replace("0.45", "0.2")}, inset 0 0 0 ${9 * on}px ${colors.positive}, 0 0 0 ${14 * on}px ${rgba(colors.positive, 0.2)}, ${LIFT[3]}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
           {hub.icon}
-          {hub.caption ? (
-            <div
-              style={{
-                fontFamily: font,
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: 2.2,
-                textTransform: "uppercase",
-                color: colors.gold,
-                marginTop: 8,
-                lineHeight: 1.2,
-              }}
-            >
-              {hub.caption}
-            </div>
-          ) : null}
+          {hub.caption ? <div style={{ ...type("title", 34, "#FFFFFF"), opacity: 0.4 + 0.6 * ramp(t, hub.at ?? 0, 0.4), textAlign: "center" }}>{hub.caption}</div> : null}
         </div>
       </div>
     </div>

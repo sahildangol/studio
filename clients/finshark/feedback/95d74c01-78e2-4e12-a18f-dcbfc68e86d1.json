@@ -1,0 +1,8 @@
+{
+  "id": "95d74c01-78e2-4e12-a18f-dcbfc68e86d1",
+  "job": "2026-12-020",
+  "note": "The audio at 0:44 of the pitch video has reverb; it is not clean or smooth. Fix it.",
+  "createdAt": "2026-12-24T14:17:08.142Z",
+  "resolution": "Echo removed and the cut moved into the silence before jasle. Dryness of the new lines 8.1 against 7.3 for the original lines; frames and sound checked at 0:38-0:46.",
+  "resolvedAt": "2026-12-24T15:13:57.304Z"
+}

@@ -1,6 +1,8 @@
+// equation-bar — a formula as a dock of factor tiles (A × B × C) on one paper card; the spoken factor lights up.
 import React from "react";
-import { colors, font } from "../theme";
+import { colors, mixHex } from "../theme";
 import { SAFE } from "./layout";
+import { EDGE, LIFT, RADIUS, TONE, fitSize, inkOf, type } from "./look";
 
 export interface EquationFactor {
   label: string;
@@ -13,137 +15,39 @@ export interface EquationFactor {
 export interface EquationBarProps {
   factors: EquationFactor[];
   active?: number[];
+  /** 0–1 light per factor, for a smooth change (e.g. `glide(t, 1, 1.25)`); overrides `active`. */
+  levels?: number[];
   operator?: string;
   title?: string;
   resultLabel?: string;
+  /** Kept for older scenes: a very small drift (px) of the tiles. */
   jitter?: number;
   t?: number;
   style?: React.CSSProperties;
 }
 
-/**
- * Universal mathematical & financial equation dock bar.
- * Renders multiple color-coded factor tokens with animated active states,
- * mathematical operators, and safe-area alignment on a clean paper card.
- */
-export const EquationBar: React.FC<EquationBarProps> = ({
-  factors,
-  active = [],
-  operator = "×",
-  title = "THE CALCULATION MODEL",
-  resultLabel = "OUTPUT =",
-  jitter = 0,
-  t = 0,
-  style,
-}) => {
-  const isOn = (i: number) => active.includes(i);
-
+export const EquationBar: React.FC<EquationBarProps> = ({ factors, active = [], levels, operator = "×", title = "Hisab", resultLabel = "Jamma", jitter = 0, t = 0, style }) => {
+  const tileW = (1080 - 2 * SAFE.marginX - 72 - (factors.length - 1) * 56) / Math.max(1, factors.length);
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: SAFE.marginX,
-        right: SAFE.marginX,
-        top: 312,
-        borderRadius: 20,
-        background: colors.cardBg,
-        border: `1.5px solid ${colors.goldBorder}`,
-        boxShadow: colors.shadowSoft,
-        padding: "12px 18px 12px",
-        ...style,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: colors.goldMetallic }} />
-          <span
-            style={{
-              fontFamily: font,
-              fontSize: 12,
-              fontWeight: 800,
-              letterSpacing: 2.4,
-              color: colors.goldDeep,
-              textTransform: "uppercase",
-            }}
-          >
-            {title}
-          </span>
-        </div>
-        <div style={{ fontFamily: font, fontSize: 12, fontWeight: 700, color: colors.muted, letterSpacing: 1.4 }}>
-          {resultLabel}
-        </div>
+    <div style={{ position: "absolute", left: SAFE.marginX, right: SAFE.marginX, top: 312, borderRadius: RADIUS.l, background: TONE.paper.bg, boxShadow: `${EDGE}, ${LIFT[2]}`, padding: "30px 36px 36px", ...style }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 24 }}>
+        <span style={{ ...type("label", 32, colors.label), fontWeight: 700 }}>{title}</span>
+        <span style={type("label", 32)}>{resultLabel}</span>
       </div>
-
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ display: "flex", alignItems: "center" }}>
         {factors.map((f, i) => {
-          const on = isOn(i);
-          const dx = jitter ? Math.sin(t * 21 + i * 1.7) * jitter : 0;
-          const dy = jitter ? Math.cos(t * 17 + i * 2.3) * jitter * 0.5 : 0;
-          const factorColor = f.color || colors.goldMetallic;
-          const factorTint = f.tint || "rgba(255, 215, 0, 0.15)";
-
+          const on = levels ? (levels[i] ?? 0) : active.includes(i) ? 1 : 0;
+          const c = f.color || colors.positive;
+          const name = f.short || f.label;
+          const drift = jitter ? Math.sin(t * 2.4 + i * 1.7) * Math.min(3, jitter) : 0;
           return (
             <React.Fragment key={f.label + i}>
-              <div
-                style={{
-                  flex: 1,
-                  maxWidth: 156,
-                  height: 52,
-                  borderRadius: 12,
-                  background: on ? factorTint : colors.paper,
-                  border: on ? `2px solid ${factorColor}` : `1.2px solid ${colors.hairline}`,
-                  boxShadow: on ? `0 4px 16px ${factorColor}44` : "none",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  opacity: on ? 1 : 0.58,
-                  transform: `translate(${dx}px, ${dy}px) scale(${on ? 1.03 : 1})`,
-                  transition: "none",
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: font,
-                    fontSize: 18,
-                    fontWeight: 700,
-                    letterSpacing: -0.3,
-                    color: on ? colors.ink : colors.muted,
-                    lineHeight: 1.1,
-                  }}
-                >
-                  {f.short || f.label}
-                </span>
-                {f.unit && (
-                  <span
-                    style={{
-                      fontFamily: font,
-                      fontSize: 10,
-                      fontWeight: 800,
-                      letterSpacing: 0.8,
-                      color: on ? colors.goldDeep : colors.muted,
-                      marginTop: 2,
-                    }}
-                  >
-                    {f.unit}
-                  </span>
-                )}
+              <div style={{ flex: "1 1 0", minWidth: 0, height: 132, borderRadius: RADIUS.m, position: "relative", background: TONE.mute.bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, transform: `translateY(${drift - 4 * on}px)` }}>
+                <div style={{ position: "absolute", inset: 0, borderRadius: RADIUS.m, background: f.tint ?? (/^#/.test(c) ? mixHex("#FFFFFF", c, 0.22) : TONE.tint.bg), boxShadow: `inset 0 0 0 4px ${inkOf(c)}, ${LIFT[1]}`, opacity: on }} />
+                <span style={{ position: "relative", ...type("title", fitSize(name, tileW - 20, 42), mixHex(colors.muted, colors.ink, on)), whiteSpace: "nowrap" }}>{name}</span>
+                {f.unit ? <span style={{ position: "relative", ...type("label", 30, mixHex(colors.muted, colors.ink, 0.6 * on)), whiteSpace: "nowrap" }}>{f.unit}</span> : null}
               </div>
-
-              {i < factors.length - 1 && (
-                <span
-                  style={{
-                    fontFamily: font,
-                    fontSize: 22,
-                    fontWeight: 900,
-                    color: colors.goldDeep,
-                    opacity: 0.65,
-                    padding: "0 4px",
-                  }}
-                >
-                  {operator}
-                </span>
-              )}
+              {i < factors.length - 1 ? <span style={{ width: 56, textAlign: "center", ...type("title", 46, colors.muted) }}>{operator}</span> : null}
             </React.Fragment>
           );
         })}

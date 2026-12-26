@@ -1,8 +1,8 @@
 """Drawn reel screens for the consultancy and legal pitches: "Your topics, made simple" page, cover phones, page 8 phones.
 Our own reel style, 100 x 178, always tagged "Example" (no finished reel on these topics yet). No figures or rules that could be wrong."""
-from illus import R, C, P, T, G, DEEP, MINT, ACC, YEL, GRN, tick, person, doc, cards, checks, steps, court
-CORAL, PALE, GREY = "#f6b7a1", "#f5f7f1", "#ddd6c9"
-E = f'stroke="{DEEP}" stroke-width="1.5"'
+from illus import R, C, P, T, G, DEEP, MINT, ACC, YEL, GRN, SOFT, SAND, tick, person, doc, cards, checks, steps, court
+CORAL, PALE, GREY = SAND, "#f5f7f1", "#ddd6c9"
+E = f'stroke="{DEEP}" stroke-width=".9"'
 M = lambda x, y, t, s=7, f=DEEP, w=800: T(x, y, t, s, f, "middle", w)
 def scr(bg, a, b, body, cap):
     ink = "#fff" if bg == DEEP else DEEP
@@ -105,28 +105,45 @@ def send():
     return b + "".join(R(x, 124, 25, 12, 6, "#22392f") + M(x + 12.5, 132.2, t, 6, "#fff") for x, t in ((9, "Rate"), (37.5, "Fee"), (66, "Limit")))
 FINANCE = dict(
     page=[(scr(PALE, "Your loan", "instalment", emi(), ("kista", "kasari?")), "For banks", "Loan EMI, month by month"),
-          (scr(MINT, "How to", "claim", claim(), ("dabi", "kasari garne?")), "For general insurers", "Claims, step by step"),
-          (scr(YEL, "Term or", "endowment?", life(), ("kun", "bima?")), "For life insurers", "Two policies, side by side"),
-          (scr(CORAL, "What is", "a SIP?", sip(), ("mahina ko", "thorai")), "For capitals", "Small amounts, every month"),
+          (scr(SOFT, "How to", "claim", claim(), ("dabi", "kasari garne?")), "For general insurers", "Claims, step by step"),
+          (scr(SAND, "Term or", "endowment?", life(), ("kun", "bima?")), "For life insurers", "Two policies, side by side"),
+          (scr(SAND, "What is", "a SIP?", sip(), ("mahina ko", "thorai")), "For capitals", "Small amounts, every month"),
           (scr(PALE, "Your first", "share", firstshare(), ("pahilo", "share")), "For brokers", "From Demat to first order"),
-          (scr(MINT, "Sending", "money", send(), ("pathaunu", "aghi")), "For wallets and remittance", "Rate, fee and limit")])
+          (scr(SOFT, "Sending", "money", send(), ("pathaunu", "aghi")), "For wallets and remittance", "Rate, fee and limit")])
 CONSULT = dict(first=True,
     left=scr(DEEP, "Which", "country?", globe(), ("kata", "jane?")), right=scr(PALE, "Visa", "interview", interview(), ("ke", "sodhchha?")),
-    page=[(scr(MINT, "What is", "an NOC?", noc(), ("NOC", "ke ho?")), "NOC", "What it is and who needs it"),
+    page=[(scr(SOFT, "What is", "an NOC?", noc(), ("NOC", "ke ho?")), "NOC", "What it is and who needs it"),
           (scr(PALE, "Diploma", "or degree?", course(), ("kun", "milchha?")), "Courses", "Two choices, side by side"),
           (scr(DEEP, "Visa", "papers", papers(), ("ke ke", "chahinchha?")), "Documents", "One list students can save"),
-          (scr(YEL, "Study", "and work", week(), ("padhdai", "kaam?")), "Working hours", "A whole week in one picture"),
+          (scr(SAND, "Study", "and work", week(), ("padhdai", "kaam?")), "Working hours", "A whole week in one picture"),
           (scr(PALE, "A year’s", "cost", cost(), ("ek barsa ko", "kharcha")), "Costs", "Where the money goes"),
-          (scr(CORAL, "Your first", "week", firstweek(), ("pahilo", "hapta")), "Life abroad", "From airport to bank account")],
-    fan=[scr(YEL, "Hostel", "or room?", low(cards("Hostel", "Room")), ("kun", "sasto?")), scr(PALE, "Write", "your SOP", low(doc("My plan")), ("SOP ma", "ke lekhne?")), scr(CORAL, "Before", "you fly", low(steps("Pack", "Print", "Go")), ("udnu", "aghi"))])
+          (scr(SAND, "Your first", "week", firstweek(), ("pahilo", "hapta")), "Life abroad", "From airport to bank account")],
+    fan=[scr(SAND, "Hostel", "or room?", low(cards("Hostel", "Room")), ("kun", "sasto?")), scr(PALE, "Write", "your SOP", low(doc("My plan")), ("SOP ma", "ke lekhne?")), scr(SAND, "Before", "you fly", low(steps("Pack", "Print", "Go")), ("udnu", "aghi"))])
 LEGAL = dict(first=True,
     left=scr(DEEP, "Know your", "rights", scales(), ("tapai ko", "adhikar")), right=scr(PALE, "Rent", "agreement", rent(), ("ghar bhada", "samjhauta")),
     page=[(scr(PALE, "Before", "you sign", contract(), ("sahi garnu", "aghi")), "Contracts", "What to check before signing"),
-          (scr(CORAL, "Got a legal", "notice?", notice(), ("notice aayo,", "aba ke?")), "Notices", "What to do when one arrives"),
-          (scr(MINT, "PAN", "or VAT?", panvat(), ("kun", "chahinchha?")), "PAN and VAT", "The difference, side by side"),
-          (scr(YEL, "Family", "property", property_(), ("kasko", "adhikar?")), "Property", "Who is involved, in one picture"),
+          (scr(SAND, "Got a legal", "notice?", notice(), ("notice aayo,", "aba ke?")), "Notices", "What to do when one arrives"),
+          (scr(SOFT, "PAN", "or VAT?", panvat(), ("kun", "chahinchha?")), "PAN and VAT", "The difference, side by side"),
+          (scr(SAND, "Family", "property", property_(), ("kasko", "adhikar?")), "Property", "Who is involved, in one picture"),
           (scr(DEEP, "How a case", "moves", case(), ("mudda ko", "bato")), "Court cases", "Each step, in order"),
           (scr(PALE, "Court", "fee", fee(), ("adalat", "shulka")), "Court fee", "How it grows with the claim")],
-    fan=[scr(YEL, "Keep these", "papers", low(checks("Agreement", "Receipts", "Letters")), ("sambhalera", "rakhnus")), scr(PALE, "Going", "to court", low(court()), ("adalat ma", "ke hunchha?")), scr(CORAL, "Start a", "company", low(steps("Name", "Papers", "Register")), ("company", "darta"))])
+    fan=[scr(SAND, "Keep these", "papers", low(checks("Agreement", "Receipts", "Letters")), ("sambhalera", "rakhnus")), scr(PALE, "Going", "to court", low(court()), ("adalat ma", "ke hunchha?")), scr(SAND, "Start a", "company", low(steps("Name", "Papers", "Register")), ("company", "darta"))])
+# "Your first month": 8 topics as (screen, question, where it is used). No figures or rules that could be wrong
+def fd():
+    jar = lambda x, h, f: R(x, 74, 32, 54, 6, "#fff", E) + R(x + 2.5, 126 - h, 27, h, 3, f) + R(x + 3, 67, 26, 9, 2.5, YEL, E)
+    return jar(13, 18, MINT) + jar(55, 40, GRN)
+def safe(): return f'<path d="M50 62l32 11v24c0 20-14 32-32 40c-18-8-32-20-32-40V73z" fill="{GRN}" {E} stroke-linejoin="round"/>' + P("M36 98l10 11 20-24", "#fff", 7)
+def idcard(): return R(12, 70, 76, 56, 7, "#fff", E) + R(19, 79, 26, 32, 4, MINT) + person(32, 106, .8, DEEP) + lines(52, 82, (28, 22, 26)) + C(76, 117, 8, GRN) + P("M72 117l3 3.500 5.500-6.500", "#fff", 2.2)
+def rate(): return R(14, 100, 72, 28, 5, "#fff", E) + M(50, 118, "Base rate", 9.5) + R(28, 66, 44, 28, 5, YEL, E) + M(50, 84, "Premium", 8.5)
+def phonepay(): return R(30, 62, 40, 74, 8, DEEP) + R(33.5, 67, 33, 64, 5, "#fff") + C(50, 88, 11, MINT) + P("M44.500 88l4 4.500 7.500-9", DEEP, 2.8) + R(38, 108, 24, 5, 2.5, GREY) + R(38, 117, 24, 7, 3.5, ACC)
+_p = lambda D, i: D["page"][i][0]
+MONTH_FIN = ((_p(FINANCE, 0), "How does a loan EMI work?", "Customers"), (scr(SAND, "Savings or", "fixed deposit?", fd(), ("kun", "rakhne?")), "Savings or fixed deposit?", "Customers"),
+    (scr(SOFT, "Home loan", "papers", low(checks("Citizenship", "Income", "Land papers")), ("ke ke", "chahinchha?")), "Which papers does a home loan need?", "Loan desk"), (scr(PALE, "What is", "KYC?", idcard(), ("KYC", "kina?")), "Why do banks ask for KYC?", "Branch staff"),
+    (scr(SAND, "What is a", "base rate?", rate(), ("byaj", "kasari?")), "What is a base rate?", "Staff training"), (scr(DEEP, "Is my money", "safe?", safe(), ("paisa", "surakshit?")), "Is my money safe in a bank?", "Community"),
+    (scr(SOFT, "Banking on", "your phone", phonepay(), ("phone", "bata")), "How do I bank from my phone?", "Customers"), (scr(PALE, "Sending", "money", send(), ("pathaunu", "aghi")), "What does a transfer cost?", "Customers"))
+MONTH_CON = ((_p(CONSULT, 0), "What is an NOC?", "Students"), (CONSULT["left"], "How do I choose a country?", "Seminars"), (_p(CONSULT, 2), "Which papers do I need?", "Counsellors"), (CONSULT["fan"][1], "What goes in an SOP?", "Students"),
+    (CONSULT["right"], "What will the visa officer ask?", "Students"), (_p(CONSULT, 4), "What does one year cost?", "Parents"), (_p(CONSULT, 3), "Can I work while I study?", "Students"), (_p(CONSULT, 5), "What happens in the first week?", "Before they fly"))
+MONTH_LAW = ((_p(LEGAL, 0), "What do I check before I sign?", "Clients"), (_p(LEGAL, 1), "I got a legal notice. What now?", "Clients"), (_p(LEGAL, 2), "PAN or VAT: which one?", "Businesses"), (LEGAL["right"], "What goes in a rent agreement?", "Clients"),
+    (_p(LEGAL, 3), "Who has a right to family property?", "Families"), (LEGAL["fan"][2], "How do I register a company?", "Businesses"), (LEGAL["fan"][0], "Which papers should I keep?", "Clients"), (_p(LEGAL, 4), "How does a court case move?", "Clients"))
 CONSULT["use"] = scr(PALE, "What is", "an NOC?", noc(), None); LEGAL["use"] = scr(PALE, "Got a legal", "notice?", notice(False), None)   # no caption: the play button sits there
 phone = lambda g: f'<svg viewBox="0 0 100 177.8" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%">{g}</svg>'

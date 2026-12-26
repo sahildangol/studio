@@ -5,6 +5,8 @@
 // All take absolute time `t` (useClock) and word-onset cues.
 import React from "react";
 import { colors } from "../theme";
+import { Bust, blockStyle } from "./LookKit";
+import { settle } from "./look";
 import { ramp, springIn } from "./motion";
 
 const INK = colors.ink;
@@ -24,7 +26,7 @@ export const ShareGrid: React.FC<{
     return (
       <div key={`${c}${i}`} style={{
         position: "absolute", left: col * (s + g), top: r * (s * scaleY + g) - (1 - k) * 60, width: s, height: s * scaleY,
-        borderRadius: Math.max(3, s * 0.18), background: dashed ? "transparent" : c, border: dashed ? `3px dashed ${colors.captionGreenOnPaper}` : `2px solid ${INK}`,
+        ...(dashed ? { borderRadius: s * 0.24, border: `3px dashed ${colors.captionGreenOnPaper}`, background: "rgba(63,191,0,0.06)" } : blockStyle(c, s)),
         opacity: Math.min(1, k * 1.6), boxSizing: "border-box",
       }} />
     );
@@ -40,16 +42,13 @@ export const ShareGrid: React.FC<{
 
 /** Person as a coloured disc with a lucide-style head + shoulders (no names on screen: captions carry them). */
 export const Person: React.FC<{ t: number; at: number; x: number; y: number; size?: number; fill: string; out?: number; dim?: number }> = ({ t, at, x, y, size = 190, fill, out, dim = 0 }) => {
-  const p = springIn(t, at, 200, 14);
+  const p = settle(t, at);
   const o = out !== undefined ? 1 - ramp(t, out, 0.3) : 1;
   if (p <= 0 || o <= 0) return null;
   return (
-    <svg width={size} height={size} viewBox="-50 -50 100 100" style={{ position: "absolute", left: x - size / 2, top: y - size / 2, overflow: "visible",
-      transform: `scale(${0.5 + 0.5 * p})`, opacity: Math.min(1, p * 1.8) * o * (1 - 0.5 * dim) }}>
-      <circle r={46} fill={fill} stroke={INK} strokeWidth={3.5} />
-      <circle cy={-12} r={15} fill={colors.white} stroke={INK} strokeWidth={3.5} />
-      <path d="M -27 30 Q -26 6 0 6 Q 26 6 27 30" fill={colors.white} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
-    </svg>
+    <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, transform: `translateY(${(1 - p) * size * 0.18}px) scale(${0.84 + 0.16 * p})`, opacity: ramp(t, at, 0.2) * o * (1 - 0.45 * dim) }}>
+      <Bust size={size} fill={fill} dim={dim} />
+    </div>
   );
 };
 
@@ -71,5 +70,5 @@ export const Hopper: React.FC<{ t: number; at: number; pts: [number, number][]; 
     y = y1 - Math.sin(Math.PI * b) * 70 + b * 30;
   }
   const o = out !== undefined ? 1 - ramp(t, out, 0.3) : 1;
-  return <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, borderRadius: 8, background: fill, border: `3px solid ${INK}`, opacity: o }} />;
+  return <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, ...blockStyle(fill, s), filter: "drop-shadow(0 10px 10px rgba(11,21,18,0.22))", opacity: o }} />;
 };

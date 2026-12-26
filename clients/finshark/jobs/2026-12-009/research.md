@@ -92,3 +92,12 @@ The production check above and current script supersede any conflicting angles o
 
 ## Sources for the edit (19 Dec)
 - `input/sources/nrb-forex-2026-10-12.png` and `nrb-forex-2026-12-17.png`: nrb.org.np/forex, captured 19 Dec in Sahil's Chrome (date heading + open-market table to the AED row). AED buy 42.06 (12 Oct) and 40.04 (17 Dec), USD 154.48 and 147.05; matches the NRB API (`/api/forex/v1/rates`), re-checked 19 Dec. Today's (19 Dec) AED 40.13 for reference.
+
+## Fact check · 26 Dec, before the 27 Dec shoot
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1–3 | AED buy 42.06 (12 Oct) → 40.41 (26 Dec); 2,000 AED: Rs 84,120 → Rs 80,820 = −3,300 | ✓ replaces 40.04 / −4,040 (17 Dec); python | NRB forex API, read 26 Dec |
+| hook B | USD buy 154.48 → 148.40 | ✓ "154 bata 148" | NRB forex API |
+| 4 | INR 100 = NPR 160 on every date; implied USD/INR 96.55 → 92.75 | ✓ | NRB forex API |
+| open | NRB page screenshot for 26 Dec | Sahil captures it (the site blocks automated browsers) | – |

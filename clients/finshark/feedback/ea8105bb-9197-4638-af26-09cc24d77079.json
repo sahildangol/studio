@@ -1,0 +1,8 @@
+{
+  "id": "ea8105bb-9197-4638-af26-09cc24d77079",
+  "job": "2026-12-020",
+  "note": "The caption at about 0:20 is a little wrong",
+  "createdAt": "2026-12-24T13:40:20.792Z",
+  "resolution": "The gold line now shows once instead of twice, and each word appears when he says it (times measured on the waveform; 28 was up to 0.5 s early). Checked frame by frame 19.3-24.6 s in the final video.",
+  "resolvedAt": "2026-12-24T14:14:46.100Z"
+}

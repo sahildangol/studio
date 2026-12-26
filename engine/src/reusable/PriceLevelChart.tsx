@@ -4,7 +4,8 @@
 // path points, an optional dashed y-grid and x labels. All motion comes in as 0–1 progress
 // props, so scenes stay word-cued. Values are in price units; geometry in canvas px.
 import React from "react";
-import { clamp01, colors, font } from "../theme";
+import { clamp01, colors, font, rgba } from "../theme";
+import { EDGE_TONE, LIFT, inkOf, lit, type } from "./look";
 
 export type PricePoint = [number, number]; // [x 0–1 across the plot, price]
 
@@ -35,6 +36,9 @@ export type PriceLevel = {
 };
 
 export type PriceBounce = { at: number; p: number; color: string }; // at = path point index
+
+/** Paper-coloured halo, so a label stays readable where the price line runs behind it. */
+export const HALO = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]].map(([a, b]) => `${a * 4}px ${b * 4}px 3px ${colors.paper}`).join(", ");
 
 const mix = (a: string, b: string, k: number): string => {
   const h = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -67,6 +71,7 @@ export const PriceLevelChart: React.FC<{
   /** Stroke width of the price path. */
   thick?: number;
 }> = ({ x, y, w, h, min, max, path, p, byIndex = false, levels = [], bounces = [], lineColor = colors.ink, area = true, grid, gridFormat = (v) => v.toLocaleString("en-US"), xLabels = [], opacity = 1, thick = 9 }) => {
+  const id = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const Y = (v: number) => y + h - ((v - min) / (max - min)) * h;
   const X = (k: number) => x + k * w;
   const pts = path.map(([k, v]) => [X(k), Y(v)] as [number, number]);
@@ -86,13 +91,13 @@ export const PriceLevelChart: React.FC<{
   const areaD = `${d} L${head[0].toFixed(1)},${y + h} L${pts[0][0].toFixed(1)},${y + h} Z`;
   const gridVals: number[] = [];
   if (grid) for (let v = Math.ceil(min / grid) * grid; v <= max; v += grid) gridVals.push(v);
-  const id = `plc${Math.round(x)}${Math.round(y)}`;
+  
   return (
     <div style={{ position: "absolute", inset: 0, opacity, pointerEvents: "none" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
         <defs>
           <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={lineColor} stopOpacity={0.14} />
+            <stop offset="0%" stopColor={lineColor} stopOpacity={0.2} />
             <stop offset="100%" stopColor={lineColor} stopOpacity={0} />
           </linearGradient>
           <filter id={`${id}g`} x="-20%" y="-200%" width="140%" height="500%">
@@ -101,13 +106,13 @@ export const PriceLevelChart: React.FC<{
         </defs>
         {gridVals.map((v) => (
           <g key={v}>
-            <line x1={x} x2={x + w} y1={Y(v)} y2={Y(v)} stroke={colors.hairline} strokeWidth={2} strokeDasharray="6 10" />
-            <text x={x - 16} y={Y(v) + 9} textAnchor="end" fontFamily={font} fontWeight={600} fontSize={26} fill={colors.muted}>
+            <line x1={x} x2={x + w} y1={Y(v)} y2={Y(v)} stroke={rgba(colors.ink, 0.08)} strokeWidth={2} />
+            <text x={x - 16} y={Y(v) + 10} textAnchor="end" fontFamily={font} fontWeight={600} fontSize={30} fill={colors.muted}>
               {gridFormat(v)}
             </text>
           </g>
         ))}
-        <line x1={x} x2={x + w} y1={y + h} y2={y + h} stroke={colors.hairline} strokeWidth={3} />
+        <line x1={x} x2={x + w} y1={y + h} y2={y + h} stroke={rgba(colors.ink, 0.18)} strokeWidth={4} strokeLinecap="round" />
         {levels.map((L, i) => {
           const fade = 1 - clamp01(L.out ?? 0);
           if (L.p <= 0 || fade <= 0) return null;
@@ -119,7 +124,7 @@ export const PriceLevelChart: React.FC<{
           const cr = clamp01(L.crack ?? 0);
           const cx = x + w * (L.crackX ?? 0.6);
           const gap = 26 * cr;
-          const sw = 6 + 3 * g;
+          const sw = 7 + 3 * g;
           const lines =
             cr > 0
               ? [
@@ -129,7 +134,7 @@ export const PriceLevelChart: React.FC<{
               : [[x, x2, 0]];
           return (
             <g key={i} opacity={fade}>
-              {L.zone ? <rect x={x} y={Y(L.v + L.zone)} width={x2 - x} height={Y(L.v - L.zone) - Y(L.v + L.zone)} fill={c} opacity={0.12 + 0.08 * g} rx={10} /> : null}
+              {L.zone ? <rect x={x} y={Y(L.v + L.zone)} width={x2 - x} height={Y(L.v - L.zone) - Y(L.v + L.zone)} fill={c} opacity={0.13 + 0.08 * g} rx={16} /> : null}
               {g > 0 ? <line x1={x} x2={x2} y1={ly} y2={ly} stroke={c} strokeWidth={22} opacity={0.35 * g} filter={`url(#${id}g)`} /> : null}
               {lines.map(([a, b, rot], j) => (
                 <line
@@ -160,6 +165,7 @@ export const PriceLevelChart: React.FC<{
           );
         })}
         {area ? <path d={areaD} fill={`url(#${id}a)`} /> : null}
+        <path d={d} fill="none" stroke={lineColor} strokeWidth={thick} strokeLinejoin="round" strokeLinecap="round" opacity={0.28} transform="translate(0 12)" filter={`url(#${id}g)`} />
         <path d={d} fill="none" stroke={lineColor} strokeWidth={thick} strokeLinejoin="round" strokeLinecap="round" />
         {bounces.map((b, i) => {
           const q = pts[b.at];
@@ -169,8 +175,8 @@ export const PriceLevelChart: React.FC<{
         })}
         {dist > 0 ? (
           <g>
-            <circle cx={head[0]} cy={head[1]} r={26} fill={lineColor} opacity={0.14} />
-            <circle cx={head[0]} cy={head[1]} r={13} fill={colors.white} stroke={lineColor} strokeWidth={6} />
+            <circle cx={head[0]} cy={head[1]} r={30} fill={lineColor} opacity={0.14} />
+            <circle cx={head[0]} cy={head[1]} r={14} fill="#FFFFFF" stroke={lineColor} strokeWidth={7} />
           </g>
         ) : null}
       </svg>
@@ -186,12 +192,9 @@ export const PriceLevelChart: React.FC<{
             style={{
               position: "absolute",
               left: x + 6,
-              top: ly + (L.labelBelow ? 18 : -26 - (L.labelSize ?? 40)) + dy,
-              fontFamily: font,
-              fontWeight: 900,
-              fontSize: L.labelSize ?? 40,
-              letterSpacing: 2,
-              color: c,
+              top: ly + (L.labelBelow ? 20 : -24 - (L.labelSize ?? 40) * 1.08) + dy,
+              ...type("title", L.labelSize ?? 40, /^#/.test(c) ? inkOf(c) : c),
+              textShadow: HALO,
               opacity: o,
               whiteSpace: "nowrap",
             }}
@@ -208,15 +211,15 @@ export const PriceLevelChart: React.FC<{
                 style={{
                   position: "absolute",
                   left: x + w + 14,
-                  top: ly - 25,
-                  padding: "6px 14px",
-                  borderRadius: 12,
-                  background: c,
-                  color: colors.white,
-                  fontFamily: font,
-                  fontWeight: 800,
-                  fontSize: 30,
-                  fontVariantNumeric: "tabular-nums",
+                  top: ly,
+                  transform: "translateY(-50%)",
+                  padding: "9px 18px",
+                  borderRadius: 16,
+                  background: lit(c),
+                  boxShadow: `${EDGE_TONE}, ${LIFT[1]}`,
+                  ...type("body", 32, "#FFFFFF"),
+                  fontWeight: 700,
+                  lineHeight: 1.15,
                   opacity: a,
                   whiteSpace: "nowrap",
                 }}
@@ -234,13 +237,10 @@ export const PriceLevelChart: React.FC<{
             position: "absolute",
             left: X(l.x) - 100,
             width: 200,
-            top: y + h + 16,
+            top: y + h + 20,
             textAlign: "center",
-            fontFamily: font,
-            fontWeight: 700,
-            fontSize: 28,
-            letterSpacing: 3,
-            color: colors.muted,
+            ...type("label", 32),
+            whiteSpace: "nowrap",
             opacity: clamp01(l.p ?? 1),
           }}
         >

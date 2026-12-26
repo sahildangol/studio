@@ -70,6 +70,7 @@ i = s.index('<a target="_blank" rel="noopener" href="https://drive.google.com/fi
 watch = s[i:j]   # the video leads, WhatsApp is the quieter second choice
 s = (s[:i] + f'<a class="q2" href="{HELLO}"><span class="playb">{ic("chat")}</span><span><span class="cap" style="display:block">WhatsApp</span><span class="sf">Message Sahil</span></span></a>' + s[j:]).replace("@WATCH@", watch)
 # the pitch video stays on the cover ("Watch the intro") and is the first reel on page 2
+sub('<span class="cap" style="display:block">2 minutes</span>', '<span class="cap" style="display:block">2 min 20 sec</span>')   # the intro's length: change it with the video
 
 # our work: the original four videos (Sahil, 24 Dec: don't swap them), no durations, less text
 i = s.index('<section class="page"><h2 class="abs" style="left:17mm;top:19mm">What quality looks like'); j = s.index('<section class="page dk">', i)

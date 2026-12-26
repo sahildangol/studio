@@ -6,7 +6,8 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { colors } from "../theme";
-import { ramp, springIn } from "./motion";
+import { EDGE, LIFT, lit, settle } from "./look";
+import { ramp } from "./motion";
 
 /** `src` = a real logo file (news reference, unaltered) or `Icon` = a generic vector mark (no real brand implied). */
 export type LogoCard = { src?: string; Icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; color?: string; fill?: string;
@@ -34,7 +35,7 @@ export const LogoCollage: React.FC<{
   return (
     <>
       {logos.map((l, i) => {
-        const k = springIn(t, at + i * stagger, 200, 13);
+        const k = settle(t, at + i * stagger);
         if (k <= 0) return null;
         const circle = shape === "circle";
         const w = l.w ?? (circle ? 220 : 300);
@@ -47,12 +48,11 @@ export const LogoCollage: React.FC<{
         const fly = e * 520;
         const x = l.x + sway + (dx / d) * fly;
         const y = l.y + bob + (dy / d) * fly;
-        const scale = (0.5 + 0.5 * k) * (1 - 0.5 * e);
+        const scale = (0.8 + 0.2 * k) * (1 - 0.5 * e);
         return (
           <div key={l.src ?? i} style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: Math.min(1, k * 1.6) * o * (1 - e),
-            transform: `rotate(${(l.rot ?? 0) + sway * 0.3}deg) scale(${scale})`, background: l.fill ?? colors.white, borderRadius: circle ? "50%" : 26,
-            border: circle ? `7px solid ${ring}` : `4px solid ${colors.ink}`, outline: circle ? `3px solid ${colors.ink}` : undefined,
-            boxShadow: "0 18px 40px rgba(11,15,13,0.30)", display: "flex", alignItems: "center", justifyContent: "center",
+            transform: `rotate(${(l.rot ?? 0) + sway * 0.3}deg) scale(${scale})`, background: lit(l.fill ?? "#FFFFFF"), borderRadius: circle ? "50%" : 30,
+            boxShadow: circle ? `inset 0 0 0 ${w * 0.03}px #FFFFFF, 0 0 0 ${w * 0.022}px ${ring}, 0 ${w * 0.1}px ${w * 0.2}px rgba(6,14,11,0.36)` : `${EDGE}, ${LIFT[3]}`, display: "flex", alignItems: "center", justifyContent: "center",
             padding: circle ? w * 0.17 : 18, boxSizing: "border-box", overflow: "hidden" }}>
             {l.src ? <Img src={staticFile(l.src)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
               : l.Icon ? <l.Icon size={w * 0.56} color={l.color ?? colors.ink} strokeWidth={2.2} /> : null}

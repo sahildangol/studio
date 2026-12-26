@@ -1,5 +1,7 @@
 # FinShark · December–January recording sheet
 
+> **Superseded (26 Dec):** 011 and 013 are in [the 27 Dec sheet](2026-12-27-recording-sheet.md) with changed lines. 007 (NIC Asia) is scrapped and 009 (dirham) is a spare with new figures: do not record either from here.
+
 Updated 19 Dec 2026 after the scripts refactor (hook, retention, education, shares; Sahil's own speaking patterns). Read the lines exactly as written; the bold bridge word starts each line. Full face energy on the hook. Leave 1 s of silence before and after each line. Hooks B and C are alternates (TikTok A/B). No sign-off take: every reel ends on its comment question (Sahil 19 Dec).
 
 **Two reels a week (Sahil 19 Dec):** Tue + Fri from 29 Dec, one data reel + one how-to each week. Each video has a named folder in `clients/finshark/shoot/` (post date + topic) for its clips; the script's "Before you shoot" block lists the proof already saved and anything you must screenshot on a set date (012 gold: Mon 18 Jan after 8pm; 009: NRB rates, any day).

@@ -3,14 +3,14 @@
   "clientId": "finshark",
   "title": "Pitch reel v2: content service (client intro video)",
   "createdAt": "2026-12-23T15:56:13.153Z",
-  "updatedAt": "2026-12-24T01:25:41.385Z",
-  "status": "revision",
+  "updatedAt": "2026-12-24T15:18:18.526Z",
+  "status": "delivered",
   "revisions": 4,
   "minutes": 2.23,
   "priority": false,
   "due": null,
   "publish": null,
-  "deliveredAt": null,
+  "deliveredAt": "2026-12-24T15:18:18.526Z",
   "output": null,
   "notes": ""
 }

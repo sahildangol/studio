@@ -1,5 +1,9 @@
+// candlestick-board — teaching card for a candle pattern: title, a short run of candles that grow in one by one,
+// optional trendline and volume. For real prices use candle-volume-chart; for one big candle, live-candle-stage.
 import React from "react";
-import { colors, font, fontHeading } from "../theme";
+import { clamp01, colors, mixHex, rgba } from "../theme";
+import { Surface, Tag } from "./LookKit";
+import { lit, type } from "./look";
 
 export type CandleData = {
   up: boolean;
@@ -23,181 +27,43 @@ export type CandlestickBoardProps = {
   style?: React.CSSProperties;
 };
 
-/**
- * Editorial candlestick progression board with wicks, trendlines, and volume bars.
- * Clean, lightweight, token-driven, and story-independent.
- */
-export const CandlestickBoard: React.FC<CandlestickBoardProps> = ({
-  badge = "TECHNICAL ANALYSIS",
-  title = "Price Trend & Candlestick Dynamics",
-  subtitle = "BUYER & SELLER PRESSURE PROFILE",
-  candles,
-  showTrendline = true,
-  trendAngle = -4,
-  trendlineColor = colors.positive,
-  showVolume = true,
-  reveal = 1.0,
-  style,
-}) => {
-  const cardBg = colors.cardBg;
-  const hairline = colors.hairline;
-  const green = colors.positive;
-  const red = colors.negative;
-  const accentBlue = colors.primary === "#FFD700" ? "#2563EB" : colors.primary;
+const UP = colors.captionGreenOnPaper;
 
+export const CandlestickBoard: React.FC<CandlestickBoardProps> = ({ badge = "", title = "", subtitle = "", candles, showTrendline = true, trendAngle = -4, trendlineColor = colors.ink, showVolume = true, reveal = 1.0, style }) => {
+  const labels = candles.some((c) => c.label);
   return (
-    <div
-      style={{
-        backgroundColor: colors.paper,
-        borderRadius: 28,
-        border: `1.5px solid ${hairline}`,
-        boxShadow: colors.shadowSoft,
-        padding: "32px 36px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 18,
-        fontFamily: font,
-        width: "100%",
-        maxWidth: 920,
-        ...style,
-      }}
-    >
-      {/* Category Pill */}
-      {badge && (
-        <div
-          style={{
-            padding: "8px 20px",
-            borderRadius: 999,
-            backgroundColor: colors.primary === "#FFD700" ? "rgba(37, 99, 235, 0.10)" : colors.goldTint,
-            color: accentBlue,
-            border: `1.5px solid ${colors.primary === "#FFD700" ? "rgba(37, 99, 235, 0.40)" : colors.goldBorder}`,
-            fontSize: 18,
-            fontWeight: 800,
-            letterSpacing: 0.8,
-          }}
-        >
-          {badge}
-        </div>
-      )}
-
-      {/* Title & Subtitle */}
-      {title && (
-        <div style={{ fontFamily: fontHeading, fontSize: 42, fontWeight: 900, color: colors.ink, textAlign: "center", lineHeight: 1.15 }}>
-          {title}
-        </div>
-      )}
-      {subtitle && (
-        <div style={{ fontSize: 24, fontWeight: 800, color: accentBlue, letterSpacing: 0.5, textAlign: "center" }}>
-          {subtitle}
-        </div>
-      )}
-
-      {/* Main Candlestick Stage */}
-      <div
-        style={{
-          width: "100%",
-          backgroundColor: cardBg,
-          borderRadius: 22,
-          border: `1.5px solid ${hairline}`,
-          padding: "24px 20px 20px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-          boxShadow: "0 8px 24px rgba(23, 33, 28, 0.04)",
-        }}
-      >
-        {/* Upper Candlestick Visualization Area */}
-        <div
-          style={{
-            position: "relative",
-            height: 240,
-            borderBottom: `2px dashed ${hairline}`,
-            display: "flex",
-            justifyContent: "space-around",
-            alignItems: "flex-end",
-            paddingBottom: 16,
-          }}
-        >
-          {/* Trendline overlay */}
-          {showTrendline && (
-            <div
-              style={{
-                position: "absolute",
-                left: 30,
-                right: 30,
-                bottom: 60,
-                height: 3,
-                backgroundColor: trendlineColor,
-                transform: `rotate(${trendAngle}deg)`,
-                opacity: 0.75 * Math.min(1, reveal * 1.5),
-              }}
-            />
-          )}
-
-          {candles.map((c, i) => {
-            const candleReveal = Math.min(1, Math.max(0, (reveal - (i / candles.length) * 0.4) / 0.6));
-            return (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  width: 44,
-                  zIndex: 2,
-                  opacity: candleReveal,
-                  transform: `scaleY(${candleReveal})`,
-                  transformOrigin: "bottom center",
-                }}
-              >
-                {/* Upper Wick */}
-                <div style={{ width: 3, height: c.wickTop, backgroundColor: c.up ? green : red }} />
-                {/* Candle Body */}
-                <div
-                  style={{
-                    width: 28,
-                    height: c.bodyH,
-                    backgroundColor: c.up ? green : red,
-                    borderRadius: 4,
-                    boxShadow: c.up ? "0 0 16px rgba(125, 245, 39, 0.35)" : "0 0 16px rgba(245, 46, 39, 0.35)",
-                  }}
-                />
-                {/* Lower Wick */}
-                <div style={{ width: 3, height: c.wickBot, backgroundColor: c.up ? green : red }} />
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Lower Volume Histogram Area */}
-        {showVolume && (
-          <div
-            style={{
-              height: 72,
-              display: "flex",
-              justifyContent: "space-around",
-              alignItems: "flex-end",
-              padding: "0 10px",
-            }}
-          >
-            {candles.map((c, i) => {
-              const volH = c.volume ?? (c.bodyH * 0.4 + 14);
-              return (
-                <div
-                  key={`vol-${i}`}
-                  style={{
-                    width: 22,
-                    height: volH,
-                    backgroundColor: c.up ? "rgba(125, 245, 39, 0.75)" : "rgba(245, 46, 39, 0.75)",
-                    borderRadius: "4px 4px 0 0",
-                  }}
-                />
-              );
-            })}
+    <Surface lift={3} r={60} pad="48px 48px 44px" style={{ width: "100%", maxWidth: 940, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, ...style }}>
+      {badge ? <Tag tone="tint" size={32} lift={0}>{badge}</Tag> : null}
+      {title ? <div style={{ ...type("title", 56), textAlign: "center" }}>{title}</div> : null}
+      {subtitle ? <div style={{ ...type("label", 34), textAlign: "center" }}>{subtitle}</div> : null}
+      <div style={{ position: "relative", width: "100%", height: 380, marginTop: 20, display: "flex", justifyContent: "space-around", alignItems: "flex-end", paddingBottom: 26, boxSizing: "border-box", borderBottom: `3px solid ${rgba(colors.ink, 0.12)}` }}>
+        {[0.25, 0.5, 0.75].map((k) => <div key={k} style={{ position: "absolute", left: 0, right: 0, bottom: `${k * 100}%`, height: 2, background: rgba(colors.ink, 0.06) }} />)}
+        {showTrendline ? (
+          <div style={{ position: "absolute", left: 20, right: 20, bottom: 96, height: 7, transform: `rotate(${trendAngle}deg)` }}>
+            <div style={{ width: `${clamp01(reveal * 1.4 - 0.4) * 100}%`, height: "100%", borderRadius: 9, background: trendlineColor, opacity: 0.8 }} />
           </div>
-        )}
+        ) : null}
+        {candles.map((c, i) => {
+          const p = clamp01((reveal - (i / candles.length) * 0.6) / 0.4);
+          const col = c.up ? UP : colors.negative;
+          const wick = (h: number): React.ReactNode => <div style={{ width: 7, height: h * 1.4 * p, background: mixHex(col, "#000000", 0.12), borderRadius: 9 }} />;
+          return (
+            <div key={i} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", width: 60, opacity: clamp01(p * 3) }}>
+              {wick(c.wickTop)}
+              <div style={{ width: 50, height: Math.max(6, c.bodyH * 1.4 * p), background: lit(col), borderRadius: 10, boxShadow: "inset 0 2px 0 rgba(255,255,255,0.35), 0 10px 18px -8px rgba(11,21,18,0.4)" }} />
+              {wick(c.wickBot)}
+            </div>
+          );
+        })}
       </div>
-    </div>
+      {showVolume ? (
+        <div style={{ width: "100%", height: 120, display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
+          {candles.map((c, i) => (
+            <div key={i} style={{ width: 50, height: (c.volume ?? c.bodyH * 0.4 + 14) * 1.5 * clamp01((reveal - (i / candles.length) * 0.6) / 0.4), background: mixHex("#FFFFFF", c.up ? UP : colors.negative, 0.42), borderRadius: "10px 10px 0 0" }} />
+          ))}
+        </div>
+      ) : null}
+      {labels ? <div style={{ width: "100%", display: "flex", justifyContent: "space-around" }}>{candles.map((c, i) => <div key={i} style={{ width: 90, textAlign: "center", ...type("label", 30) }}>{c.label}</div>)}</div> : null}
+    </Surface>
   );
 };

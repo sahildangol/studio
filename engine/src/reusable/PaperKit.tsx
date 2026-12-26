@@ -3,7 +3,8 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { FPS, brand, colors, font, fontHeading } from "../theme";
-import { FocalCamera, ramp, springIn } from "./motion";
+import { EDGE, LIFT, RADIUS, appear, inkOf, leave, lit, settle } from "./look";
+import { FocalCamera, ramp } from "./motion";
 
 export const GOLD_KEY = colors.keyword;
 export const RED = colors.negative;
@@ -79,9 +80,7 @@ export const Card: React.FC<{
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }> = ({ t, at, x, y, w, h, accent, pad = 32, out, style, children }) => {
-  const p = enter(t, at, 0.6);
-  const o = out !== undefined ? 1 - ramp(t, out, 0.35) : 1;
-  if (p <= 0) return null;
+  if (enter(t, at, 0.6) <= 0 || leave(t, out) <= 0) return null;
   return (
     <div
       style={{
@@ -92,12 +91,10 @@ export const Card: React.FC<{
         height: h,
         padding: pad,
         boxSizing: "border-box",
-        background: colors.cardBg,
-        borderRadius: 30,
-        border: `2px solid ${accent ?? colors.hairline}`,
-        boxShadow: colors.shadowSoft,
-        opacity: p * o,
-        transform: `translateY(${(1 - p) * 40}px)`,
+        background: lit(colors.cardBg),
+        borderRadius: RADIUS.l,
+        boxShadow: `${accent ? `inset 0 0 0 4px ${accent}` : EDGE}, ${LIFT[2]}`,
+        ...appear(t, at, out),
         fontFamily: font,
         color: colors.ink,
         ...style,
@@ -111,11 +108,11 @@ export const Card: React.FC<{
 /** Small uppercase label. */
 export const Eyebrow: React.FC<{ children: React.ReactNode; color?: string; size?: number; style?: React.CSSProperties }> = ({
   children,
-  color = colors.goldDeep,
-  size = 26,
+  color = colors.label,
+  size = 30,
   style,
 }) => (
-  <div style={{ fontFamily: font, fontSize: size, fontWeight: 700, letterSpacing: size * 0.12, textTransform: "uppercase", color, ...style }}>{children}</div>
+  <div style={{ fontFamily: font, fontSize: size, fontWeight: 700, letterSpacing: size * 0.08, textTransform: "uppercase", color, ...style }}>{children}</div>
 );
 
 /** Big tabular number / word that springs in on its cue. */
@@ -130,7 +127,7 @@ export const Pop: React.FC<{
   style?: React.CSSProperties;
 }> = ({ t, at, children, size = 96, color = colors.ink, stroke = false, weight = 900, style }) => {
   if (t < at) return null;
-  const p = springIn(t, at, brand.motion.springStiffness, brand.motion.springDamping);
+  const p = settle(t, at);
   return (
     <div
       style={{
@@ -142,8 +139,8 @@ export const Pop: React.FC<{
         fontVariantNumeric: "tabular-nums",
         whiteSpace: "nowrap",
         color,
-        transform: `scale(${0.7 + 0.3 * p})`,
-        opacity: Math.min(1, p * 1.5),
+        transform: `translateY(${(1 - p) * size * 0.22}px) scale(${0.9 + 0.1 * p})`,
+        opacity: ramp(t, at, 0.22),
         ...(stroke ? { WebkitTextStroke: `${size >= 90 ? 2.8 : 2.2}px ${colors.stroke}`, paintOrder: "stroke fill" } : {}),
         ...style,
       }}
@@ -160,7 +157,7 @@ export const HArrow: React.FC<{ x: number; y: number; w: number; p: number; colo
   return (
     <svg style={{ position: "absolute", left: x, top: y - 24, overflow: "visible" }} width={w} height={48}>
       <line x1={0} y1={24} x2={Math.max(0, len - 22)} y2={24} stroke={color} strokeWidth={thick} strokeLinecap="round" />
-      <polygon points={`${len},24 ${len - 28},8 ${len - 28},40`} fill={color} />
+      <path d={`M${len - 3} 24L${len - 26} 10.5V37.5Z`} fill={color} stroke={color} strokeWidth={6} strokeLinejoin="round" />
     </svg>
   );
 };
@@ -176,7 +173,7 @@ export const Chip: React.FC<{ t: number; at: number; children: React.ReactNode; 
   style,
 }) => {
   if (t < at) return null;
-  const p = springIn(t, at, 230, 16);
+  const p = settle(t, at);
   return (
     <div
       style={{
@@ -185,16 +182,16 @@ export const Chip: React.FC<{ t: number; at: number; children: React.ReactNode; 
         gap: 10,
         padding: `${size * 0.32}px ${size * 0.7}px`,
         borderRadius: 999,
-        border: `2.5px solid ${color}`,
-        background: fill,
+        boxShadow: `${EDGE}, ${LIFT[1]}`,
+        background: lit(fill),
         color,
         fontFamily: font,
         fontWeight: 800,
         fontSize: size,
-        letterSpacing: 0.5,
+        letterSpacing: -size * 0.01,
         whiteSpace: "nowrap",
-        transform: `scale(${0.75 + 0.25 * p})`,
-        opacity: Math.min(1, p * 1.6),
+        transform: `translateY(${(1 - p) * size * 0.5}px) scale(${0.94 + 0.06 * p})`,
+        opacity: ramp(t, at, 0.2),
         ...style,
       }}
     >
@@ -206,12 +203,12 @@ export const Chip: React.FC<{ t: number; at: number; children: React.ReactNode; 
 /** Labelled horizontal meter that fills to `value` (0–1) by progress p. */
 export const Meter: React.FC<{ value: number; p: number; color: string; label: string; tag: string; w?: number }> = ({ value, p, color, label, tag, w = 360 }) => (
   <div style={{ width: w }}>
-    <div style={{ display: "flex", justifyContent: "space-between", fontFamily: font, fontSize: 24, fontWeight: 700, color: colors.muted, marginBottom: 8 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontFamily: font, fontSize: 30, fontWeight: 700, color: colors.muted, marginBottom: 10 }}>
       <span>{label}</span>
-      <span style={{ color }}>{tag}</span>
+      <span style={{ color: inkOf(color) }}>{tag}</span>
     </div>
-    <div style={{ height: 26, borderRadius: 99, background: colors.trackBg, overflow: "hidden" }}>
-      <div style={{ width: `${value * Math.max(0, Math.min(1, p)) * 100}%`, height: "100%", borderRadius: 99, background: color }} />
+    <div style={{ height: 26, borderRadius: 99, background: colors.trackBg, boxShadow: "inset 0 2px 4px rgba(11,21,18,0.12)", overflow: "hidden" }}>
+      <div style={{ width: `${value * Math.max(0, Math.min(1, p)) * 100}%`, height: "100%", borderRadius: 99, background: lit(color), boxShadow: "inset 0 2px 0 rgba(255,255,255,0.35)" }} />
     </div>
   </div>
 );

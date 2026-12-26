@@ -1,4 +1,4 @@
-"""Page 6 "after" picture for the consultancy and legal pitches: after.html with another topic -> ../assets/after_<kind>.webp. Usage: python3 page5/after_kinds.py"""
+"""Page 6 "after" picture for the consultancy and legal pitches: after.html with another topic -> ../assets/after_<kind>.webp. Usage: engine/.venv/bin/python page5/after_kinds.py"""
 import os, re, subprocess, sys, tempfile
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ".."); sys.dont_write_bytecode = True
 from PIL import Image

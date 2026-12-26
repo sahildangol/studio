@@ -72,6 +72,10 @@ export interface ResolvedBrand {
     secondary: string;
     accent: string;
     keyword: string;
+    /** Small labels / eyebrows on paper: the brand colour darkened until it reads (≥ 4.5:1). */
+    label: string;
+    /** Deep brand surface (dark cards, wallets, headers): pine by default. */
+    deep: string;
     stroke: string;
     hairline: string;
     gridLine: string;
@@ -191,14 +195,14 @@ const toHex = (r: number, g: number, b: number): string =>
     .map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0"))
     .join("");
 
-const mixHex = (a: string, b: string, t: number): string => {
+export const mixHex = (a: string, b: string, t: number): string => {
   const pa = parseHex(a);
   const pb = parseHex(b);
   if (!pa || !pb) return a;
   return toHex(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t);
 };
 
-const rgba = (color: string, alpha: number): string => {
+export const rgba = (color: string, alpha: number): string => {
   const p = parseHex(color);
   return p ? `rgba(${p[0]}, ${p[1]}, ${p[2]}, ${alpha})` : color;
 };
@@ -212,6 +216,35 @@ const isDarkHex = (color: string): boolean => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
 };
+
+const luminance = (color: string): number => {
+  const p = parseHex(color);
+  if (!p) return 0;
+  const [r, g, b] = p.map((c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : Math.pow((c / 255 + 0.055) / 1.055, 2.4)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/** WCAG contrast ratio of two hex colours. */
+export const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** `color` moved towards `towards` until it reads on `on` (≥ 4.5:1). */
+export const readable = (color: string, on: string, towards: string): string => {
+  for (let k = 0; k <= 1; k += 0.05) {
+    const c = mixHex(color, towards, k);
+    if (contrast(c, on) >= 4.5) return c;
+  }
+  return towards;
+};
+
+const isGreen = (color: string): boolean => {
+  const p = parseHex(color);
+  return Boolean(p && p[1] > p[0] * 1.15 && p[1] > p[2] * 1.15);
+};
+
+const DEFAULT_DEEP = "#103D32";
 
 const fontFormat = (filePath: string): ResolvedFontFace["format"] => {
   const ext = filePath.split("?")[0].split(".").pop()?.toLowerCase();
@@ -261,9 +294,13 @@ const normalizeMotion = (v: unknown): MotionPreset => {
   return "balanced";
 };
 
+/** "Poppins (Black for hook labels)" → "Poppins": intake answers may carry a note after the family name. */
+export const cleanFamily = (v: unknown): string | undefined => cleanStr(cleanStr(v)?.replace(/\s*[([].*$/, "").split(",")[0].replace(/["']/g, ""));
+
 const formatFontStack = (family: string): string => {
-  const quoted = /\s/.test(family) && !family.startsWith("'") && !family.startsWith('"') ? `'${family}'` : family;
-  return `${quoted}, sans-serif`;
+  const quoted = /\s/.test(family) ? `'${family}'` : family;
+  // Poppins, never the system sans: an unknown family must not turn a reel into Arial
+  return family === "Poppins" ? "Poppins, sans-serif" : `${quoted}, Poppins, sans-serif`;
 };
 
 const collectInputFaces = (
@@ -339,30 +376,15 @@ export const resolveBrand = (raw: ClientTokens = {}): ResolvedBrand => {
   const hasBrandAccent = Boolean(accentOverride || primaryOverride);
   const brightAccent = accentOverride ?? primaryOverride ?? DEFAULT_COLORS.gold;
   const deepAccent = primaryOverride ?? accentOverride ?? DEFAULT_COLORS.goldDeep;
-  const metallicAccent = primaryOverride ?? accentOverride ?? DEFAULT_COLORS.goldMetallic;
   const keyword = accentOverride ?? primaryOverride ?? "#FFE033";
 
-  const gold = brightAccent;
-  const goldMetallic = metallicAccent;
-  const goldLight = hasBrandAccent ? mixHex(brightAccent, "#FFFFFF", 0.45) : DEFAULT_COLORS.goldLight;
-  const goldAmber = hasBrandAccent ? mixHex(brightAccent, deepAccent, 0.35) : DEFAULT_COLORS.goldAmber;
-  const goldDark =
-    secondaryOverride ?? (primaryOverride ? mixHex(primaryOverride, "#000000", 0.25) : DEFAULT_COLORS.goldDark);
-  const goldDeep = deepAccent;
+  // `gold*` is the MATERIAL (coins, bars, jar lids), the same for every client. A brand accent goes through
+  // `accent` / `keyword` / `label`; mapping it onto gold painted FinShark's coins red and its labels lime.
+  const label = hasBrandAccent ? readable(deepAccent, paper, ink) : isDark ? DEFAULT_COLORS.goldLight : DEFAULT_COLORS.goldDeep;
+  const deep = primaryOverride && !isGreen(primaryOverride) ? mixHex(primaryOverride, "#000000", 0.55) : DEFAULT_DEEP;
 
   const resolvedColors = {
     ...DEFAULT_COLORS,
-    gold,
-    goldMetallic,
-    goldLight,
-    goldAmber,
-    goldDark,
-    goldDeep,
-    goldGlow: hasBrandAccent ? rgba(brightAccent, 0.45) : DEFAULT_COLORS.goldGlow,
-    goldTint: hasBrandAccent ? rgba(brightAccent, 0.12) : DEFAULT_COLORS.goldTint,
-    goldSurface: hasBrandAccent ? rgba(metallicAccent, 0.08) : DEFAULT_COLORS.goldSurface,
-    goldBorder: hasBrandAccent ? rgba(metallicAccent, 0.5) : DEFAULT_COLORS.goldBorder,
-    goldBorderBright: hasBrandAccent ? rgba(brightAccent, 0.85) : DEFAULT_COLORS.goldBorderBright,
     positive,
     captionGreenOnPaper,
     negative,
@@ -374,45 +396,32 @@ export const resolveBrand = (raw: ClientTokens = {}): ResolvedBrand => {
     greenTint: positiveOverride ? rgba(positive, 0.15) : DEFAULT_COLORS.greenTint,
     greenGlow: positiveOverride ? rgba(positive, 0.35) : DEFAULT_COLORS.greenGlow,
     greenDeep: positiveOverride ? mixHex(positive, "#000000", 0.65) : DEFAULT_COLORS.greenDeep,
-    yellowTint: hasBrandAccent ? rgba(brightAccent, 0.16) : DEFAULT_COLORS.yellowTint,
-    yellowGlow: hasBrandAccent ? rgba(brightAccent, 0.4) : DEFAULT_COLORS.yellowGlow,
-    yellowDeep: deepAccent,
     redTint: negativeOverride ? rgba(negative, 0.14) : DEFAULT_COLORS.redTint,
     redGlow: negativeOverride ? rgba(negative, 0.35) : DEFAULT_COLORS.redGlow,
     redDeep: negativeOverride ? mixHex(negative, "#000000", 0.55) : DEFAULT_COLORS.redDeep,
     cardBg,
-    cardBorder: hasBrandAccent ? rgba(metallicAccent, 0.22) : DEFAULT_COLORS.cardBorder,
-    cardBorderActive: hasBrandAccent ? rgba(brightAccent, 0.7) : DEFAULT_COLORS.cardBorderActive,
     shadowSoft: isDark ? "0 18px 45px rgba(0, 0, 0, 0.36)" : DEFAULT_COLORS.shadowSoft,
     shadowMedium: isDark ? "0 24px 60px rgba(0, 0, 0, 0.48)" : DEFAULT_COLORS.shadowMedium,
-    shadowGold: hasBrandAccent
-      ? `0 16px 40px ${rgba(metallicAccent, 0.35)}, 0 0 30px ${rgba(brightAccent, 0.25)}`
-      : DEFAULT_COLORS.shadowGold,
     shadowGreen: positiveOverride ? `0 0 35px ${rgba(positive, 0.4)}` : DEFAULT_COLORS.shadowGreen,
     primary: primaryOverride ?? DEFAULT_COLORS.gold,
     secondary: secondaryOverride ?? DEFAULT_COLORS.ink,
     accent: brightAccent,
     keyword,
+    label,
+    deep,
     stroke: isDark ? "#0A0E0C" : ink,
     hairline: rgba(ink, isDark ? 0.15 : 0.1),
     gridLine: rgba(ink, isDark ? 0.065 : 0.045),
     trackBg: rgba(ink, isDark ? 0.14 : 0.08),
-    frameBorder: hasBrandAccent ? rgba(deepAccent, 0.28) : "rgba(125,245,39,0.25)",
+    frameBorder: rgba(ink, isDark ? 0.18 : 0.12),
   };
 
-  const resolvedGradients = hasBrandAccent
-    ? {
-        ...DEFAULT_GRADIENTS,
-        gold: `linear-gradient(135deg, ${goldLight} 0%, ${brightAccent} 40%, ${metallicAccent} 75%, ${goldDark} 100%)`,
-        goldPlate: `linear-gradient(145deg, ${goldLight} 0%, ${brightAccent} 35%, ${metallicAccent} 70%, ${goldDark} 100%)`,
-        goldText: `linear-gradient(180deg, #FFFFFF 0%, ${goldLight} 35%, ${brightAccent} 70%, ${metallicAccent} 100%)`,
-      }
-    : DEFAULT_GRADIENTS;
+  const resolvedGradients = DEFAULT_GRADIENTS; // gold gradients are the material too
 
-  const headingFamily = cleanStr(raw.fonts?.heading) ?? "Poppins";
-  const bodyFamily = cleanStr(raw.fonts?.body) ?? "Poppins";
+  const headingFamily = cleanFamily(raw.fonts?.heading) ?? "Poppins";
+  const bodyFamily = cleanFamily(raw.fonts?.body) ?? "Poppins";
   const faces =
-    raw._resolved?.fontFaces ?? [
+    raw._resolved?.fontFaces?.map((f) => ({ ...f, family: cleanFamily(f.family) ?? f.family })) ?? [
       ...collectInputFaces(headingFamily, raw.fonts?.files?.heading),
       ...collectInputFaces(bodyFamily, raw.fonts?.files?.body),
     ];

@@ -1,32 +1,16 @@
-// app-flow-kit — original, simplified illustrated phone app & browser UI flows on clean paper
-// for faceless finance reels (1080x1920). Zero real brand logos, colours or layouts: uses only
-// theme.ts paper/ink/positive/negative/gold tokens and Poppins. Every screen shows a "Simplified" chip.
+// app-flow-kit — original, simplified phone-app and browser flows for faceless finance reels: a phone that plays cue-timed
+// steps (typing, taps, scroll, zoom, screen changes), five ready screens (login, menu, details, apply, report), a result
+// website and a payment receipt. No real brand's logo, colours or layout. Every screen carries a "Simplified" chip.
+// Screens are designed 400 units wide and scaled to the phone, so 16 units = 30 px at the default 800 px phone.
 import React from "react";
-import {
-  AlertCircle,
-  Building2,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  EyeOff,
-  FileText,
-  Hash,
-  Layers,
-  Lock,
-  Receipt,
-  ShieldCheck,
-  Sparkles,
-  User,
-  Wallet,
-} from "lucide-react";
-import { clamp01, colors, font, fontHeading } from "../theme";
+import { AlertCircle, Building2, Check, ChevronDown, ChevronRight, Clock, EyeOff, FileText, Hash, Layers, Lock, ReceiptText, ShieldCheck, Sparkles, User, Wallet } from "lucide-react";
+import { clamp01, colors, font, mixHex, rgba } from "../theme";
+import { BrowserFrame, DeviceFrame, IconTile, StatusMark, Surface, Swap, Tag, type IconType } from "./LookKit";
+import { EDGE, EDGE_TONE, LIFT, TONE, appear, fitSize, settle, type, type Tone } from "./look";
 import { useClock } from "./PaperKit";
-import { glide, ramp, springIn } from "./motion";
+import { glide, ramp } from "./motion";
 
-// ---------------------------------------------------------------------------
-// Shared Types & Context
-// ---------------------------------------------------------------------------
+// ------------------------------------------------------------------ types & context
 
 export type AppFlowScreenPreset = "login" | "menu" | "details" | "apply" | "report";
 
@@ -63,6 +47,8 @@ export interface AppFlowFieldState {
   text: string;
   active: boolean;
   caretOpacity: number;
+  /** 0–1 focus light, so the field edge fades on and off. */
+  focus?: number;
 }
 
 export interface AppFlowContextValue {
@@ -109,229 +95,96 @@ const resolveField = (
   };
 };
 
-// ---------------------------------------------------------------------------
-// Shared Visual Primitives
-// ---------------------------------------------------------------------------
+// ------------------------------------------------------------------ shared parts
 
-/** Small corner "Simplified" badge shown on every illustrated UI screen. */
-export const SimplifiedChip: React.FC<{ label?: string; style?: React.CSSProperties }> = ({
-  label = "Simplified",
-  style,
-}) => (
-  <div
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 6,
-      padding: "4px 10px",
-      borderRadius: 999,
-      background: colors.paper,
-      border: "1.5px solid rgba(23,33,28,0.16)",
-      color: colors.muted,
-      fontFamily: font,
-      fontSize: 11,
-      fontWeight: 700,
-      letterSpacing: 0.7,
-      textTransform: "uppercase",
-      whiteSpace: "nowrap",
-      flexShrink: 0,
-      ...style,
-    }}
-  >
-    <span
-      style={{
-        width: 6,
-        height: 6,
-        borderRadius: 99,
-        background: colors.captionGreenOnPaper,
-        flexShrink: 0,
-      }}
-    />
+const HAIR = rgba(colors.ink, 0.09);
+const FIELD = "#F3F6F2";
+const row: React.CSSProperties = { display: "flex", alignItems: "center" };
+
+/** Small "Simplified" badge shown on every illustrated screen. */
+export const SimplifiedChip: React.FC<{ label?: string; size?: number; style?: React.CSSProperties }> = ({ label = "Simplified", size = 15, style }) => (
+  <div style={{ ...row, display: "inline-flex", gap: size * 0.4, padding: `${size * 0.28}px ${size * 0.66}px`, borderRadius: 999, background: TONE.mute.bg, ...type("label", size), lineHeight: 1.2, whiteSpace: "nowrap", flexShrink: 0, ...style }}>
+    <span style={{ width: size * 0.46, height: size * 0.46, borderRadius: 99, background: TONE.lime.line }} />
     {label}
   </div>
 );
 
-/** Original geometric brand-neutral emblem for the generic Share account app. */
+/** Our own geometric emblem for the generic share-account app. */
 const ShareAccountGlyph: React.FC<{ size?: number }> = ({ size = 34 }) => (
-  <div
-    style={{
-      width: size,
-      height: size,
-      borderRadius: Math.round(size * 0.28),
-      background: colors.ink,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      boxShadow: "0 4px 10px rgba(23,33,28,0.12)",
-    }}
-  >
-    <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none">
-      <rect x="3" y="13" width="4.5" height="8" rx="1.6" fill="#FFFFFF" opacity="0.65" />
-      <rect x="9.75" y="8.5" width="4.5" height="12.5" rx="1.6" fill="#FFFFFF" />
-      <rect x="16.5" y="3.5" width="4.5" height="17.5" rx="1.6" fill={colors.positive} />
+  <div style={{ ...row, justifyContent: "center", width: size, height: size, borderRadius: size * 0.3, background: TONE.deep.bg, boxShadow: `${EDGE_TONE.replace("0.45", "0.25")}, ${LIFT[1]}`, flexShrink: 0 }}>
+    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24">
+      <rect x="2.5" y="13" width="5" height="9" rx="1.8" fill="#FFFFFF" opacity="0.6" />
+      <rect x="9.5" y="8" width="5" height="14" rx="1.8" fill="#FFFFFF" opacity="0.85" />
+      <rect x="16.5" y="2" width="5" height="20" rx="1.8" fill={colors.positive} />
     </svg>
   </div>
 );
 
-/** Generic app top bar with "Share account", our geometric icon, and the "Simplified" chip. */
-export const ShareAccountHeader: React.FC<{
-  title?: string;
-  simplifiedLabel?: string | false;
-  style?: React.CSSProperties;
-}> = ({ title = "Share account", simplifiedLabel = "Simplified", style }) => (
-  <div
-    style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 10,
-      padding: "12px 18px",
-      background: colors.cardBg,
-      borderBottom: `1.5px solid ${colors.hairline}`,
-      fontFamily: font,
-      flexShrink: 0,
-      ...style,
-    }}
-  >
-    <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-      <ShareAccountGlyph size={32} />
-      <div
-        style={{
-          fontFamily: fontHeading,
-          fontSize: 19,
-          fontWeight: 800,
-          letterSpacing: -0.4,
-          color: colors.ink,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {title}
-      </div>
+/** App top bar: our emblem, the title and the "Simplified" chip. */
+export const ShareAccountHeader: React.FC<{ title?: string; simplifiedLabel?: string | false; style?: React.CSSProperties }> = ({ title = "Share account", simplifiedLabel = "Simplified", style }) => (
+  <div style={{ ...row, justifyContent: "space-between", gap: 10, padding: "12px 18px", background: "#FFFFFF", borderBottom: `1px solid ${HAIR}`, flexShrink: 0, ...style }}>
+    <div style={{ ...row, gap: 11, minWidth: 0 }}>
+      <ShareAccountGlyph size={36} />
+      <div style={{ ...type("title", 21), whiteSpace: "nowrap" }}>{title}</div>
     </div>
     {simplifiedLabel !== false ? <SimplifiedChip label={simplifiedLabel} /> : null}
   </div>
 );
 
-const ScreenShell: React.FC<{
-  headerTitle?: string;
-  simplifiedLabel?: string | false;
-  scrollY?: number;
-  style?: React.CSSProperties;
-  children: React.ReactNode;
-}> = ({ headerTitle, simplifiedLabel, scrollY = 0, style, children }) => (
-  <div
-    style={{
-      width: "100%",
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      background: colors.paper,
-      fontFamily: font,
-      color: colors.ink,
-      overflow: "hidden",
-      boxSizing: "border-box",
-      ...style,
-    }}
-  >
+const ScreenShell: React.FC<{ headerTitle?: string; simplifiedLabel?: string | false; scrollY?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ headerTitle, simplifiedLabel, scrollY = 0, style, children }) => (
+  <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: `linear-gradient(180deg, ${colors.paper}, ${mixHex(colors.paper, colors.deep, 0.05)})`, fontFamily: font, color: colors.ink, overflow: "hidden", boxSizing: "border-box", ...style }}>
     <ShareAccountHeader title={headerTitle} simplifiedLabel={simplifiedLabel} />
     <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
-      <div
-        style={{
-          padding: "20px 18px 24px",
-          transform: `translateY(${-scrollY}px)`,
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-          boxSizing: "border-box",
-        }}
-      >
-        {children}
-      </div>
+      <div style={{ padding: "18px 16px 24px", transform: `translateY(${-scrollY}px)`, display: "flex", flexDirection: "column", gap: 13, boxSizing: "border-box" }}>{children}</div>
     </div>
   </div>
 );
 
-const FieldBox: React.FC<{
-  label: string;
-  value: string;
-  active?: boolean;
-  caretOpacity?: number;
-  masked?: boolean;
-  rightSlot?: React.ReactNode;
-  leftSlot?: React.ReactNode;
-  compact?: boolean;
-}> = ({ label, value, active = false, caretOpacity = 0, masked = false, rightSlot, leftSlot, compact = false }) => {
-  const shown = masked ? "•".repeat(value.length) : value;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div
-        style={{
-          fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: 0.7,
-          textTransform: "uppercase",
-          color: active ? colors.greenDeep : colors.muted,
-        }}
-      >
-        {label}
-      </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          height: compact ? 46 : 50,
-          padding: "0 14px",
-          borderRadius: 14,
-          background: colors.cardBg,
-          border: active ? `2px solid ${colors.captionGreenOnPaper}` : "1.5px solid rgba(23,33,28,0.16)",
-          boxShadow: active ? `0 0 0 4px ${colors.greenTint}` : "0 2px 6px rgba(23,33,28,0.03)",
-          boxSizing: "border-box",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0, flex: 1 }}>
-          {leftSlot}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              fontSize: masked ? 20 : 16,
-              fontWeight: 700,
-              letterSpacing: masked ? 2.5 : -0.2,
-              fontVariantNumeric: "tabular-nums",
-              color: colors.ink,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-            }}
-          >
-            <span>{shown}</span>
-            {active && caretOpacity > 0.05 ? (
-              <span
-                style={{
-                  display: "inline-block",
-                  width: 2.5,
-                  height: 20,
-                  marginLeft: 2,
-                  borderRadius: 2,
-                  background: colors.captionGreenOnPaper,
-                  opacity: caretOpacity,
-                  flexShrink: 0,
-                }}
-              />
-            ) : null}
-          </div>
+const ScreenTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
+  <div style={{ ...row, justifyContent: "space-between", padding: "0 4px" }}>
+    <div style={type("title", 22)}>{children}</div>
+    {right ? <div style={type("label", 16)}>{right}</div> : null}
+  </div>
+);
+
+const Caret: React.FC<{ h: number; o: number }> = ({ h, o }) => (o > 0.05 ? <span style={{ display: "inline-block", width: h * 0.11, height: h, marginLeft: h * 0.1, borderRadius: 2, background: TONE.lime.line, opacity: o, flexShrink: 0 }} /> : null);
+
+const FieldBox: React.FC<{ label: string; value: string; active?: boolean; focus?: number; caretOpacity?: number; masked?: boolean; rightSlot?: React.ReactNode; leftSlot?: React.ReactNode; compact?: boolean }> = ({ label, value, active = false, focus = active ? 1 : 0, caretOpacity = 0, masked = false, rightSlot, leftSlot, compact = false }) => (
+  <div style={{ minWidth: 0 }}>
+    <div style={{ ...type("label", 16, mixHex(colors.muted, TONE.lime.line, focus)), marginBottom: 5 }}>{label}</div>
+    <div style={{ ...row, justifyContent: "space-between", gap: 8, height: compact ? 44 : 50, padding: "0 13px", borderRadius: 14, background: mixHex(FIELD, "#FFFFFF", focus), boxShadow: `inset 0 0 0 2px ${rgba(TONE.lime.line, focus)}, 0 0 0 4px ${rgba(colors.positive, 0.2 * focus)}, inset 0 0 0 1px ${HAIR}`, boxSizing: "border-box" }}>
+      <div style={{ ...row, gap: 9, minWidth: 0, flex: 1 }}>
+        {leftSlot}
+        <div style={{ ...row, ...type("body", 18), letterSpacing: masked ? 2 : -0.1, whiteSpace: "nowrap", overflow: "hidden" }}>
+          <span>{masked ? "•".repeat(value.length) : value}</span>
+          {active ? <Caret h={22} o={caretOpacity} /> : null}
         </div>
-        {rightSlot}
       </div>
+      {rightSlot}
+    </div>
+  </div>
+);
+
+/** App button that presses at `at` and turns lime with a tick. */
+const PressButton: React.FC<{ now: number; at?: number; label: string; done: string; h?: number; style?: React.CSSProperties }> = ({ now, at, label, done, h = 54, style }) => {
+  const press = at !== undefined && now >= at ? Math.sin(Math.PI * clamp01((now - at) / 0.26)) : 0;
+  const ok = at !== undefined ? glide(now, at + 0.1, at + 0.32) : 0;
+  return (
+    <div style={{ position: "relative", height: h, borderRadius: 17, background: TONE.deep.bg, boxShadow: `${EDGE_TONE.replace("0.45", "0.2")}, ${LIFT[1]}`, transform: `scale(${1 - 0.045 * press})`, overflow: "hidden", ...style }}>
+      <div style={{ position: "absolute", inset: 0, background: TONE.lime.bg, boxShadow: EDGE_TONE, borderRadius: 17, opacity: ok }} />
+      {[label, done].map((s, i) => (
+        <div key={i} style={{ ...row, position: "absolute", inset: 0, justifyContent: "center", gap: 8, ...type("title", 21, i ? TONE.lime.fg : "#FFFFFF"), opacity: i ? clamp01(ok * 2 - 1) : clamp01(1 - ok * 2) }}>
+          {i ? <Check size={22} strokeWidth={3.2} color={TONE.lime.fg} /> : null}
+          {s}
+        </div>
+      ))}
     </div>
   );
 };
 
-// ---------------------------------------------------------------------------
-// Screen Presets
-// ---------------------------------------------------------------------------
+const grey = colors.muted;
+
+// ------------------------------------------------------------------ screens
 
 export interface LoginScreenProps {
   t?: number;
@@ -347,122 +200,25 @@ export interface LoginScreenProps {
   style?: React.CSSProperties;
 }
 
-/** Simplified login screen: DP select, username, password dots, and sign-in action. */
-export const LoginScreen: React.FC<LoginScreenProps> = ({
-  t,
-  headerTitle,
-  simplifiedLabel,
-  dpName = "Alpha Capital (10400)",
-  username = "investor.0142",
-  password = "••••••••",
-  submitLabel = "Sign in",
-  activeField = null,
-  dpAt,
-  submitAt,
-  style,
-}) => {
+/** Login: DP select, username, password dots, sign-in button. */
+export const LoginScreen: React.FC<LoginScreenProps> = ({ t, headerTitle, simplifiedLabel, dpName = "Alpha Capital (10400)", username = "investor.0142", password = "••••••••", submitLabel = "Sign in", activeField = null, dpAt, submitAt, style }) => {
   const now = useFlowTime(t);
   const ctx = useAppFlow();
-
-  const dpState = resolveField(ctx, "dp", dpName, activeField === "dp" || (dpAt !== undefined && now >= dpAt && now < dpAt + 0.65));
-  const userState = resolveField(ctx, "username", username, activeField === "username");
-  const passState = resolveField(ctx, "password", password, activeField === "password");
-
-  const pressP = submitAt !== undefined && now >= submitAt ? clamp01((now - submitAt) / 0.24) : 0;
-  const pressScale = pressP > 0 ? 1 - 0.045 * Math.sin(Math.PI * pressP) : 1;
-  const signedIn = submitAt !== undefined && now >= submitAt + 0.12;
-
+  const dp = resolveField(ctx, "dp", dpName, activeField === "dp" || (dpAt !== undefined && now >= dpAt && now < dpAt + 0.65));
+  const user = resolveField(ctx, "username", username, activeField === "username");
+  const pass = resolveField(ctx, "password", password, activeField === "password");
   return (
     <ScreenShell headerTitle={headerTitle} simplifiedLabel={simplifiedLabel} scrollY={ctx?.scrollY ?? 0} style={style}>
-      <div
-        style={{
-          background: colors.cardBg,
-          borderRadius: 24,
-          border: `1.5px solid ${colors.hairline}`,
-          boxShadow: colors.shadowSoft,
-          padding: 20,
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-        }}
-      >
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", color: colors.goldDeep }}>
-            Account Access
-          </div>
-          <div style={{ fontFamily: fontHeading, fontSize: 25, fontWeight: 800, letterSpacing: -0.6, color: colors.ink, marginTop: 2 }}>
-            Sign in to continue
-          </div>
-        </div>
-
-        <FieldBox
-          label="Depository Participant"
-          value={dpState.text}
-          active={dpState.active}
-          caretOpacity={dpState.caretOpacity}
-          leftSlot={<Building2 size={18} color={colors.muted} strokeWidth={2.2} />}
-          rightSlot={<ChevronDown size={18} color={colors.muted} strokeWidth={2.4} />}
-        />
-
-        <FieldBox
-          label="Username"
-          value={userState.text}
-          active={userState.active}
-          caretOpacity={userState.caretOpacity}
-          leftSlot={<User size={18} color={colors.muted} strokeWidth={2.2} />}
-        />
-
-        <FieldBox
-          label="Password"
-          value={passState.text}
-          active={passState.active}
-          caretOpacity={passState.caretOpacity}
-          masked
-          leftSlot={<Lock size={18} color={colors.muted} strokeWidth={2.2} />}
-          rightSlot={<EyeOff size={17} color={colors.muted} strokeWidth={2.1} />}
-        />
-
-        <div
-          style={{
-            marginTop: 6,
-            height: 54,
-            borderRadius: 16,
-            background: signedIn ? colors.positive : colors.ink,
-            border: `2px solid ${colors.ink}`,
-            color: signedIn ? colors.ink : "#FFFFFF",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            fontFamily: fontHeading,
-            fontSize: 17,
-            fontWeight: 800,
-            letterSpacing: -0.2,
-            transform: `scale(${pressScale})`,
-            boxShadow: signedIn ? colors.shadowGreen : "0 10px 24px rgba(23,33,28,0.16)",
-          }}
-        >
-          {signedIn ? <Check size={19} strokeWidth={3} color={colors.ink} /> : null}
-          <span>{signedIn ? "Signed in" : submitLabel}</span>
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          padding: "10px 14px",
-          borderRadius: 14,
-          background: "rgba(23,33,28,0.04)",
-          fontSize: 13,
-          fontWeight: 600,
-          color: colors.muted,
-        }}
-      >
-        <ShieldCheck size={16} color={colors.captionGreenOnPaper} strokeWidth={2.4} />
-        <span>Demo credentials shown for illustration</span>
+      <Surface r={26} lift={1} pad={18} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={type("title", 25)}>Sign in to continue</div>
+        <FieldBox label="Depository participant" value={dp.text} active={dp.active} focus={dp.focus} caretOpacity={dp.caretOpacity} leftSlot={<Building2 size={20} color={grey} strokeWidth={2.2} />} rightSlot={<ChevronDown size={20} color={grey} strokeWidth={2.4} />} />
+        <FieldBox label="Username" value={user.text} active={user.active} focus={user.focus} caretOpacity={user.caretOpacity} leftSlot={<User size={20} color={grey} strokeWidth={2.2} />} />
+        <FieldBox label="Password" value={pass.text} active={pass.active} focus={pass.focus} caretOpacity={pass.caretOpacity} masked leftSlot={<Lock size={20} color={grey} strokeWidth={2.2} />} rightSlot={<EyeOff size={20} color={grey} strokeWidth={2.1} />} />
+        <PressButton now={now} at={submitAt} label={submitLabel} done="Signed in" style={{ marginTop: 4 }} />
+      </Surface>
+      <div style={{ ...row, justifyContent: "center", gap: 8, ...type("label", 16) }}>
+        <ShieldCheck size={19} color={TONE.lime.line} strokeWidth={2.4} />
+        Example details only
       </div>
     </ScreenShell>
   );
@@ -489,127 +245,41 @@ export interface MenuScreenProps {
 }
 
 const DEFAULT_MENU_ITEMS: MenuScreenItem[] = [
-  { id: "details", label: "My Details", subtitle: "Account & beneficiary ID", icon: "user" },
-  { id: "asba", label: "My ASBA", subtitle: "Bank & CRN mandate", icon: "layers" },
-  { id: "report", label: "Application Report", subtitle: "Allotment & status", icon: "report" },
-  { id: "apply", label: "Apply for Issue", subtitle: "Open IPO & FPO issues", badge: "Open", icon: "apply" },
+  { id: "details", label: "My Details", subtitle: "Account and BOID", icon: "user" },
+  { id: "asba", label: "My ASBA", subtitle: "Bank and CRN", icon: "layers" },
+  { id: "report", label: "Application Report", subtitle: "Result and status", icon: "report" },
+  { id: "apply", label: "Apply for Issue", subtitle: "Open IPO and FPO", badge: "Open", icon: "apply" },
 ];
+const MENU_ICON: Record<NonNullable<MenuScreenItem["icon"]>, IconType> = { user: User, layers: Layers, report: FileText, wallet: Wallet, shield: ShieldCheck, apply: Sparkles };
 
-const renderMenuIcon = (kind: MenuScreenItem["icon"], active: boolean) => {
-  const col = active ? colors.ink : colors.ink;
-  const props = { size: 22, color: col, strokeWidth: 2.2 };
-  if (kind === "user") return <User {...props} />;
-  if (kind === "layers") return <Layers {...props} />;
-  if (kind === "report") return <FileText {...props} />;
-  if (kind === "wallet") return <Wallet {...props} />;
-  if (kind === "shield") return <ShieldCheck {...props} />;
-  return <Sparkles {...props} />;
-};
-
-/** Simplified menu screen: configurable list items defaulting to My Details / My ASBA / Application Report / Apply for Issue. */
-export const MenuScreen: React.FC<MenuScreenProps> = ({
-  t,
-  headerTitle,
-  simplifiedLabel,
-  sectionTitle = "Account Menu",
-  items = DEFAULT_MENU_ITEMS,
-  at = -1,
-  activeIndex,
-  activeAt = 0,
-  style,
-}) => {
+/** Menu: list items (default My Details / My ASBA / Application Report / Apply for Issue); one lights up on cue. */
+export const MenuScreen: React.FC<MenuScreenProps> = ({ t, headerTitle, simplifiedLabel, sectionTitle = "Account menu", items = DEFAULT_MENU_ITEMS, at = -1, activeIndex, activeAt = 0, style }) => {
   const now = useFlowTime(t);
   const ctx = useAppFlow();
-
-  const normalized: MenuScreenItem[] = items.map((item, idx) =>
-    typeof item === "string"
-      ? {
-          id: `item-${idx}`,
-          label: item,
-          icon: DEFAULT_MENU_ITEMS[idx % DEFAULT_MENU_ITEMS.length].icon,
-        }
-      : item,
-  );
-
+  const list: MenuScreenItem[] = items.map((item, i) => (typeof item === "string" ? { id: `item-${i}`, label: item, icon: DEFAULT_MENU_ITEMS[i % DEFAULT_MENU_ITEMS.length].icon } : item));
   return (
     <ScreenShell headerTitle={headerTitle} simplifiedLabel={simplifiedLabel} scrollY={ctx?.scrollY ?? 0} style={style}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px" }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", color: colors.goldDeep }}>
-          {sectionTitle}
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 600, color: colors.muted }}>{normalized.length} options</div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {normalized.map((item, i) => {
-          const enterP = at < 0 ? 1 : springIn(now, at + i * 0.08, 210, 16);
-          const isActive = activeIndex === i && now >= activeAt;
-          const activeP = isActive ? springIn(now, activeAt, 240, 15) : 0;
-          return (
-            <div
-              key={item.id ?? `${item.label}-${i}`}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 14,
-                padding: "18px 16px",
-                borderRadius: 20,
-                background: isActive ? colors.greenTint : colors.cardBg,
-                border: isActive ? `2px solid ${colors.ink}` : `1.5px solid ${colors.hairline}`,
-                boxShadow: isActive ? "0 12px 26px rgba(23,33,28,0.10)" : colors.shadowSoft,
-                opacity: Math.min(1, enterP * 1.5),
-                transform: `translateY(${(1 - enterP) * 20}px) scale(${1 + 0.025 * activeP})`,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-                <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 15,
-                    background: isActive ? colors.positive : colors.paper,
-                    border: `1.5px solid ${isActive ? colors.ink : "rgba(23,33,28,0.12)"}`,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  {renderMenuIcon(item.icon, isActive)}
-                </div>
+      <ScreenTitle>{sectionTitle}</ScreenTitle>
+      {list.map((item, i) => {
+        const on = activeIndex === i ? glide(now, activeAt, activeAt + 0.3) : 0;
+        return (
+          <div key={item.id ?? `${item.label}-${i}`} style={at < 0 ? undefined : appear(now, at + i * 0.08, undefined, { rise: 18 })}>
+            <Surface r={22} lift={1} pad="14px 14px" style={{ ...row, justifyContent: "space-between", gap: 12, background: `linear-gradient(${rgba(colors.positive, 0.2 * on)}, ${rgba(colors.positive, 0.2 * on)}), ${TONE.paper.bg}`, boxShadow: `inset 0 0 0 2.5px ${rgba(TONE.lime.line, on)}, ${EDGE}, ${LIFT[1]}`, transform: `scale(${1 + 0.02 * on})` }}>
+              <div style={{ ...row, gap: 13, minWidth: 0 }}>
+                <Swap p={on} from={<IconTile Icon={MENU_ICON[item.icon ?? "apply"]} size={50} tone="deep" lift={0} />} to={<IconTile Icon={MENU_ICON[item.icon ?? "apply"]} size={50} tone="lime" lift={0} />} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: fontHeading, fontSize: 18, fontWeight: 800, letterSpacing: -0.3, color: colors.ink }}>
-                    {item.label}
-                  </div>
-                  {item.subtitle ? (
-                    <div style={{ fontSize: 13, fontWeight: 500, color: colors.muted, marginTop: 2 }}>{item.subtitle}</div>
-                  ) : null}
+                  <div style={{ ...type("title", 19), whiteSpace: "nowrap" }}>{item.label}</div>
+                  {item.subtitle ? <div style={{ ...type("label", 16), marginTop: 2, whiteSpace: "nowrap" }}>{item.subtitle}</div> : null}
                 </div>
               </div>
-
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                {item.badge ? (
-                  <div
-                    style={{
-                      padding: "4px 10px",
-                      borderRadius: 999,
-                      background: colors.positive,
-                      border: `1.5px solid ${colors.ink}`,
-                      fontSize: 11,
-                      fontWeight: 800,
-                      color: colors.ink,
-                    }}
-                  >
-                    {item.badge}
-                  </div>
-                ) : null}
-                <ChevronRight size={20} color={isActive ? colors.ink : colors.muted} strokeWidth={2.5} />
+              <div style={{ ...row, gap: 6, flexShrink: 0 }}>
+                {item.badge ? <Tag tone="lime" size={16} lift={0}>{item.badge}</Tag> : null}
+                <ChevronRight size={22} color={mixHex(grey, colors.ink, on)} strokeWidth={2.5} />
               </div>
-            </div>
-          );
-        })}
-      </div>
+            </Surface>
+          </div>
+        );
+      })}
     </ScreenShell>
   );
 };
@@ -639,271 +309,65 @@ export interface DetailsScreenProps {
   style?: React.CSSProperties;
 }
 
-/** Simplified My Details screen: blurred account name bar + 16-digit ID split into 3 colour groups ("130" | 5-digit DP | 8-digit client ID). */
-export const DetailsScreen: React.FC<DetailsScreenProps> = ({
-  t,
-  headerTitle,
-  simplifiedLabel,
-  nameLabel = "Account holder",
-  blurName = true,
-  maskedHint = "Sample Holder Name",
-  prefix = "130",
-  dpCode = "10400",
-  clientId = "00123456",
-  prefixAt,
-  dpAt,
-  clientAt,
-  highlightCues,
-  accountType = "Individual",
-  statusLabel = "Active",
-  style,
-}) => {
+/** My Details: hidden account name + the 16-digit ID split into its three parts ("130" | 5-digit DP | 8-digit client ID). */
+export const DetailsScreen: React.FC<DetailsScreenProps> = ({ t, headerTitle, simplifiedLabel, nameLabel = "Account holder", blurName = true, maskedHint = "Sample Holder Name", prefix = "130", dpCode = "10400", clientId = "00123456", prefixAt, dpAt, clientAt, highlightCues, accountType = "Individual", statusLabel = "Active", style }) => {
   const now = useFlowTime(t);
   const ctx = useAppFlow();
-
-  // Merge convenience cue props and array cue props; latest active cue leads.
-  const cues: DetailsHighlightCue[] = React.useMemo(() => {
-    const out: DetailsHighlightCue[] = [...(highlightCues ?? [])];
-    if (prefixAt !== undefined) out.push({ group: "prefix", at: prefixAt });
-    if (dpAt !== undefined) out.push({ group: "dp", at: dpAt });
-    if (clientAt !== undefined) out.push({ group: "client", at: clientAt });
-    return out.sort((a, b) => a.at - b.at);
-  }, [highlightCues, prefixAt, dpAt, clientAt]);
-
-  let activeGroup: "prefix" | "dp" | "client" | null = null;
-  let activeAt = 0;
-  for (let i = 0; i < cues.length; i++) {
-    const c = cues[i];
-    if (now >= c.at && (c.out === undefined || now < c.out)) {
-      activeGroup = c.group;
-      activeAt = c.at;
-    }
-  }
-
-  const groups: {
-    key: "prefix" | "dp" | "client";
-    code: string;
-    label: string;
-    fill: string;
-    activeFill: string;
-    border: string;
-    text: string;
-  }[] = [
-    {
-      key: "prefix",
-      code: prefix,
-      label: "Prefix · 3",
-      fill: colors.goldTint,
-      activeFill: colors.goldLight,
-      border: colors.goldMetallic,
-      text: colors.goldDeep,
-    },
-    {
-      key: "dp",
-      code: dpCode,
-      label: "DP Code · 5",
-      fill: colors.greenTint,
-      activeFill: colors.positive,
-      border: colors.captionGreenOnPaper,
-      text: colors.greenDeep,
-    },
-    {
-      key: "client",
-      code: clientId,
-      label: "Client ID · 8",
-      fill: "rgba(23,33,28,0.06)",
-      activeFill: colors.ink,
-      border: colors.ink,
-      text: colors.ink,
-    },
+  const cues: DetailsHighlightCue[] = [...(highlightCues ?? [])];
+  if (prefixAt !== undefined) cues.push({ group: "prefix", at: prefixAt });
+  if (dpAt !== undefined) cues.push({ group: "dp", at: dpAt });
+  if (clientAt !== undefined) cues.push({ group: "client", at: clientAt });
+  cues.sort((a, b) => a.at - b.at);
+  const light = cues.map((c, i) => {
+    const end = Math.min(c.out ?? Infinity, cues[i + 1]?.at ?? Infinity);
+    return glide(now, c.at, c.at + 0.28) * (end === Infinity ? 1 : 1 - glide(now, end, end + 0.28));
+  });
+  const anyLit = Math.min(1, light.reduce((a, b) => a + b, 0));
+  const groups: { key: DetailsHighlightCue["group"]; code: string; label: string; tone: Tone }[] = [
+    { key: "prefix", code: prefix, label: "Prefix", tone: "gold" },
+    { key: "dp", code: dpCode, label: "DP code", tone: "lime" },
+    { key: "client", code: clientId, label: "Client ID", tone: "deep" },
   ];
-
   return (
     <ScreenShell headerTitle={headerTitle} simplifiedLabel={simplifiedLabel} scrollY={ctx?.scrollY ?? 0} style={style}>
-      {/* Blurred name privacy bar */}
-      <div
-        style={{
-          background: colors.cardBg,
-          borderRadius: 22,
-          border: `1.5px solid ${colors.hairline}`,
-          boxShadow: colors.shadowSoft,
-          padding: "16px 18px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.1, textTransform: "uppercase", color: colors.muted }}>
-            {nameLabel}
-          </span>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              padding: "3px 9px",
-              borderRadius: 999,
-              background: colors.paper,
-              border: `1px solid ${colors.hairline}`,
-              fontSize: 11,
-              fontWeight: 700,
-              color: colors.muted,
-            }}
-          >
-            <EyeOff size={12} strokeWidth={2.4} />
-            Hidden
-          </span>
+      <Surface r={24} lift={1} pad="15px 17px">
+        <div style={{ ...row, justifyContent: "space-between" }}>
+          <span style={type("label", 16)}>{nameLabel}</span>
+          {blurName ? <span style={{ ...row, gap: 6, ...type("label", 16) }}><EyeOff size={17} strokeWidth={2.4} />Hidden</span> : null}
         </div>
-
-        <div
-          style={{
-            position: "relative",
-            height: 44,
-            borderRadius: 14,
-            background: colors.paper,
-            border: "1.5px dashed rgba(23,33,28,0.14)",
-            display: "flex",
-            alignItems: "center",
-            padding: "0 14px",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 800,
-              color: colors.ink,
-              filter: blurName ? "blur(9px)" : undefined,
-              opacity: blurName ? 0.55 : 1,
-              userSelect: "none",
-            }}
-          >
-            {maskedHint}
-          </div>
-          {blurName ? (
-            <div
-              style={{
-                position: "absolute",
-                inset: 6,
-                borderRadius: 10,
-                background: "linear-gradient(90deg, rgba(23,33,28,0.12) 0%, rgba(23,33,28,0.06) 65%, rgba(23,33,28,0.02) 100%)",
-                backdropFilter: "blur(8px)",
-              }}
-            />
-          ) : null}
+        <div style={{ marginTop: 7, height: 34, ...row, ...type("title", 23), filter: blurName ? "blur(8px)" : undefined, opacity: blurName ? 0.6 : 1 }}>{maskedHint}</div>
+      </Surface>
+      <Surface r={26} lift={2} pad="17px 14px 16px">
+        <div style={{ ...row, justifyContent: "space-between", padding: "0 3px", marginBottom: 14 }}>
+          <div style={type("title", 20)}>16-digit BOID</div>
+          <div style={type("label", 16)}>3 + 5 + 8</div>
         </div>
-      </div>
-
-      {/* 16-digit Beneficiary ID in 3 coloured groups */}
-      <div
-        style={{
-          background: colors.cardBg,
-          borderRadius: 24,
-          border: `2px solid ${colors.ink}`,
-          boxShadow: colors.shadowSoft,
-          padding: "18px 16px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 14,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: colors.goldDeep }}>
-            16-Digit Account ID
-          </div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: colors.muted, fontVariantNumeric: "tabular-nums" }}>
-            3 + 5 + 8 digits
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ ...row, gap: 7 }}>
           {groups.map((g) => {
-            const isHi = activeGroup === g.key;
-            const hasAny = activeGroup !== null;
-            const pop = isHi ? springIn(now, activeAt, 230, 14) : 0;
-            const isClientActive = isHi && g.key === "client";
+            const on = Math.max(0, ...light.map((v, i) => (cues[i].group === g.key ? v : 0)));
+            const T = TONE[g.tone];
             return (
-              <div
-                key={g.key}
-                style={{
-                  flex: g.code.length + 1.5,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 6,
-                  opacity: hasAny && !isHi ? 0.48 : 1,
-                  transform: `scale(${isHi ? 1 + 0.07 * pop : 1})`,
-                }}
-              >
-                <div
-                  style={{
-                    width: "100%",
-                    padding: "12px 10px",
-                    borderRadius: 15,
-                    background: isHi ? g.activeFill : g.fill,
-                    border: `2.5px solid ${isHi ? colors.ink : g.border}`,
-                    boxShadow: isHi ? `0 10px 22px rgba(23,33,28,0.14), 0 0 0 4px ${g.fill}` : "none",
-                    textAlign: "center",
-                    fontFamily: fontHeading,
-                    fontSize: 21,
-                    fontWeight: 900,
-                    letterSpacing: 0.4,
-                    fontVariantNumeric: "tabular-nums",
-                    color: isClientActive ? "#FFFFFF" : isHi ? colors.ink : g.text,
-                    boxSizing: "border-box",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {g.code}
+              <div key={g.key} style={{ flex: `${g.code.length + 1.6} 1 0`, minWidth: 0, textAlign: "center", opacity: 1 - 0.58 * Math.max(0, anyLit - on), transform: `translateY(${-5 * on}px) scale(${1 + 0.05 * on})` }}>
+                <div style={{ position: "relative", height: 54, borderRadius: 15, background: T.soft, boxShadow: `inset 0 0 0 1.5px ${rgba(T.line, 0.35)}`, overflow: "hidden" }}>
+                  <div style={{ position: "absolute", inset: 0, borderRadius: 15, background: T.bg, boxShadow: EDGE_TONE, opacity: on }} />
+                  <div style={{ position: "absolute", inset: 0, ...row, justifyContent: "center", ...type("number", 22, mixHex(T.line, T.fg, on)), letterSpacing: 0.2 }}>{g.code}</div>
                 </div>
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontWeight: isHi ? 800 : 700,
-                    color: isHi ? colors.ink : colors.muted,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {g.label}
-                </div>
+                <div style={{ ...type("label", 16, mixHex(grey, colors.ink, on)), marginTop: 7, whiteSpace: "nowrap" }}>{g.label}</div>
               </div>
             );
           })}
         </div>
-      </div>
-
-      {/* Supporting account summary */}
+      </Surface>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div
-          style={{
-            background: colors.cardBg,
-            borderRadius: 18,
-            border: `1.5px solid ${colors.hairline}`,
-            padding: "14px 16px",
-          }}
-        >
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase", color: colors.muted }}>
-            Status
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 6, fontSize: 16, fontWeight: 800, color: colors.greenDeep }}>
-            <span style={{ width: 9, height: 9, borderRadius: 99, background: colors.captionGreenOnPaper }} />
-            {statusLabel}
-          </div>
-        </div>
-        <div
-          style={{
-            background: colors.cardBg,
-            borderRadius: 18,
-            border: `1.5px solid ${colors.hairline}`,
-            padding: "14px 16px",
-          }}
-        >
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase", color: colors.muted }}>
-            Category
-          </div>
-          <div style={{ marginTop: 6, fontSize: 16, fontWeight: 800, color: colors.ink }}>{accountType}</div>
-        </div>
+        {[["Status", statusLabel], ["Category", accountType]].map(([k, v], i) => (
+          <Surface key={k} r={20} lift={1} pad="13px 16px">
+            <div style={type("label", 16)}>{k}</div>
+            <div style={{ ...row, gap: 8, marginTop: 4, ...type("body", 19, i ? colors.ink : TONE.lime.line), fontWeight: 700 }}>
+              {i ? null : <span style={{ width: 10, height: 10, borderRadius: 99, background: TONE.lime.line }} />}
+              {v}
+            </div>
+          </Surface>
+        ))}
       </div>
     </ScreenShell>
   );
@@ -939,177 +403,46 @@ const DEFAULT_ISSUES: IssueOption[] = [
   { id: "energy", name: "Model Energy Ltd.", tag: "FPO · Ordinary", price: "Rs 100", status: "Open" },
 ];
 
-/** Simplified Apply for Issue screen: issue row list, selected issue card, kitta/bank/CRN/PIN fields, and Apply button that presses on cue. */
-export const ApplyIssueScreen: React.FC<ApplyIssueScreenProps> = ({
-  t,
-  headerTitle,
-  simplifiedLabel,
-  issues = DEFAULT_ISSUES,
-  selectedIndex = 0,
-  kitta = "10",
-  bank = "Sample Commercial Bank",
-  crn = "CRN-0048291",
-  pin = "••••",
-  activeField = null,
-  applyLabel = "Apply",
-  appliedLabel = "Applied",
-  applyAt,
-  style,
-}) => {
+/** Apply for Issue: issue list with the chosen one lit, bank / kitta / CRN / PIN fields, Apply button that presses on cue. */
+export const ApplyIssueScreen: React.FC<ApplyIssueScreenProps> = ({ t, headerTitle, simplifiedLabel, issues = DEFAULT_ISSUES, selectedIndex = 0, kitta = "10", bank = "Sample Commercial Bank", crn = "CRN-0048291", pin = "••••", activeField = null, applyLabel = "Apply", appliedLabel = "Applied", applyAt, style }) => {
   const now = useFlowTime(t);
   const ctx = useAppFlow();
-
-  const safeIdx = Math.max(0, Math.min(issues.length - 1, selectedIndex));
-  const selected = issues[safeIdx] ?? DEFAULT_ISSUES[0];
-
-  const kittaState = resolveField(ctx, "kitta", kitta, activeField === "kitta");
-  const bankState = resolveField(ctx, "bank", bank, activeField === "bank");
-  const crnState = resolveField(ctx, "crn", crn, activeField === "crn");
-  const pinState = resolveField(ctx, "pin", pin, activeField === "pin");
-
-  const pressP = applyAt !== undefined && now >= applyAt ? clamp01((now - applyAt) / 0.24) : 0;
-  const pressScale = pressP > 0 ? 1 - 0.05 * Math.sin(Math.PI * pressP) : 1;
-  const applied = applyAt !== undefined && now >= applyAt + 0.12;
-  const confirmPop = applied && applyAt !== undefined ? springIn(now, applyAt + 0.12, 240, 15) : 0;
-
+  const sel = Math.max(0, Math.min(issues.length - 1, selectedIndex));
+  const f = (key: "kitta" | "bank" | "crn" | "pin", v: string) => {
+    const s = resolveField(ctx, key, v, activeField === key);
+    return { value: s.text, active: s.active, focus: s.focus, caretOpacity: s.caretOpacity };
+  };
   return (
     <ScreenShell headerTitle={headerTitle} simplifiedLabel={simplifiedLabel} scrollY={ctx?.scrollY ?? 0} style={style}>
-      {/* Issue row list */}
+      <ScreenTitle right={issues[sel]?.status ?? "Open"}>Open issues</ScreenTitle>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: colors.goldDeep }}>
-          Open Issues
-        </div>
-        {issues.map((iss, idx) => {
-          const isSel = idx === safeIdx;
+        {issues.map((iss, i) => {
+          const on = i === sel;
           return (
-            <div
-              key={iss.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "10px 14px",
-                borderRadius: 14,
-                background: isSel ? colors.cardBg : "rgba(255,255,255,0.65)",
-                border: isSel ? `2px solid ${colors.ink}` : `1.5px solid ${colors.hairline}`,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 99,
-                    background: isSel ? colors.captionGreenOnPaper : colors.muted,
-                  }}
-                />
-                <span style={{ fontSize: 15, fontWeight: isSel ? 800 : 600, color: colors.ink }}>{iss.name}</span>
+            <Surface key={iss.id} r={18} lift={on ? 1 : 0} pad="10px 14px" style={{ ...row, justifyContent: "space-between", gap: 10, background: on ? mixHex("#FFFFFF", colors.positive, 0.16) : "#FFFFFF", boxShadow: on ? `inset 0 0 0 2px ${TONE.lime.line}, ${LIFT[1]}` : EDGE, opacity: on ? 1 : 0.7 }}>
+              <div style={{ ...row, gap: 11 }}>
+                <span style={{ width: 22, height: 22, borderRadius: 99, boxSizing: "border-box", border: on ? `7px solid ${TONE.lime.line}` : `2px solid ${rgba(colors.ink, 0.3)}`, background: "#FFFFFF" }} />
+                <div>
+                  <div style={type("body", 18)}>{iss.name}</div>
+                  <div style={type("label", 15.5)}>{iss.tag}</div>
+                </div>
               </div>
-              <span
-                style={{
-                  padding: "3px 9px",
-                  borderRadius: 999,
-                  background: isSel ? colors.greenTint : colors.trackBg,
-                  color: isSel ? colors.greenDeep : colors.muted,
-                  fontSize: 11,
-                  fontWeight: 800,
-                }}
-              >
-                {iss.status ?? "Open"}
-              </span>
-            </div>
+              <span style={{ ...type("number", 19), whiteSpace: "nowrap" }}>{iss.price}</span>
+            </Surface>
           );
         })}
       </div>
-
-      {/* Selected issue summary card */}
-      <div
-        style={{
-          background: colors.ink,
-          color: "#FFFFFF",
-          borderRadius: 20,
-          padding: "14px 16px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          boxShadow: colors.shadowSoft,
-        }}
-      >
-        <div>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: colors.positive }}>
-            Selected Issue
-          </div>
-          <div style={{ fontFamily: fontHeading, fontSize: 18, fontWeight: 800, marginTop: 2 }}>{selected.name}</div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: "rgba(255,255,255,0.72)", marginTop: 2 }}>{selected.tag}</div>
+      <Surface r={24} lift={1} pad="14px 15px 16px" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <FieldBox label="Bank" {...f("bank", bank)} compact rightSlot={<ChevronDown size={18} color={grey} />} />
+        <div style={{ display: "grid", gridTemplateColumns: "0.72fr 1.28fr", gap: 10 }}>
+          <FieldBox label="Kitta" {...f("kitta", kitta)} compact />
+          <FieldBox label="CRN" {...f("crn", crn)} compact />
         </div>
-        <div
-          style={{
-            padding: "8px 12px",
-            borderRadius: 12,
-            background: "rgba(255,255,255,0.10)",
-            fontSize: 15,
-            fontWeight: 800,
-            fontVariantNumeric: "tabular-nums",
-            color: colors.positive,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {selected.price}
+        <div style={{ display: "grid", gridTemplateColumns: "0.9fr 1.1fr", gap: 10, alignItems: "end" }}>
+          <FieldBox label="PIN" {...f("pin", pin)} masked compact leftSlot={<Lock size={17} color={grey} />} />
+          <PressButton now={now} at={applyAt} label={applyLabel} done={appliedLabel} h={48} />
         </div>
-      </div>
-
-      {/* Application fields */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <FieldBox
-          label="Bank"
-          value={bankState.text}
-          active={bankState.active}
-          caretOpacity={bankState.caretOpacity}
-          compact
-          rightSlot={<ChevronDown size={16} color={colors.muted} />}
-        />
-
-        <div style={{ display: "grid", gridTemplateColumns: "0.9fr 1.1fr", gap: 10 }}>
-          <FieldBox label="Kitta" value={kittaState.text} active={kittaState.active} caretOpacity={kittaState.caretOpacity} compact />
-          <FieldBox label="CRN" value={crnState.text} active={crnState.active} caretOpacity={crnState.caretOpacity} compact />
-        </div>
-
-        <FieldBox
-          label="PIN"
-          value={pinState.text}
-          active={pinState.active}
-          caretOpacity={pinState.caretOpacity}
-          masked
-          compact
-          leftSlot={<Lock size={15} color={colors.muted} />}
-        />
-      </div>
-
-      {/* Apply CTA button */}
-      <div
-        style={{
-          position: "relative",
-          marginTop: 2,
-          height: 54,
-          borderRadius: 16,
-          background: applied ? colors.positive : colors.ink,
-          border: `2px solid ${colors.ink}`,
-          color: applied ? colors.ink : "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          fontFamily: fontHeading,
-          fontSize: 18,
-          fontWeight: 900,
-          transform: `scale(${pressScale * (applied ? 1 + 0.03 * confirmPop : 1)})`,
-          boxShadow: applied ? colors.shadowGreen : "0 10px 24px rgba(23,33,28,0.16)",
-        }}
-      >
-        {applied ? <Check size={20} strokeWidth={3} color={colors.ink} /> : null}
-        <span>{applied ? appliedLabel : applyLabel}</span>
-      </div>
+      </Surface>
     </ScreenShell>
   );
 };
@@ -1137,146 +470,52 @@ export interface ReportScreenProps {
 }
 
 const DEFAULT_REPORT_ROWS: ReportRowItem[] = [
-  { id: "rep-1", company: "Sample Hydro Co.", meta: "10 units · Rs 1,000", status: "allotted" },
-  { id: "rep-2", company: "Model Finance Ltd.", meta: "10 units · Rs 1,000", status: "not_allotted" },
-  { id: "rep-3", company: "Alpine Cement Ltd.", meta: "20 units · Rs 2,000", status: "rejected" },
+  { id: "rep-1", company: "Sample Hydro Co.", meta: "10 kitta · Rs 1,000", status: "allotted" },
+  { id: "rep-2", company: "Model Finance Ltd.", meta: "10 kitta · Rs 1,000", status: "not_allotted" },
+  { id: "rep-3", company: "Alpine Cement Ltd.", meta: "20 kitta · Rs 2,000", status: "rejected" },
 ];
-
-const STATUS_STYLE: Record<
-  ReportStatus,
-  { label: string; bg: string; border: string; text: string; halo: string }
-> = {
-  allotted: {
-    label: "Allotted",
-    bg: colors.greenTint,
-    border: colors.captionGreenOnPaper,
-    text: colors.greenDeep,
-    halo: colors.positive,
-  },
-  not_allotted: {
-    label: "Not Allotted",
-    bg: colors.trackBg,
-    border: "rgba(23,33,28,0.22)",
-    text: colors.muted,
-    halo: colors.muted,
-  },
-  rejected: {
-    label: "Rejected",
-    bg: colors.redTint,
-    border: colors.negative,
-    text: colors.redDeep,
-    halo: colors.negative,
-  },
+const STATUS: Record<ReportStatus, { label: string; tone: Tone; Icon?: IconType }> = {
+  allotted: { label: "Allotted", tone: "lime", Icon: Check },
+  not_allotted: { label: "Not allotted", tone: "mute" },
+  rejected: { label: "Rejected", tone: "red", Icon: AlertCircle },
 };
 
-/** Simplified Application Report screen: rows with Allotted (green), Not Allotted (grey), Rejected (red) chips; chips pulse on cue. */
-export const ReportScreen: React.FC<ReportScreenProps> = ({
-  t,
-  headerTitle,
-  simplifiedLabel,
-  sectionTitle = "Application Report",
-  rows = DEFAULT_REPORT_ROWS,
-  pulseIndex,
-  pulseAt,
-  style,
-}) => {
+/** Application Report: one card per application with an Allotted / Not allotted / Rejected chip that fills and rings on cue. */
+export const ReportScreen: React.FC<ReportScreenProps> = ({ t, headerTitle, simplifiedLabel, sectionTitle = "Application report", rows = DEFAULT_REPORT_ROWS, pulseIndex, pulseAt, style }) => {
   const now = useFlowTime(t);
   const ctx = useAppFlow();
-
   return (
     <ScreenShell headerTitle={headerTitle} simplifiedLabel={simplifiedLabel} scrollY={ctx?.scrollY ?? 0} style={style}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px" }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: colors.goldDeep }}>
-          {sectionTitle}
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 600, color: colors.muted }}>{rows.length} applications</div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {rows.map((row, idx) => {
-          const st = STATUS_STYLE[row.status];
-          const chipCue = row.pulseAt ?? (pulseIndex === idx ? pulseAt : undefined);
-          const isPulsing = chipCue !== undefined && now >= chipCue;
-          const phase = isPulsing ? clamp01((now - chipCue) / 0.75) : 0;
-          const pop = isPulsing ? springIn(now, chipCue, 240, 12) : 0;
-          const scale = isPulsing ? 1 + 0.1 * Math.sin(Math.PI * Math.min(1, phase * 1.15)) + 0.03 * pop : 1;
-
-          return (
-            <div
-              key={row.id ?? `${row.company}-${idx}`}
-              style={{
-                background: colors.cardBg,
-                borderRadius: 20,
-                border: isPulsing ? `2px solid ${st.border}` : `1.5px solid ${colors.hairline}`,
-                boxShadow: isPulsing ? "0 14px 30px rgba(23,33,28,0.10)" : colors.shadowSoft,
-                padding: "18px 18px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-                <div>
-                  <div style={{ fontFamily: fontHeading, fontSize: 19, fontWeight: 800, letterSpacing: -0.3, color: colors.ink }}>
-                    {row.company}
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: colors.muted, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
-                    {row.meta}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: colors.muted }}>Result status</span>
-                <div style={{ position: "relative", display: "inline-flex" }}>
-                  {isPulsing && phase < 1 ? (
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: -(4 + 18 * phase),
-                        borderRadius: 999,
-                        border: `3.5px solid ${st.border}`,
-                        opacity: (1 - phase) * 0.95,
-                      }}
-                    />
-                  ) : null}
-                  <div
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 6,
-                      padding: "6px 14px",
-                      borderRadius: 999,
-                      background: row.status === "allotted" && isPulsing ? colors.positive : st.bg,
-                      border: `2px solid ${st.border}`,
-                      color: row.status === "allotted" && isPulsing ? colors.ink : st.text,
-                      fontSize: 13,
-                      fontWeight: 800,
-                      letterSpacing: 0.2,
-                      transform: `scale(${scale})`,
-                      boxShadow: isPulsing ? `0 6px 18px ${st.halo}55` : "none",
-                    }}
-                  >
-                    {row.status === "allotted" ? (
-                      <Check size={14} strokeWidth={3} />
-                    ) : row.status === "rejected" ? (
-                      <AlertCircle size={14} strokeWidth={2.8} />
-                    ) : null}
-                    <span>{row.statusLabel ?? st.label}</span>
-                  </div>
+      <ScreenTitle>{sectionTitle}</ScreenTitle>
+      {rows.map((r, i) => {
+        const st = STATUS[r.status];
+        const T = TONE[st.tone];
+        const cue = r.pulseAt ?? (pulseIndex === i ? pulseAt : undefined);
+        const on = cue === undefined ? 0 : glide(now, cue, cue + 0.3);
+        const ring = cue === undefined ? 1 : clamp01((now - cue) / 0.8);
+        const fg = mixHex(st.tone === "mute" ? grey : T.line, T.fg, on);
+        return (
+          <Surface key={r.id ?? `${r.company}-${i}`} r={22} lift={1} pad="15px 16px" style={{ boxShadow: `inset 0 0 0 2.5px ${rgba(T.line, on)}, ${EDGE}, ${LIFT[1]}, 0 22px 36px -16px rgba(11,21,18,${0.24 * on})` }}>
+            <div style={type("title", 20)}>{r.company}</div>
+            <div style={{ ...row, justifyContent: "space-between", marginTop: 10 }}>
+              <div style={type("label", 16)}>{r.meta}</div>
+              <div style={{ position: "relative" }}>
+                {ring > 0 && ring < 1 ? <div style={{ position: "absolute", inset: -(2 + 16 * ring), borderRadius: 999, boxShadow: `inset 0 0 0 3px ${T.line}`, opacity: 1 - ring }} /> : null}
+                <div style={{ ...row, position: "relative", gap: 6, padding: "7px 14px", borderRadius: 999, background: T.soft, ...type("body", 17, fg), fontWeight: 700, lineHeight: 1.15, whiteSpace: "nowrap", transform: `scale(${1 + 0.07 * on})`, transformOrigin: "100% 50%" }}>
+                  <div style={{ position: "absolute", inset: 0, borderRadius: 999, background: T.bg, boxShadow: EDGE_TONE, opacity: on }} />
+                  {st.Icon ? <st.Icon size={18} strokeWidth={3} color={fg} style={{ position: "relative" }} /> : null}
+                  <span style={{ position: "relative" }}>{r.statusLabel ?? st.label}</span>
                 </div>
               </div>
             </div>
-          );
-        })}
-      </div>
+          </Surface>
+        );
+      })}
     </ScreenShell>
   );
 };
 
-// ---------------------------------------------------------------------------
-// 1. PhoneAppFlow
-// ---------------------------------------------------------------------------
+// ------------------------------------------------------------------ 1. PhoneAppFlow
 
 export interface PhoneAppFlowProps {
   t?: number;
@@ -1294,7 +533,6 @@ export interface PhoneAppFlowProps {
 
 const renderDefaultPreset = (name: string, now: number): React.ReactNode => {
   if (name === "login") return <LoginScreen t={now} />;
-  if (name === "menu") return <MenuScreen t={now} />;
   if (name === "details") return <DetailsScreen t={now} />;
   if (name === "apply") return <ApplyIssueScreen t={now} />;
   if (name === "report") return <ReportScreen t={now} />;
@@ -1303,34 +541,21 @@ const renderDefaultPreset = (name: string, now: number): React.ReactNode => {
 
 const stepScreenId = (step: AppFlowStep, idx: number): string => {
   if (typeof step.screen === "string") return `str:${step.screen}`;
-  if (React.isValidElement(step.screen) && step.screen.key != null) {
-    return `key:${String(step.screen.key)}`;
-  }
+  if (React.isValidElement(step.screen) && step.screen.key != null) return `key:${String(step.screen.key)}`;
   return `idx:${idx}`;
 };
 
-/** Generic illustrated phone frame that plays cue-timed steps with cross-slides, tap rings, typed text with caret, scroll and eased zoom. */
-export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({
-  t,
-  at = -1,
-  screens,
-  steps,
-  width = 500,
-  height,
-  x,
-  y,
-  zoomDur = 0.48,
-  slideDur = 0.42,
-  style,
-}) => {
+/** Phone that plays cue-timed steps: screen changes slide like a real app, taps press, text types, screens scroll and zoom.
+ *  Tap / zoom px (values > 1) are in screen units: 400 wide. */
+export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({ t, at = -1, screens, steps, width = 800, height, x, y, zoomDur = 0.48, slideDur = 0.42, style }) => {
   const now = useFlowTime(t);
-  const outerH = height ?? Math.round(width * 1.74);
-  const bez = Math.max(12, Math.round(width * 0.028));
-  const statusH = 38;
-  const homeH = 22;
-  const innerW = width - bez * 2;
-  const innerH = outerH - bez * 2;
-  const viewportH = innerH - statusH - homeH;
+  const outerH = height ?? Math.round(width * 1.5);
+  const bezel = Math.max(6, width * 0.026);
+  const innerW = 400;
+  const S = (width - bezel * 2) / innerW;
+  const statusH = 46;
+  const homeH = 20;
+  const viewportH = (outerH - bezel * 2) / S - statusH - homeH;
 
   const sorted = React.useMemo(
     () =>
@@ -1343,8 +568,7 @@ export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({
 
   if (sorted.length === 0) return null;
 
-  const enterP = at < 0 ? 1 : springIn(now, at, 170, 16);
-  if (enterP <= 0) return null;
+  if (at >= 0 && now < at) return null;
 
   let curIdx = 0;
   for (let i = 0; i < sorted.length; i++) {
@@ -1396,10 +620,6 @@ export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({
 
   // Accumulate typed fields up to current step
   const typedFields: Record<string, AppFlowFieldState> = {};
-  let lastTypeStep = -1;
-  for (let i = 0; i <= curIdx; i++) {
-    if (sorted[i].type) lastTypeStep = i;
-  }
   for (let i = 0; i <= curIdx; i++) {
     const tp = sorted[i].type;
     if (!tp) continue;
@@ -1408,12 +628,15 @@ export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({
     const p = clamp01((now - start) / dur);
     if (now < start && i > 0) continue;
     const chars = now < start ? 0 : Math.max(1, Math.round(p * tp.text.length));
-    const active = i === lastTypeStep && now >= start && now <= start + dur + 0.55;
+    const next = sorted.slice(i + 1).find((x) => x.type);
+    const until = Math.min(start + dur + 0.55, next?.type ? next.type.at ?? next.at + 0.06 : Infinity);
+    const active = now >= start && now < until;
     const caretOpacity = active ? (p < 1 ? 1 : Math.sin((now - start) * 10) > -0.25 ? 1 : 0.2) : 0;
     typedFields[tp.field] = {
       text: tp.text.slice(0, chars),
       active,
       caretOpacity,
+      focus: ramp(now, start, 0.18) * (1 - glide(now, until, until + 0.18)),
     };
   }
 
@@ -1436,237 +659,49 @@ export const PhoneAppFlow: React.FC<PhoneAppFlowProps> = ({
     return spec;
   };
 
-  const outerRadius = Math.round(width * 0.105);
-  const innerRadius = outerRadius - bez + 2;
-
+  const taps = sorted.flatMap((s) => (s.tap ? [{ ...s.tap, at: s.tap.at ?? s.at }] : []));
   return (
-    <div
-      style={{
-        position: x !== undefined || y !== undefined ? "absolute" : "relative",
-        left: x,
-        top: y,
-        width,
-        height: outerH,
-        opacity: Math.min(1, enterP * 1.5),
-        transform: `translateY(${(1 - enterP) * 50}px) scale(${0.92 + 0.08 * enterP})`,
-        fontFamily: font,
-        ...style,
-      }}
-    >
-      {/* Side hardware buttons */}
-      <div style={{ position: "absolute", left: -4, top: Math.round(outerH * 0.2), width: 4, height: 54, borderRadius: "4px 0 0 4px", background: "#26332C" }} />
-      <div style={{ position: "absolute", left: -4, top: Math.round(outerH * 0.28), width: 4, height: 54, borderRadius: "4px 0 0 4px", background: "#26332C" }} />
-      <div style={{ position: "absolute", right: -4, top: Math.round(outerH * 0.24), width: 4, height: 74, borderRadius: "0 4px 4px 0", background: "#26332C" }} />
-
-      {/* Phone bezel */}
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          borderRadius: outerRadius,
-          background: colors.ink,
-          padding: bez,
-          boxSizing: "border-box",
-          border: "1.5px solid rgba(255,255,255,0.14)",
-          boxShadow: "0 32px 76px rgba(23,33,28,0.22), 0 8px 22px rgba(23,33,28,0.12)",
-        }}
-      >
-        {/* Inner screen */}
-        <div
-          style={{
-            position: "relative",
-            width: "100%",
-            height: "100%",
-            borderRadius: innerRadius,
-            background: colors.paper,
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          {/* Minimalist status bar + pill camera */}
-          <div
-            style={{
-              position: "relative",
-              height: statusH,
-              padding: "0 22px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              background: colors.cardBg,
-              fontSize: 13,
-              fontWeight: 800,
-              color: colors.ink,
-              fontVariantNumeric: "tabular-nums",
-              flexShrink: 0,
-              zIndex: 20,
-            }}
-          >
+    <div style={{ position: x !== undefined || y !== undefined ? "absolute" : "relative", left: x, top: y, width, height: outerH, ...(at >= 0 ? appear(now, at, undefined, { rise: 70 }) : null), ...style }}>
+      <DeviceFrame w={width} h={outerH}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: innerW, height: viewportH + statusH + homeH, transform: `scale(${S})`, transformOrigin: "0 0", display: "flex", flexDirection: "column", background: colors.paper }}>
+          <div style={{ ...row, height: statusH, padding: "0 28px", justifyContent: "space-between", background: "#FFFFFF", ...type("body", 16), fontWeight: 700, flexShrink: 0, zIndex: 20 }}>
             <span>9:41</span>
-            <div
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: 10,
-                width: 72,
-                height: 16,
-                marginLeft: -36,
-                borderRadius: 99,
-                background: colors.ink,
-              }}
-            />
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 2 }}>
-                {[5, 8, 11].map((h) => (
-                  <span key={h} style={{ width: 3, height: h, borderRadius: 2, background: colors.ink }} />
-                ))}
-              </div>
-              <div
-                style={{
-                  width: 22,
-                  height: 11,
-                  borderRadius: 4,
-                  border: `1.5px solid ${colors.ink}`,
-                  padding: 1.5,
-                  boxSizing: "border-box",
-                  display: "flex",
-                }}
-              >
-                <div style={{ width: "80%", height: "100%", borderRadius: 2, background: colors.captionGreenOnPaper }} />
-              </div>
-            </div>
+            <svg width={46} height={15} viewBox="0 0 46 15">
+              {[5, 8, 11].map((h, i) => <rect key={h} x={i * 5} y={13 - h} width={3.4} height={h} rx={1.2} fill={colors.ink} />)}
+              <rect x={20} y={2} width={22} height={11} rx={3.6} fill="none" stroke={colors.ink} strokeOpacity={0.4} strokeWidth={1.4} />
+              <rect x={22} y={4} width={15} height={7} rx={2} fill={colors.ink} />
+            </svg>
           </div>
-
-          {/* Zoomable screen viewport */}
           <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
-            <div
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 0,
-                width: innerW,
-                height: viewportH,
-                transformOrigin: "0 0",
-                transform: `translate(${tx}px, ${ty}px) scale(${zScale})`,
-              }}
-            >
+            <div style={{ position: "absolute", left: 0, top: 0, width: innerW, height: viewportH, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${zScale})` }}>
               <AppFlowContext.Provider value={ctxValue}>
-                {isSliding && slideP < 1 && prevStep ? (
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      transform: `translateX(${-slideP * 100}%)`,
-                      opacity: 1 - slideP * 0.25,
-                    }}
-                  >
-                    {renderScreenNode(prevStep.screen)}
-                  </div>
-                ) : null}
-
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    transform: isSliding && slideP < 1 ? `translateX(${(1 - slideP) * 100}%)` : "none",
-                  }}
-                >
-                  {renderScreenNode(curStep.screen)}
-                </div>
+                {isSliding && slideP < 1 && prevStep ? <div style={{ position: "absolute", inset: 0, transform: `translateX(${-slideP * 28}%)`, filter: `brightness(${1 - 0.14 * slideP})` }}>{renderScreenNode(prevStep.screen)}</div> : null}
+                <div style={{ position: "absolute", inset: 0, transform: isSliding && slideP < 1 ? `translateX(${(1 - slideP) * 100}%)` : "none", boxShadow: isSliding && slideP < 1 ? "-14px 0 34px rgba(11,21,18,0.16)" : undefined }}>{renderScreenNode(curStep.screen)}</div>
               </AppFlowContext.Provider>
-
-              {/* Tap rings in screen coordinates */}
-              {sorted.map((s, idx) => {
-                if (!s.tap) return null;
-                const tapAt = s.tap.at ?? s.at;
-                const k = (now - tapAt) / 0.65;
+              {taps.map((tap, i) => {
+                const k = (now - tap.at + 0.18) / 0.8;
                 if (k < 0 || k > 1) return null;
-                const px = s.tap.x > 1 ? s.tap.x : s.tap.x * innerW;
-                const py = s.tap.y > 1 ? s.tap.y : s.tap.y * viewportH;
-                const k2 = clamp01((now - (tapAt + 0.08)) / 0.58);
+                const down = Math.sin(Math.PI * clamp01(k / 0.45));
+                const ring = clamp01((k - 0.22) / 0.78);
                 return (
-                  <div
-                    key={`tap-${idx}`}
-                    style={{
-                      position: "absolute",
-                      left: px,
-                      top: py,
-                      pointerEvents: "none",
-                      zIndex: 40,
-                    }}
-                  >
-                    <div
-                      style={{
-                        position: "absolute",
-                        left: -14,
-                        top: -14,
-                        width: 28,
-                        height: 28,
-                        borderRadius: "50%",
-                        background: colors.positive,
-                        border: `2.5px solid ${colors.ink}`,
-                        transform: `scale(${1 - 0.35 * clamp01(k * 3)})`,
-                        opacity: clamp01(1 - k * 1.15),
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        left: -38,
-                        top: -38,
-                        width: 76,
-                        height: 76,
-                        borderRadius: "50%",
-                        border: `4px solid ${colors.captionGreenOnPaper}`,
-                        transform: `scale(${0.3 + k * 1.1})`,
-                        opacity: 1 - k,
-                      }}
-                    />
-                    {k2 > 0 ? (
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: -46,
-                          top: -46,
-                          width: 92,
-                          height: 92,
-                          borderRadius: "50%",
-                          border: `3px solid ${colors.positive}`,
-                          transform: `scale(${0.35 + k2 * 1.35})`,
-                          opacity: (1 - k2) * 0.65,
-                        }}
-                      />
-                    ) : null}
+                  <div key={i} style={{ position: "absolute", left: tap.x > 1 ? tap.x : tap.x * innerW, top: tap.y > 1 ? tap.y : tap.y * viewportH, zIndex: 40, pointerEvents: "none" }}>
+                    <div style={{ position: "absolute", left: -44, top: -44, width: 88, height: 88, borderRadius: 99, boxShadow: `inset 0 0 0 4px ${TONE.lime.line}`, transform: `scale(${0.35 + ring * 0.75})`, opacity: ring > 0 ? 1 - ring : 0 }} />
+                    <div style={{ position: "absolute", left: -19, top: -19, width: 38, height: 38, borderRadius: 99, background: rgba(colors.ink, 0.28), boxShadow: `inset 0 0 0 2.5px rgba(255,255,255,0.9), 0 4px 10px rgba(11,21,18,0.3)`, transform: `scale(${1.15 - 0.25 * down})`, opacity: clamp01(k * 6) * clamp01((1 - k) * 3) }} />
                   </div>
                 );
               })}
             </div>
           </div>
-
-          {/* Bottom home bar */}
-          <div
-            style={{
-              height: homeH,
-              background: colors.paper,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-              zIndex: 20,
-            }}
-          >
-            <div style={{ width: Math.round(width * 0.25), height: 5, borderRadius: 99, background: "rgba(23,33,28,0.22)" }} />
+          <div style={{ ...row, height: homeH, justifyContent: "center", background: colors.paper, flexShrink: 0, zIndex: 20 }}>
+            <div style={{ width: 118, height: 5, borderRadius: 99, background: rgba(colors.ink, 0.3) }} />
           </div>
         </div>
-      </div>
+      </DeviceFrame>
     </div>
   );
 };
 
-// ---------------------------------------------------------------------------
-// 3. BrowserResultCheck
-// ---------------------------------------------------------------------------
+// ------------------------------------------------------------------ 2. BrowserResultCheck
 
 export interface BrowserResultCheckProps {
   t?: number;
@@ -1691,339 +726,86 @@ export interface BrowserResultCheckProps {
   style?: React.CSSProperties;
 }
 
-/** Generic paper-styled browser flow: address bar prop -> company dropdown -> 16-digit field typing -> result banner. */
-export const BrowserResultCheck: React.FC<BrowserResultCheckProps> = ({
-  t,
-  at = -1,
-  url = "results.example.portal/ipo",
-  simplifiedLabel = "Simplified",
-  title = "Check Share Allotment",
-  company = "Sample Hydro Co. Ltd.",
-  companyOptions = ["Sample Hydro Co. Ltd.", "Model Energy Ltd.", "Alpine Cement Ltd."],
-  selectAt = 0.2,
-  accountNumber = "1301040000123456",
-  typeAt = 0.45,
-  typeDur = 0.65,
-  resultText = "Allotted",
-  resultSub,
-  resultBadge,
-  resultTone,
-  resultAt = 1.15,
-  width = 860,
-  x,
-  y,
-  style,
-}) => {
+/** Result website: pick the company → type the 16-digit ID → the result banner lands. */
+export const BrowserResultCheck: React.FC<BrowserResultCheckProps> = ({ t, at = -1, url = "results.example.portal/ipo", simplifiedLabel = "Simplified", title = "Check share allotment", company = "Sample Hydro Co. Ltd.", companyOptions = ["Sample Hydro Co. Ltd.", "Model Energy Ltd.", "Alpine Cement Ltd."], selectAt = 0.2, accountNumber = "1301040000123456", typeAt = 0.45, typeDur = 0.65, resultText = "Allotted", resultSub, resultBadge, resultTone, resultAt = 1.15, width = 900, x, y, style }) => {
   const now = useFlowTime(t);
-  const enterP = at < 0 ? 1 : springIn(now, at, 175, 16);
-  if (enterP <= 0) return null;
-
-  const selectedP = ramp(now, selectAt, 0.28);
-  const showDropdownMenu = now >= selectAt - 0.15 && now < selectAt + 0.22;
-
+  if (at >= 0 && now < at) return null;
+  const picked = now >= selectAt;
+  const menu = Math.min(ramp(now, selectAt - 0.3, 0.18), 1 - ramp(now, selectAt + 0.12, 0.18));
   const typeP = clamp01((now - typeAt) / Math.max(0.1, typeDur));
-  const typedCount = now < typeAt ? 0 : Math.max(1, Math.round(typeP * accountNumber.length));
-  const typedDigits = accountNumber.slice(0, typedCount);
-  const typingActive = now >= typeAt && now < resultAt;
-  const caretOpacity = typingActive ? (typeP < 1 ? 1 : Math.sin((now - typeAt) * 10) > -0.25 ? 1 : 0.2) : 0;
-
-  const showResult = now >= resultAt;
-  const resultPop = showResult ? springIn(now, resultAt, 200, 14) : 0;
-
+  const digits = accountNumber.slice(0, now < typeAt ? 0 : Math.max(1, Math.round(typeP * accountNumber.length)));
+  const typing = now >= typeAt && now < resultAt;
+  const caret = typing ? (typeP < 1 || Math.sin((now - typeAt) * 10) > -0.25 ? 1 : 0.2) : 0;
   const lower = resultText.toLowerCase();
-  const inferredTone: "positive" | "negative" | "neutral" =
-    resultTone ?? (lower.indexOf("not") !== -1 ? "neutral" : lower.indexOf("reject") !== -1 ? "negative" : "positive");
-
-  const bannerTheme =
-    inferredTone === "positive"
-      ? { bg: colors.positive, border: colors.ink, text: colors.ink, sub: colors.greenDeep, iconBg: colors.ink, iconCol: colors.positive }
-      : inferredTone === "negative"
-        ? { bg: colors.redTint, border: colors.negative, text: colors.redDeep, sub: colors.redDeep, iconBg: colors.negative, iconCol: "#FFFFFF" }
-        : { bg: colors.trackBg, border: "rgba(23,33,28,0.28)", text: colors.ink, sub: colors.muted, iconBg: colors.muted, iconCol: "#FFFFFF" };
-
+  const tone = resultTone ?? (lower.includes("not") ? "neutral" : lower.includes("reject") ? "negative" : "positive");
+  const T = TONE[tone === "positive" ? "lime" : tone === "negative" ? "red" : "ink"];
+  const shown = now >= resultAt;
+  const focus = ramp(now, typeAt, 0.18) * (1 - glide(now, resultAt, resultAt + 0.2));
+  const box = (on: number): React.CSSProperties => ({ ...row, height: 78, padding: "0 24px", borderRadius: 22, boxSizing: "border-box", background: mixHex(FIELD, "#FFFFFF", on), boxShadow: `inset 0 0 0 3px ${rgba(TONE.lime.line, on)}, 0 0 0 7px ${rgba(colors.positive, 0.18 * on)}, inset 0 0 0 1.5px ${HAIR}` });
+  const H = 754;
   return (
-    <div
-      style={{
-        position: x !== undefined || y !== undefined ? "absolute" : "relative",
-        left: x,
-        top: y,
-        width,
-        borderRadius: 28,
-        background: colors.ink,
-        boxShadow: colors.shadowMedium,
-        overflow: "hidden",
-        opacity: Math.min(1, enterP * 1.5),
-        transform: `translateY(${(1 - enterP) * 44}px) scale(${0.94 + 0.06 * enterP})`,
-        fontFamily: font,
-        ...style,
-      }}
-    >
-      {/* Generic browser address chrome */}
-      <div
-        style={{
-          height: 68,
-          padding: "0 22px",
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          background: colors.ink,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 9, flexShrink: 0 }}>
-          {[colors.negative, colors.gold, colors.positive].map((c) => (
-            <div key={c} style={{ width: 14, height: 14, borderRadius: 99, background: c }} />
-          ))}
-        </div>
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "9px 18px",
-            borderRadius: 999,
-            background: "rgba(255,255,255,0.12)",
-            color: colors.paper,
-            fontSize: 20,
-            fontWeight: 600,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-          }}
-        >
-          <Lock size={16} color={colors.positive} strokeWidth={2.4} />
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{url}</span>
-        </div>
-      </div>
-
-      {/* Browser page body */}
-      <div
-        style={{
-          position: "relative",
-          background: colors.paper,
-          padding: "28px 32px 32px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 20,
-        }}
-      >
-        {/* Page header + Simplified chip in corner */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <ShareAccountGlyph size={40} />
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", color: colors.goldDeep }}>
-                Public Allotment Portal
-              </div>
-              <div style={{ fontFamily: fontHeading, fontSize: 28, fontWeight: 800, letterSpacing: -0.6, color: colors.ink }}>
-                {title}
-              </div>
+    <div style={{ position: x !== undefined || y !== undefined ? "absolute" : "relative", left: x, top: y, width, height: H, ...(at >= 0 ? appear(now, at, undefined, { rise: 60 }) : null), ...style }}>
+      <BrowserFrame url={url} bar={80} lift={3} r={36} style={{ width: "100%", height: "100%" }}>
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, ${colors.paper}, ${mixHex(colors.paper, colors.deep, 0.06)})`, padding: "32px 34px", display: "flex", flexDirection: "column", gap: 22 }}>
+          <div style={{ ...row, justifyContent: "space-between", gap: 16 }}>
+            <div style={{ ...row, gap: 18 }}>
+              <ShareAccountGlyph size={62} />
+              <div style={{ ...type("title", fitSize(title, width - 380, 40)), whiteSpace: "nowrap" }}>{title}</div>
             </div>
+            {simplifiedLabel !== false ? <SimplifiedChip label={simplifiedLabel} size={28} /> : null}
           </div>
-          {simplifiedLabel !== false ? <SimplifiedChip label={simplifiedLabel} /> : null}
-        </div>
-
-        {/* Step 1 + Step 2 form card */}
-        <div
-          style={{
-            background: colors.cardBg,
-            borderRadius: 24,
-            border: `1.5px solid ${colors.hairline}`,
-            boxShadow: colors.shadowSoft,
-            padding: 24,
-            display: "flex",
-            flexDirection: "column",
-            gap: 18,
-          }}
-        >
-          {/* Company dropdown */}
-          <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase", color: colors.muted }}>
-              1 · Select Company
+          <Surface r={34} lift={1} pad="24px 26px 28px">
+            <div style={{ ...type("label", 30), marginBottom: 10 }}>1. Company</div>
+            <div style={{ position: "relative", zIndex: 5 }}>
+              <div style={{ ...box(clamp01(menu)), justifyContent: "space-between", ...type("body", 34, picked ? colors.ink : grey) }}>
+                <span>{picked ? company : "Choose a company"}</span>
+                <ChevronDown size={32} color={grey} strokeWidth={2.4} style={{ transform: `rotate(${180 * menu}deg)` }} />
+              </div>
+              {menu > 0 ? (
+                <Surface r={24} lift={3} pad={10} style={{ position: "absolute", left: 0, right: 0, top: 88, opacity: menu, transform: `translateY(${(1 - menu) * -14}px)` }}>
+                  {companyOptions.map((o) => (
+                    <div key={o} style={{ ...row, justifyContent: "space-between", padding: "14px 18px", borderRadius: 16, background: o === company ? TONE.lime.soft : "transparent", ...type("body", 32) }}>
+                      {o}
+                      {o === company ? <Check size={30} strokeWidth={3} color={TONE.lime.line} /> : null}
+                    </div>
+                  ))}
+                </Surface>
+              ) : null}
             </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                height: 60,
-                padding: "0 18px",
-                borderRadius: 16,
-                background: selectedP > 0 ? colors.paper : colors.cardBg,
-                border: selectedP > 0 && now < typeAt ? `2.5px solid ${colors.captionGreenOnPaper}` : "1.5px solid rgba(23,33,28,0.18)",
-                fontSize: 22,
-                fontWeight: 700,
-                color: colors.ink,
-              }}
-            >
-              <span>{selectedP > 0 ? company : "Choose an issue..."}</span>
-              <ChevronDown size={22} color={colors.muted} strokeWidth={2.4} />
+            <div style={{ ...row, justifyContent: "space-between", margin: "22px 0 10px" }}>
+              <span style={type("label", 30)}>2. 16-digit BOID</span>
+              <span style={type("label", 30, digits.length === accountNumber.length ? TONE.lime.line : grey)}>{digits.length} / {accountNumber.length}</span>
             </div>
-
-            {showDropdownMenu ? (
-              <div
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  top: 90,
-                  borderRadius: 16,
-                  background: colors.cardBg,
-                  border: `2px solid ${colors.ink}`,
-                  boxShadow: colors.shadowMedium,
-                  padding: 8,
-                  zIndex: 20,
-                }}
-              >
-                {companyOptions.map((opt) => (
-                  <div
-                    key={opt}
-                    style={{
-                      padding: "10px 14px",
-                      borderRadius: 10,
-                      background: opt === company ? colors.greenTint : "transparent",
-                      fontSize: 18,
-                      fontWeight: opt === company ? 800 : 600,
-                      color: colors.ink,
-                    }}
-                  >
-                    {opt}
+            <div style={{ ...box(focus), gap: 14 }}>
+              <Hash size={30} color={grey} strokeWidth={2.3} />
+              <div style={{ ...row, ...type("body", 38, digits ? colors.ink : rgba(colors.ink, 0.3)), letterSpacing: 1.5 }}>
+                {digits || "130•••••••••••••"}
+                <Caret h={42} o={caret} />
+              </div>
+            </div>
+          </Surface>
+          <div style={{ position: "relative", flex: 1 }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: rgba(colors.ink, 0.045), ...row, justifyContent: "center", ...type("label", 32), opacity: 1 - ramp(now, resultAt, 0.2) }}>Result</div>
+            {shown ? (
+              <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: T.bg, boxShadow: `${EDGE_TONE}, ${LIFT[2]}`, padding: "0 28px", ...row, justifyContent: "space-between", gap: 16, ...appear(now, resultAt, undefined, { rise: 26, from: 0.96 }) }}>
+                <div style={{ ...row, gap: 22 }}>
+                  <StatusMark kind={tone === "positive" ? "check" : tone === "negative" ? "x" : "alert"} size={72} p={settle(now, resultAt + 0.1)} />
+                  <div>
+                    <div style={{ ...type("title", 50, T.fg), whiteSpace: "nowrap" }}>{resultText}</div>
+                    {resultSub ? <div style={{ ...type("body", 30, T.fg), opacity: 0.8 }}>{resultSub}</div> : null}
                   </div>
-                ))}
+                </div>
+                {resultBadge ? <Tag size={30} lift={0}>{resultBadge}</Tag> : null}
               </div>
             ) : null}
           </div>
-
-          {/* 16-digit field typing */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase", color: colors.muted }}>
-                2 · Enter 16-Digit ID
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 700, color: colors.muted, fontVariantNumeric: "tabular-nums" }}>
-                {typedDigits.length} / {accountNumber.length}
-              </span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                height: 62,
-                padding: "0 18px",
-                borderRadius: 16,
-                background: colors.cardBg,
-                border: typingActive ? `2.5px solid ${colors.captionGreenOnPaper}` : "1.5px solid rgba(23,33,28,0.18)",
-                boxShadow: typingActive ? `0 0 0 4px ${colors.greenTint}` : "none",
-              }}
-            >
-              <Hash size={20} color={colors.muted} strokeWidth={2.3} />
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  fontFamily: fontHeading,
-                  fontSize: 25,
-                  fontWeight: 800,
-                  letterSpacing: 1.4,
-                  fontVariantNumeric: "tabular-nums",
-                  color: colors.ink,
-                }}
-              >
-                <span>{typedDigits || "130 ••••• ••••••••"}</span>
-                {typingActive && caretOpacity > 0.05 ? (
-                  <span
-                    style={{
-                      display: "inline-block",
-                      width: 3,
-                      height: 28,
-                      marginLeft: 3,
-                      borderRadius: 2,
-                      background: colors.captionGreenOnPaper,
-                      opacity: caretOpacity,
-                    }}
-                  />
-                ) : null}
-              </div>
-            </div>
-          </div>
         </div>
-
-        {/* Step 3: Result banner */}
-        <div
-          style={{
-            minHeight: 96,
-            borderRadius: 22,
-            background: showResult ? bannerTheme.bg : "rgba(23,33,28,0.04)",
-            border: showResult ? `2.5px solid ${bannerTheme.border}` : `1.5px dashed ${colors.hairline}`,
-            padding: "18px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 16,
-            transform: showResult ? `scale(${0.92 + 0.08 * resultPop})` : "none",
-            opacity: showResult ? Math.min(1, resultPop * 1.6) : 0.7,
-            boxShadow: showResult && inferredTone === "positive" ? colors.shadowGreen : "none",
-          }}
-        >
-          {showResult ? (
-            <>
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <div
-                  style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: 16,
-                    background: bannerTheme.iconBg,
-                    color: bannerTheme.iconCol,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  {inferredTone === "positive" ? (
-                    <Check size={28} strokeWidth={3} />
-                  ) : (
-                    <AlertCircle size={26} strokeWidth={2.5} />
-                  )}
-                </div>
-                <div>
-                  <div style={{ fontFamily: fontHeading, fontSize: 32, fontWeight: 900, letterSpacing: -0.7, color: bannerTheme.text }}>
-                    {resultText}
-                  </div>
-                  {resultSub ? (
-                    <div style={{ fontSize: 16, fontWeight: 700, color: bannerTheme.sub, marginTop: 2 }}>{resultSub}</div>
-                  ) : null}
-                </div>
-              </div>
-              {resultBadge ? (
-                <div
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: 999,
-                    background: "rgba(255,255,255,0.72)",
-                    fontSize: 13,
-                    fontWeight: 800,
-                    color: colors.ink,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {resultBadge}
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div style={{ fontSize: 18, fontWeight: 700, color: colors.muted }}>Result banner appears here</div>
-          )}
-        </div>
-      </div>
+      </BrowserFrame>
     </div>
   );
 };
 
-// ---------------------------------------------------------------------------
-// 4. WalletTxnCard
-// ---------------------------------------------------------------------------
+// ------------------------------------------------------------------ 3. WalletTxnCard
 
 export interface WalletFieldCue {
   txnId?: number;
@@ -2052,256 +834,60 @@ export interface WalletTxnCardProps {
   style?: React.CSSProperties;
 }
 
-const MarkerSpan: React.FC<{
-  t: number;
-  cueAt?: number;
-  color: string;
-  flush?: boolean;
-  children: React.ReactNode;
-}> = ({ t, cueAt, color, flush = false, children }) => {
-  const active = cueAt !== undefined && t >= cueAt;
-  const p = active ? ramp(t, cueAt, 0.34) : 0;
-  const pop = active ? springIn(t, cueAt, 230, 15) : 0;
+/** Marker swipe behind a value, on cue. */
+const Marked: React.FC<{ t: number; cue?: number; color: string; pad?: number; children: React.ReactNode }> = ({ t, cue, color, pad = 12, children }) => {
+  const p = cue === undefined ? 0 : glide(t, cue, cue + 0.36);
   return (
-    <span
-      style={{
-        position: "relative",
-        display: "inline-flex",
-        alignItems: "center",
-        padding: flush ? "4px 12px" : "3px 10px",
-        margin: flush ? "0" : "-3px -10px",
-        borderRadius: 10,
-        transform: `scale(${1 + 0.03 * pop})`,
-      }}
-    >
-      {p > 0 ? (
-        <span
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: `${p * 100}%`,
-            borderRadius: 10,
-            background: color,
-            boxShadow: `inset 0 -3px 0 ${colors.captionGreenOnPaper}`,
-          }}
-        />
-      ) : null}
-      <span style={{ position: "relative", zIndex: 1 }}>{children}</span>
+    <span style={{ position: "relative", display: "inline-block", margin: `0 ${-pad}px`, padding: `2px ${pad}px` }}>
+      {p > 0 ? <span style={{ position: "absolute", left: 0, top: "4%", bottom: "2%", width: `${p * 100}%`, borderRadius: pad, background: color }} /> : null}
+      <span style={{ position: "relative" }}>{children}</span>
     </span>
   );
 };
 
-/** Generic paper-styled payment receipt card with transaction ID, time and amount, each supporting a cue-timed marker highlight. */
-export const WalletTxnCard: React.FC<WalletTxnCardProps> = ({
-  t,
-  at = -1,
-  title = "Payment Receipt",
-  statusLabel = "Completed",
-  simplifiedLabel = "Simplified",
-  txnId = "TXN-84920174",
-  time = "10:42 AM · 17 Dec",
-  amount = "Rs 1,000.00",
-  reference = "Share Issue Payment",
-  txnIdAt,
-  timeAt,
-  amountAt,
-  highlights,
-  highlightColor = "rgba(125,245,39,0.42)",
-  width = 780,
-  x,
-  y,
-  style,
-}) => {
+/** Payment receipt: transaction ID, time and amount, each with a marker highlight on its own cue; torn at the bottom edge. */
+export const WalletTxnCard: React.FC<WalletTxnCardProps> = ({ t, at = -1, title = "Payment receipt", statusLabel = "Completed", simplifiedLabel = "Simplified", txnId = "TXN-84920174", time = "10:42 AM · 17 Dec", amount = "Rs 1,000.00", reference = "Share issue payment", txnIdAt, timeAt, amountAt, highlights, highlightColor = rgba(colors.positive, 0.5), width = 780, x, y, style }) => {
   const now = useFlowTime(t);
-  const enterP = at < 0 ? 1 : springIn(now, at, 175, 16);
-  if (enterP <= 0) return null;
-
-  const amtCue = amountAt ?? highlights?.amount;
-  const idCue = txnIdAt ?? highlights?.txnId;
-  const timeCue = timeAt ?? highlights?.time;
-
-  const rows: { key: string; label: string; value: string; icon: React.ReactNode; cue?: number }[] = [
-    {
-      key: "txnId",
-      label: "Transaction ID",
-      value: txnId,
-      icon: <Hash size={20} color={colors.muted} strokeWidth={2.3} />,
-      cue: idCue,
-    },
-    {
-      key: "time",
-      label: "Time",
-      value: time,
-      icon: <Clock size={20} color={colors.muted} strokeWidth={2.3} />,
-      cue: timeCue,
-    },
+  if (at >= 0 && now < at) return null;
+  const rows: { label: string; value: string; Icon: IconType; cue?: number }[] = [
+    { label: "Transaction ID", value: txnId, Icon: Hash, cue: txnIdAt ?? highlights?.txnId },
+    { label: "Time", value: time, Icon: Clock, cue: timeAt ?? highlights?.time },
   ];
-
+  const teeth = Math.round(width / 30);
+  const tooth = width / teeth;
   return (
-    <div
-      style={{
-        position: x !== undefined || y !== undefined ? "absolute" : "relative",
-        left: x,
-        top: y,
-        width,
-        borderRadius: 32,
-        background: colors.cardBg,
-        border: `2.5px solid ${colors.ink}`,
-        boxShadow: colors.shadowMedium,
-        overflow: "hidden",
-        opacity: Math.min(1, enterP * 1.5),
-        transform: `translateY(${(1 - enterP) * 44}px) scale(${0.94 + 0.06 * enterP})`,
-        fontFamily: font,
-        color: colors.ink,
-        ...style,
-      }}
-    >
-      {/* Top header strip */}
-      <div
-        style={{
-          padding: "24px 30px",
-          background: colors.paper,
-          borderBottom: `1.5px solid ${colors.hairline}`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 14,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 16,
-              background: colors.ink,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Receipt size={26} color={colors.positive} strokeWidth={2.3} />
-          </div>
-          <div>
-            <div style={{ fontFamily: fontHeading, fontSize: 26, fontWeight: 800, letterSpacing: -0.5, color: colors.ink }}>
-              {title}
-            </div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: colors.muted }}>{reference}</div>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 14px",
-              borderRadius: 999,
-              background: colors.greenTint,
-              border: `1.5px solid ${colors.captionGreenOnPaper}`,
-              color: colors.greenDeep,
-              fontSize: 14,
-              fontWeight: 800,
-            }}
-          >
-            <Check size={15} strokeWidth={3} />
-            {statusLabel}
-          </div>
-          {simplifiedLabel !== false ? <SimplifiedChip label={simplifiedLabel} /> : null}
-        </div>
-      </div>
-
-      {/* Hero amount */}
-      <div style={{ padding: "30px 30px 26px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-        <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", color: colors.goldDeep }}>
-          Amount Paid
-        </div>
-        <div
-          style={{
-            fontFamily: fontHeading,
-            fontSize: 64,
-            fontWeight: 900,
-            lineHeight: 1.05,
-            letterSpacing: -2,
-            fontVariantNumeric: "tabular-nums",
-            color: colors.ink,
-          }}
-        >
-          <MarkerSpan t={now} cueAt={amtCue} color={highlightColor} flush>
-            {amount}
-          </MarkerSpan>
-        </div>
-      </div>
-
-      {/* Perforated receipt tear divider */}
-      <div style={{ position: "relative", height: 24, display: "flex", alignItems: "center" }}>
-        <div
-          style={{
-            position: "absolute",
-            left: -14,
-            width: 28,
-            height: 28,
-            borderRadius: 99,
-            background: colors.paper,
-            border: `2.5px solid ${colors.ink}`,
-            boxSizing: "border-box",
-          }}
-        />
-        <div style={{ flex: 1, margin: "0 26px", borderTop: `2.5px dashed ${colors.hairline}` }} />
-        <div
-          style={{
-            position: "absolute",
-            right: -14,
-            width: 28,
-            height: 28,
-            borderRadius: 99,
-            background: colors.paper,
-            border: `2.5px solid ${colors.ink}`,
-            boxSizing: "border-box",
-          }}
-        />
-      </div>
-
-      {/* Transaction ID & Time metadata */}
-      <div style={{ padding: "18px 30px 32px", display: "flex", flexDirection: "column", gap: 18 }}>
-        {rows.map((r) => (
-          <div
-            key={r.key}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              padding: "14px 18px",
-              borderRadius: 18,
-              background: colors.paper,
-              border: `1.5px solid ${colors.hairline}`,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              {r.icon}
-              <span style={{ fontSize: 17, fontWeight: 700, color: colors.muted }}>{r.label}</span>
-            </div>
-            <div
-              style={{
-                fontFamily: fontHeading,
-                fontSize: 23,
-                fontWeight: 800,
-                letterSpacing: -0.2,
-                fontVariantNumeric: "tabular-nums",
-                color: colors.ink,
-              }}
-            >
-              <MarkerSpan t={now} cueAt={r.cue} color={highlightColor}>
-                {r.value}
-              </MarkerSpan>
+    <div style={{ position: x !== undefined || y !== undefined ? "absolute" : "relative", left: x, top: y, width, filter: "drop-shadow(0 3px 5px rgba(11,21,18,0.08)) drop-shadow(0 22px 30px rgba(11,21,18,0.16))", ...(at >= 0 ? appear(now, at, undefined, { rise: 60 }) : null), ...style }}>
+      <div style={{ borderRadius: "38px 38px 0 0", background: "#FFFFFF", overflow: "hidden", fontFamily: font }}>
+        <div style={{ ...row, justifyContent: "space-between", gap: 14, padding: "26px 34px", background: TONE.deep.bg }}>
+          <div style={{ ...row, gap: 18, minWidth: 0 }}>
+            <IconTile Icon={ReceiptText} size={66} tone="lime" lift={0} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ ...type("title", 36, "#FFFFFF"), whiteSpace: "nowrap" }}>{title}</div>
+              <div style={{ ...type("label", 28, "rgba(255,255,255,0.72)"), whiteSpace: "nowrap" }}>{reference}</div>
             </div>
           </div>
-        ))}
+          <Tag size={30} Icon={Check} lift={0} style={{ background: "#FFFFFF", padding: "10px 20px" }}>{statusLabel}</Tag>
+        </div>
+        <div style={{ padding: "28px 34px 8px" }}>
+          <div style={{ ...row, justifyContent: "space-between" }}>
+            <span style={type("label", 30)}>Amount paid</span>
+            {simplifiedLabel !== false ? <SimplifiedChip label={simplifiedLabel} size={24} /> : null}
+          </div>
+          <div style={{ ...type("number", 82), marginTop: 6, whiteSpace: "nowrap" }}><Marked t={now} cue={amountAt ?? highlights?.amount} color={highlightColor} pad={16}>{amount}</Marked></div>
+        </div>
+        <div style={{ margin: "18px 34px 6px", borderTop: `3px dashed ${rgba(colors.ink, 0.16)}` }} />
+        <div style={{ padding: "0 34px 10px" }}>
+          {rows.map((r, i) => (
+            <div key={r.label} style={{ ...row, justifyContent: "space-between", gap: 16, height: 74, borderTop: i ? `1.5px solid ${HAIR}` : undefined }}>
+              <span style={{ ...row, gap: 12, ...type("label", 30) }}><r.Icon size={28} color={grey} strokeWidth={2.3} />{r.label}</span>
+              <span style={{ ...type("body", 32), whiteSpace: "nowrap" }}><Marked t={now} cue={r.cue} color={highlightColor}>{r.value}</Marked></span>
+            </div>
+          ))}
+        </div>
       </div>
+      <svg width={width} height={18} viewBox={`0 0 ${width} 18`} style={{ display: "block", marginTop: -1 }}>
+        <path d={`M0 0H${width}${Array.from({ length: teeth }, (_, i) => `L${width - (i + 0.5) * tooth} 17L${width - (i + 1) * tooth} 2`).join("")}Z`} fill="#FFFFFF" />
+      </svg>
     </div>
   );
 };

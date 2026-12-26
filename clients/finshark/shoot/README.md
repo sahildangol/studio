@@ -11,3 +11,5 @@ folder (a link), so the script, the brief and the saved proof are already inside
 Two videos a week: Tuesday and Friday. 005 (gold scoreboard) is on hold, so it has no folder yet.
 
 **Evergreen folders** (`Evergreen - <topic>`): six reels with no date yet (014–019). Shoot them on any free day; they fill Tuesday slots after 22 Jan or swap in when a dated reel loses its trigger. Each script's "Before you shoot" lists the official proof already saved.
+
+**Spare folders** (`Spare - <topic>`): the script is ready but has no date. Its figures must be refreshed before recording.

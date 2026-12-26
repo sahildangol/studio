@@ -1,16 +1,16 @@
 {
   "id": "2026-12-009",
   "clientId": "finshark",
-  "title": "Utai dirham, rate le Rs 4,040 farak (Price day)",
+  "title": "Utai dirham, rate le Rs 3,300 farak (Price day)",
   "createdAt": "2026-12-17T13:59:14.343Z",
-  "updatedAt": "2026-12-19T15:06:22.169Z",
+  "updatedAt": "2026-12-26T12:48:45.528Z",
   "status": "client-approval",
   "revisions": 0,
   "minutes": 6,
   "priority": false,
-  "due": "2027-01-11",
-  "publish": "2027-01-12",
+  "due": null,
+  "publish": null,
   "deliveredAt": null,
   "output": null,
-  "notes": ""
+  "notes": "Spare from 26 Dec: script ready, no date. Refresh the NRB rate before recording."
 }

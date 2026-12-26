@@ -69,6 +69,9 @@ Opus only for important planning: `plan-month` runs on Opus. Other big calls wit
 a custom proposal, a rework after a rejected cut): if the session isn't on Opus, say once that `/model opus` would
 help, then go on. Every other skill (script, edit, post, analytics, onboard) runs on Sonnet. Doc sweeps across several
 files go to the `docs` agent (Haiku) with the exact change; one-line fixes you make yourself.
+**Claude does the editing itself (Sahil, 24 Dec 2026).** Sonnet 5.6 or Opus writes every scene, component, graphic, animation,
+script and asset. Never hand studio work to `agy` (Antigravity/Gemini), `oc` (OpenCode/DeepSeek) or any other non-Claude
+model, even for bulk work or in parallel. In this repo this overrides the global Baton delegation rule.
 
 ## Reuse: look up, never browse
 Grep the index, open only the match: components `engine/src/reusable/registry.json` + `clients/<id>/series/registry.json`;

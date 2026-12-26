@@ -51,5 +51,22 @@ Every cue needs a visible cause on that frame. All files are levelled to a −3.
 | nope | `nope.wav` | red ✕ strikes something (two-note "nope") |
 | swish | `swish.wav` | quick light movement (icon flies, camera glide) |
 
-Licence: all in-house (`whoosh`…`riser` project-supplied, the rest synthesised). Rules: no cue
+**Soft pack (Dec 2026)**: for the soft-depth look; pick these first, the older ones above when a beat needs to be louder.
+
+| type | File | Cause | Length |
+|---|---|---|---:|
+| card_slide | `card_slide.wav` | a card, tile or list row slides in (NumberedSteps, OptionCards, WalletPack) | 0.4 s |
+| paper_slide | `paper_slide.wav` | paper, notice, receipt or certificate slides in | 0.5 s |
+| page_wipe | `page_wipe.wav` | PageWipe, PaperRise, PushScene: the page takes over from the face | 0.7 s |
+| marker_swipe | `marker_swipe.wav` | a marker highlight or key-word swipe draws | 0.4 s |
+| number_roll | `number_roll.wav` | a figure counts up and lands (StatTile, RollingNumber); lands at 1.05 s | 1.35 s |
+| soft_tap | `soft_tap.wav` | finger tap on a phone screen | 0.15 s |
+| typing | `typing.wav` | text typed into a field (8 keys) | 1 s |
+| soft_success | `soft_success.wav` | tick lands, form saved, allotted | 0.85 s |
+| soft_error | `soft_error.wav` | cross lands, rejected, wrong belief | 0.55 s |
+| lock_close | `lock_close.wav` | padlock or wallet shuts (closes at 0.12 s) | 0.5 s |
+| hop | `hop.wav` | one hop of a coin or block (HopTrail): one cue per hop | 0.2 s |
+| line_draw | `line_draw.wav` | a chart line draws upwards (GrowLine) | 1.5 s |
+
+Licence: all in-house (`whoosh`…`riser` project-supplied, the rest synthesised by `scripts/generators/make_sfx_pack.py`). Rules: no cue
 under plain talking-head speech, no loud hit over a key word, no shower in the last 20 s.

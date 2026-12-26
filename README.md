@@ -31,6 +31,6 @@ here once and accept the trust prompt; until then it ignores the studio's permis
 | `engine/` | the reel editor (`engine/ENGINE.md`) |
 | `studio` | agent tool: jobs, feedback, plans, payments, quotes, intake, context, sync, dashboard (`./studio help`) |
 | `pricing.json` | plans and rates, the same as the pitch PDF in `pitch/` (the source of truth); prices include TDS |
-| `pitch/` | the current pitch PDFs, one each for finance, study abroad consultancies, and law and tax firms (same prices), built by `clients/finshark/jobs/2026-12-020/deck/build_deck_v16.py`; words per version in `kinds.py` beside it |
+| `pitch/` | the current pitch PDFs, one each for finance, study abroad consultancies, and law and tax firms (same prices), built by `clients/finshark/jobs/2026-12-020/deck/build_deck_v16.py`; words per version in `kinds.py` beside it. Outreach: `duet-outreach.md` is the prompt for Claude Duet, `contacted.md` is who not to email again |
 | `app/pitch/` | the pitch PDFs shown on the dashboard: `local.pdf` (NPR) is the finance pitch in `pitch/`, copied here by its build script; `international.pdf` (USD) is copied from `~/business/pitch/`. When a price changes, update `pricing.json` too |
 | `app/` | dashboard page + data layer (`app/server/lib/store.js`, `pricing.js`; check: `node app/server/test.mjs`) |

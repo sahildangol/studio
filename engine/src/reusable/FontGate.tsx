@@ -11,6 +11,28 @@ const POPPINS_WEIGHTS: [string, number][] = [
   ["Poppins-Black.ttf", 900],
 ];
 
+/** Poppins italics (real ones: without them the browser slants the upright letters). */
+const POPPINS_ITALICS: [string, number][] = [
+  ["Poppins-MediumItalic.ttf", 500],
+  ["Poppins-SemiBoldItalic.ttf", 600],
+  ["Poppins-BoldItalic.ttf", 700],
+  ["Poppins-ExtraBoldItalic.ttf", 800],
+  ["Poppins-BlackItalic.ttf", 900],
+];
+
+/** Extra families every reel can use through `type()` in look.ts: Devanagari text, official notices, numbers, quotes. */
+const EXTRA_FACES: [string, string, number, "normal" | "italic"][] = [
+  ["Mukta", "Mukta-Medium.ttf", 500, "normal"],
+  ["Mukta", "Mukta-SemiBold.ttf", 600, "normal"],
+  ["Mukta", "Mukta-Bold.ttf", 700, "normal"],
+  ["Mukta", "Mukta-ExtraBold.ttf", 800, "normal"],
+  ["Tiro Devanagari Hindi", "TiroDevanagariHindi-Regular.ttf", 400, "normal"],
+  ["IBM Plex Mono", "IBMPlexMono-Medium.ttf", 500, "normal"],
+  ["IBM Plex Mono", "IBMPlexMono-SemiBold.ttf", 600, "normal"],
+  ["Instrument Serif", "InstrumentSerif-Regular.ttf", 400, "normal"],
+  ["Instrument Serif", "InstrumentSerif-Italic.ttf", 400, "italic"],
+];
+
 const buildFontCss = (): { css: string; loads: Promise<FontFace[]>[] } => {
   const rules: string[] = [];
   const loadSpecs: string[] = [];
@@ -49,6 +71,21 @@ const buildFontCss = (): { css: string; loads: Promise<FontFace[]>[] } => {
     }
   }
 
+  if (brand.fonts.hasDefaultPoppins) {
+    const extra: [string, string, number, "normal" | "italic"][] = [...(needsPoppins ? POPPINS_ITALICS.map(([file, w]): [string, string, number, "italic"] => ["Poppins", file, w, "italic"]) : []), ...EXTRA_FACES];
+    for (const [family, file, weight, style] of extra) {
+      if (family !== "Poppins" && familiesLoaded.has(family)) continue; // the client brings its own files for this family
+      rules.push(`@font-face {
+  font-family: '${family}';
+  src: url('${staticFile(`fonts/${file}`)}') format('truetype');
+  font-weight: ${weight};
+  font-style: ${style};
+  font-display: block;
+}`);
+      loadSpecs.push(`${style} ${weight} 40px "${family}"`);
+    }
+  }
+
   // Ensure any named font (e.g. system/web fonts without explicit files) is checked safely.
   if (!familiesLoaded.has(brand.fonts.heading) && brand.fonts.heading !== "Poppins") {
     loadSpecs.push(`700 40px "${brand.fonts.heading}"`);
@@ -63,7 +100,7 @@ const buildFontCss = (): { css: string; loads: Promise<FontFace[]>[] } => {
 };
 
 /**
- * Blocks rendering until default Poppins and any configured client fonts are loaded.
+ * Blocks rendering until Poppins, the extra families and any configured client fonts are loaded.
  */
 export const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ready, setReady] = useState(false);

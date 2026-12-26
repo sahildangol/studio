@@ -1,5 +1,9 @@
+// ticker-table — rows of figures that slide in one by one from the bottom of a fixed window (prices per day, forecasts vs
+// actuals). Status pill per row; one row can be lit and pulsed.
 import React from "react";
-import { colors, font } from "../theme";
+import { colors, rgba } from "../theme";
+import { type } from "./look";
+import { glide } from "./motion";
 
 export interface TickerColumn {
   key: string;
@@ -34,220 +38,50 @@ export interface TickerTableProps {
   style?: React.CSSProperties;
 }
 
-const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
-const smoothstep = (v: number): number => {
-  const p = clamp01(v);
-  return p * p * (3 - 2 * p);
-};
+const HAIR = `1.5px solid ${rgba(colors.ink, 0.09)}`;
+const cell = (c: TickerColumn): React.CSSProperties => ({
+  width: c.width ?? "auto",
+  flex: c.width ? undefined : 1,
+  minWidth: 0,
+  display: "flex",
+  justifyContent: c.align === "right" ? "flex-end" : c.align === "center" ? "center" : "flex-start",
+  whiteSpace: "nowrap",
+});
 
-/**
- * Universal animated data ticker table.
- * Supports sliding viewport window, tabular numbers, status pills,
- * and active/outlier row pulse animations on clean paper cards.
- */
-export const TickerTable: React.FC<TickerTableProps> = ({
-  columns,
-  rows,
-  currentTime,
-  startTime,
-  rowStep = 0.28,
-  rowHeight = 56,
-  visibleCount = 6,
-  pulseProgress = 0,
-  highlightRowId,
-  style,
-}) => {
-  const count = Math.max(
-    0,
-    Math.min(rows.length, Math.floor((currentTime - startTime) / rowStep) + 1)
-  );
-
+export const TickerTable: React.FC<TickerTableProps> = ({ columns, rows, currentTime, startTime, rowStep = 0.28, rowHeight = 96, visibleCount = 6, pulseProgress = 0, highlightRowId, style }) => {
+  const count = Math.max(0, Math.min(rows.length, Math.floor((currentTime - startTime) / rowStep) + 1));
+  const size = Math.max(24, Math.min(42, rowHeight * 0.42));
+  // the window scrolls smoothly as each row lands (older rows glide up, never jump)
+  const landed = rows.reduce((s, _, i) => s + glide(currentTime, startTime + i * rowStep, startTime + i * rowStep + 0.3), 0);
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        fontFamily: font,
-        ...style,
-      }}
-    >
-      {/* Fixed Table Header */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          height: 44,
-          padding: "0 18px",
-          borderBottom: `1.5px solid ${colors.hairline}`,
-        }}
-      >
-        {columns.map((col) => (
-          <div
-            key={col.key}
-            style={{
-              width: col.width ?? "auto",
-              flex: col.width ? undefined : 1,
-              textAlign: col.align ?? "left",
-              fontFamily: font,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 1.6,
-              color: colors.muted,
-              textTransform: "uppercase",
-            }}
-          >
-            {col.label}
-          </div>
-        ))}
+    <div style={{ position: "relative", width: "100%", ...style }}>
+      <div style={{ display: "flex", alignItems: "center", height: 66, padding: "0 24px", borderBottom: HAIR }}>
+        {columns.map((c) => <div key={c.key} style={{ ...cell(c), ...type("label", Math.max(24, Math.min(30, size))) }}>{c.label}</div>)}
       </div>
-
-      {/* Sliding Ticker Viewport */}
-      <div
-        style={{
-          position: "relative",
-          height: visibleCount * rowHeight,
-          overflow: "hidden",
-        }}
-      >
-        {/* Placeholder dashed slots for initial state */}
-        {Array.from({ length: Math.max(0, visibleCount - count) }).map((_, k) => (
-          <div
-            key={`ghost-${k}`}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: k * rowHeight,
-              height: rowHeight,
-              display: "flex",
-              alignItems: "center",
-              padding: "0 18px",
-              borderBottom: `1px dashed ${colors.hairline}`,
-              opacity: 0.5,
-            }}
-          >
-            {columns.map((col, cIdx) => (
-              <div
-                key={col.key}
-                style={{
-                  width: col.width ?? "auto",
-                  flex: col.width ? undefined : 1,
-                  display: "flex",
-                  justifyContent:
-                    col.align === "right"
-                      ? "flex-end"
-                      : col.align === "center"
-                        ? "center"
-                        : "flex-start",
-                }}
-              >
-                <div
-                  style={{
-                    width: cIdx === 0 ? 80 : 96,
-                    height: 12,
-                    borderRadius: 99,
-                    background: colors.trackBg,
-                  }}
-                />
-              </div>
-            ))}
+      <div style={{ position: "relative", height: visibleCount * rowHeight, overflow: "hidden" }}>
+        {Array.from({ length: Math.max(0, visibleCount - count) }, (_, k) => (
+          <div key={`ghost-${k}`} style={{ position: "absolute", left: 0, right: 0, top: k * rowHeight, height: rowHeight, display: "flex", alignItems: "center", padding: "0 24px", boxSizing: "border-box", borderBottom: HAIR }}>
+            {columns.map((c, i) => <div key={c.key} style={cell(c)}><div style={{ width: i === 0 ? 90 : 120, maxWidth: "70%", height: size * 0.42, borderRadius: 99, background: rgba(colors.ink, 0.06) }} /></div>)}
           </div>
         ))}
-
-        {/* Live Active Sliding Rows */}
         {rows.map((r, i) => {
-          const ti = startTime + i * rowStep;
-          const p = smoothstep((currentTime - ti) / 0.32);
-          if (p <= 0.001) return null;
-
-          const y = (visibleCount - count + i) * rowHeight + (1 - p) * 34;
-          const isHighlight = r.id === highlightRowId || r.status?.isHighlight;
-          const chipScale = isHighlight ? 1 + pulseProgress * 0.16 : 1;
-
+          const at = startTime + i * rowStep;
+          const p = glide(currentTime, at, at + 0.3);
+          if (p <= 0) return null;
+          const hot = r.id === highlightRowId || r.status?.isHighlight;
+          const pulse = hot ? pulseProgress : 0;
           return (
-            <div
-              key={r.id}
-              style={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                top: y,
-                height: rowHeight,
-                display: "flex",
-                alignItems: "center",
-                padding: "0 18px",
-                opacity: p,
-                background: "transparent",
-                borderBottom: `1px solid ${colors.hairline}`,
-                boxShadow:
-                  isHighlight && pulseProgress > 0.1
-                    ? `inset 4px 0 0 ${r.status?.color ?? colors.negative}`
-                    : "none",
-              }}
-            >
-              {columns.map((col) => {
-                const isStatusCol = col.key === "status" || col.key === "error";
-                const val = r.values[col.key];
-
-                if (isStatusCol && r.status) {
-                  return (
-                    <div
-                      key={col.key}
-                      style={{
-                        width: col.width ?? "auto",
-                        flex: col.width ? undefined : 1,
-                        display: "flex",
-                        justifyContent:
-                          col.align === "right"
-                            ? "flex-end"
-                            : col.align === "center"
-                              ? "center"
-                              : "flex-start",
-                      }}
-                    >
-                      <div
-                        style={{
-                          padding: "5px 10px",
-                          borderRadius: 9,
-                          background: r.status.tint,
-                          color: r.status.color,
-                          fontFamily: font,
-                          fontSize: 20,
-                          fontWeight: 700,
-                          fontVariantNumeric: "tabular-nums",
-                          letterSpacing: -0.4,
-                          transform: `scale(${chipScale})`,
-                          boxShadow:
-                            isHighlight && pulseProgress > 0.1
-                              ? `0 0 ${12 + pulseProgress * 20}px ${r.status.color}55`
-                              : "none",
-                        }}
-                      >
-                        {r.status.label}
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={col.key}
-                    style={{
-                      width: col.width ?? "auto",
-                      flex: col.width ? undefined : 1,
-                      textAlign: col.align ?? "left",
-                      fontFamily: font,
-                      fontSize: col.align === "right" ? 24 : 25,
-                      fontWeight: col.align === "right" ? 500 : 700,
-                      color: colors.ink,
-                      fontVariantNumeric: "tabular-nums",
-                      letterSpacing: -0.4,
-                    }}
-                  >
-                    {val}
+            <div key={r.id} style={{ position: "absolute", left: 0, right: 0, top: (visibleCount - landed + i) * rowHeight, height: rowHeight, display: "flex", alignItems: "center", padding: "0 24px", boxSizing: "border-box", opacity: p, borderBottom: HAIR }}>
+              {pulse > 0 ? <div style={{ position: "absolute", inset: "6px 0", borderRadius: 20, background: r.status?.tint ?? rgba(colors.negative, 0.12), opacity: Math.min(1, pulse * 1.4) }} /> : null}
+              {columns.map((c) =>
+                (c.key === "status" || c.key === "error") && r.status ? (
+                  <div key={c.key} style={{ ...cell(c), position: "relative" }}>
+                    <span style={{ padding: `${size * 0.2}px ${size * 0.52}px`, borderRadius: 999, background: r.status.tint, ...type("body", size * 0.86, r.status.color), fontWeight: 700, lineHeight: 1.2, transform: `scale(${1 + pulse * 0.07})` }}>{r.status.label}</span>
                   </div>
-                );
-              })}
+                ) : (
+                  <div key={c.key} style={{ ...cell(c), position: "relative", ...type("body", size), fontWeight: c.align === "right" ? 600 : 700 }}>{r.values[c.key]}</div>
+                ),
+              )}
             </div>
           );
         })}

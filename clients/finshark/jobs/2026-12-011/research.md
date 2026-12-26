@@ -58,3 +58,11 @@ The production check above and current script supersede any conflicting angles o
 | 3 | Him Parbat: 22 lakh+ applied (2,244,467), 3,46,450 allotted | ✓ | ShareSansar 18 Dec (input sources of job 006) |
 | 5 | Lottery per applicant; more kitta ≠ more chance; only more money blocked | ✓ unchanged | Onlinekhabar share-shikshya (SEBON allotment guideline) |
 | 6 | Minimum 10, maximum 10,000 kitta; apply in My ASBA with bank + CRN | ✓ min/max from NEPSE Trading (prospectus); the script names no maximum | NEPSE Trading 18 Dec; Meroshare manual |
+
+## Fact check · 26 Dec, before the 27 Dec shoot
+
+| Line | Claim | Verdict | Source |
+|---|---|---|---|
+| 1, 6 | General public window Poush 17 – 22 (earliest close; Magh 4 if undersubscribed), 7,29,000 units, Rs 100, 10–10,000 kitta | ✓ unchanged | [ShareSansar 18 Dec](https://www.sharesansar.com/newsdetail/ipo-for-general-public-kantipur-pharmaceuticals-lab-limited-to-issue-729000-units-ipo-shares-from-poush-17-2026-12-18); [ICT Frame](https://ictframe.com/kantipur-pharmaceuticals-ipo-opens-poush/) |
+| 3 | was "Yehi mahina Him Parbat": applications ran Mangsir 18–23, so it is wrong on Poush 17 | fixed: "Bhakharai Him Parbat ko IPO ma" | ShareSansar 18 Dec: 2,244,467 valid applications, 346,450 allotted |
+| 5 | A larger application does not raise the odds in an oversubscribed issue | ✓ | [NEPSE Trading IPO page](https://nepsetrading.com/market/ipo) |

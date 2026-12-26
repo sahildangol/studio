@@ -98,7 +98,7 @@ def check(entries: list[tuple[Path, dict]], dirs: list[Path]) -> tuple[list[str]
             warns.append(f"similar registry entries: {a['name']} ~ {b['name']} ({overlap:.0%} term overlap) — extend one instead of keeping both?")
 
     # shared code: duplicate exports, near-identical files, unregistered files
-    files = [f for d in dirs for f in d.rglob("*") if f.suffix in {".ts", ".tsx"} and f.name != "index.ts" and "template" not in f.parts]  # series scaffolds are episode starters, not shared code
+    files = [f for d in dirs for f in d.rglob("*") if f.suffix in {".ts", ".tsx"} and f.name != "index.ts" and not {"template", "preview"} & set(f.parts)]  # scaffolds are episode starters and previews only show the kit: neither is shared code
     owners: dict[str, list[str]] = {}
     for f in files:
         for name in EXPORT.findall(f.read_text(errors="ignore")):

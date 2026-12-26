@@ -1,0 +1,8 @@
+{
+  "id": "2de7544f-a2a3-4e47-9966-aec4f2f6d2e4",
+  "job": "2026-12-020",
+  "note": "The new lines sound very different from his real voice. Go back to his own voice with only a little cleanup; a small difference from the older lines is fine. Also fix any remaining audio mishaps in the video, then upload to Drive, update all three pitches and check every link.",
+  "createdAt": "2026-12-24T15:00:09.155Z",
+  "resolution": "Voice model removed: all new lines are his own recording again at real speed, with light echo and noise cleanup and a fixed tone of at most 4 dB. Likeness to his raw recording 0.86 (was 0.64). No clipped word ends left. Uploaded to the same Drive link (size matches), three pitches rebuilt with the new length, every link opened.",
+  "resolvedAt": "2026-12-24T15:13:57.270Z"
+}
